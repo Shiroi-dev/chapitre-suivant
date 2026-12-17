@@ -1026,6 +1026,26 @@ details.more[open] summary::after{content:" ▴"}
 .duint p{font:italic 600 18px/1.4 Georgia,serif;margin:0;max-width:300px;animation:arrup .7s .9s both}.duint .rules{font:600 13px system-ui;opacity:.8;font-style:normal;animation-delay:1.3s}
 .duint .iskip{position:absolute;bottom:22px;font:700 12px system-ui;opacity:.7}
 .sheet .wav.big{display:grid;margin:0 auto}
+
+/* ---------- duel : plateau animé de l'écrivain, bulles, révérence ---------- */
+.duel{position:relative}
+.dsay{position:absolute;left:10px;right:10px;top:calc(100% + 6px);z-index:14;padding:8px 12px;border-radius:14px;background:#fbf2dc;color:#2f2216;font:600 14px/1.35 Georgia,serif;box-shadow:0 4px 16px #0008;pointer-events:none}
+.dsay[hidden]{display:none}.dsay b{color:#8a2f1a}.dsay.pop{animation:dsp .3s cubic-bezier(.3,1.5,.6,1)}@keyframes dsp{from{transform:scale(.85) translateY(-6px);opacity:0}}
+.dsay::before{content:'';position:absolute;top:-6px;left:48px;width:12px;height:12px;background:#fbf2dc;transform:rotate(45deg)}
+.wboard{position:absolute;z-index:2;border-radius:14px;background:var(--bbg,#13231a);box-shadow:inset 0 0 0 2px #000a,0 0 0 3px #ff6a4a,0 0 26px 6px #ff6a4a77;overflow:hidden;animation:arrin .3s both}
+.wboard.out{animation:arrout .3s forwards}
+.wboard .wbl{position:absolute;left:0;right:0;top:0;z-index:9;text-align:center;font:800 11px system-ui;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:linear-gradient(#b8321acc,#b8321a00);padding:3px 0 10px;pointer-events:none}
+.wboard .tile.pop{animation:wpopo .3s forwards}@keyframes wpopo{to{transform:scale(.2);opacity:0}}
+.dquote{font:italic 600 17px/1.4 Georgia,serif}
+.dbow{position:fixed;inset:0;z-index:93;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#fbf2dc;background:radial-gradient(#2a1c10ee,#0c0805f5);animation:arrin .5s both}
+.dbow.out{animation:arrout .3s forwards}
+.dbow small{font:800 12.5px system-ui;letter-spacing:.2em;text-transform:uppercase;color:#e0bc70}
+.dbow h2{font:900 26px Georgia,serif;margin:0;animation:arrup .7s .5s both}
+.dbow p{font:italic 600 19px/1.4 Georgia,serif;margin:0;max-width:320px;animation:arrup .8s 1s both}
+.dbow .btn{margin-top:12px;min-width:200px;animation:arrup .6s 1.6s both}
+.dbow .bowav{transform-origin:50% 100%;animation:bow 1.6s .3s ease-in-out both}.dbow .wav.big{width:96px;height:96px;font-size:34px;margin:0 auto;display:grid}
+@keyframes bow{0%{transform:rotate(0)}35%{transform:rotate(0)}60%{transform:rotate(38deg) translateY(10px)}85%{transform:rotate(38deg) translateY(10px)}100%{transform:rotate(0)}}
+.bintro .bcry{margin-top:14px;font:900 22px Georgia,serif;letter-spacing:.04em;color:#ff9a7a;text-shadow:0 2px 10px #000;animation:arrup .6s 1s both}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
@@ -3003,6 +3023,23 @@ function bossSetup(){
   el.textContent = ''; el.hidden = false; el.className = 'bossbar'; G.bossMax = G.need + (G.def.obs ? obsLeft() : 0); G.bossRem = G.bossMax; G.bossSaid = 0; G.bossLast = G.moves; clearTimeout(G.bossU); bossClear();
   add(el, [h('div', {class:'bm', text:b.em}), h('div', {class:'bi'}, h('div', {class:'bn'}, h('b', {text:b.nm}), h('small', {text:'Boss'})), h('div', {class:'hp'}, h('u'), h('i')), h('div', {class:'bnext'})), h('div', {class:'bsay', hidden:true})]);
 }
+
+var BVOICE = {
+  'La Reine de Cœur':{cry:['Qu’on leur coupe la tête !', 'Ma couronne !', 'Silence, sujets !'], fire:['Hors de ma vue, petit jeu !', 'Voilà pour votre insolence !'], parry:['Comment osez-vous parer ?!', 'Impossible ! Mes gardes !'], rage:['TÊTE ! TÊTE ! TÊTE !']},
+  'Le Kraken':{cry:['GROOOARRR…', 'Blublublub !', 'Ssshlorrp !'], fire:['SPLOOOSH !', 'GRAAARGH !'], parry:['Hrrrgl ?!', 'Blorp… !'], rage:['GRAAAOUUURRR !!']},
+  'Le Fantôme de l’Opéra':{cry:['Ha… ha… ha…', 'Chut… écoutez…', 'Bravo… pour l’instant.'], fire:['La musique s’achève pour vous !', 'Le rideau tombe !'], parry:['Qui a osé me couper ?', 'Hmm… vous jouez bien.'], rage:['MA MUSIQUE ! MA SCÈNE !']},
+  'La Créature':{cry:['Grrrraaah…', 'Feu… mauvais…', 'Hhhhrrr…'], fire:['BZZZZZT !', 'KRAAAH !'], parry:['Hhh… non ?', 'Grr… fort…'], rage:['GRAAAAAOUH !!']},
+  'Le Tripode martien':{cry:['Whouuu-ouuu-ouuu…', 'Bzzzzt…', 'ULLA ! ULLA !'], fire:['ZZZAAAP !', 'WHOUUUM !'], parry:['Bzzt… erreur…', 'Ulla ?!'], rage:['ULLAAAA ! ULLAAAA !']},
+  'Milady':{cry:['Hihihi…', 'Quel dommage pour vous.', 'Vous n’avez rien vu venir.'], fire:['Un petit présent !', 'Trop lent, mon cher.'], parry:['Pas mal… pour un amateur.', 'Hm. Vous apprenez vite.'], rage:['Cette fois, je ne ferai pas dans la dentelle !']},
+  'Claude Frollo':{cry:['Dong… dong…', 'Esmeralda…', 'Le péché vous guette…'], fire:['DONG ! DONG ! DONG !', 'La cloche sonne pour vous !'], parry:['Le démon vous protège !', 'Impie !'], rage:['LE GLAS SONNE POUR VOUS !']},
+  'Shere Khan':{cry:['GRRRRR…', 'Rrrraaaoww !', 'Je sens votre peur…'], fire:['RRRAAAOUUUR !', 'Vous êtes à moi !'], parry:['Grrr… petit rusé.', 'Hssss !'], rage:['RAAAAOOOUUURRR !!']},
+  'Le Horla':{cry:['Chhhhut…', 'Je suis là…', 'Vous ne me voyez pas…'], fire:['Je suis en vous…', 'Tout tourne… n’est-ce pas ?'], parry:['Vous me voyez ?!', 'Non… pas ça…'], rage:['JE SUIS PARTOUT !']},
+  'Herlock Sholmes':{cry:['Élémentaire…', 'Hm, hm… très intéressant.', 'Vous laissez des traces.'], fire:['Voilà qui vous déroute !', 'Une fausse piste de plus !'], parry:['Je l’avais prévu… presque.', 'Hm. Je sous-estimais l’adversaire.'], rage:['Assez de politesses !']},
+  'Le Gardien du chapitre':{cry:['Chhhhrk… les pages…', 'Silence en bibliothèque !', 'Tournez la page… si vous pouvez.'], fire:['FLAP ! FLAP ! FLAP !', 'Le chapitre se referme !'], parry:['Une page de perdue !', 'Impossible…'], rage:['LE LIVRE SE REFERME !']}
+};
+function bossVoice(kind, ms){
+  var b = G.boss; if (!b) return; var v = BVOICE[b.nm] || BVOICE['Le Gardien du chapitre'], a = v[kind]; if (!a) return; bossSay(a[Math.floor(Math.random() * a.length)], ms || 2400);
+}
 function bossSay(txt, ms){
   var el = $('bossbar'), sy = el && el.querySelector('.bsay'); if (!sy || !txt) return; sy.textContent = txt; sy.hidden = false; sy.classList.remove('in'); void sy.offsetWidth; sy.classList.add('in');
   clearTimeout(G.bossT); G.bossT = setTimeout(function(){ sy.hidden = true; }, ms || 2300);
@@ -3079,7 +3116,7 @@ function bossTeleLabel(){
   if (t.el) { var s = t.el.querySelector('.bz-t b'), u = t.el.querySelector('.bz-t u'); if (s) s.textContent = Math.min(t.n, t.need) + '/' + t.need; if (u) u.style.width = (100 * Math.min(1, t.n / t.need)) + '%'; t.el.classList.toggle('near', t.n >= t.need - 2); }
 }
 function bossRageCheck(){
-  if (G.rage || !G.boss || !G.bossMax || G.bossRem / G.bossMax > 0.5) return; G.rage = true; var bb = $('bossbar'); bb.classList.add('rage'); bossSay(G.boss.em + ' ' + G.boss.nm + ' est en rage !', 2600);
+  if (G.rage || !G.boss || !G.bossMax || G.bossRem / G.bossMax > 0.5) return; G.rage = true; var bb = $('bossbar'); bb.classList.add('rage'); bossVoice('rage', 2800);
   cheer('Le boss est en rage', 'il attaque plus vite'); shake(6); vib([40, 30, 60]); tone(98, 0.6, 0.12, 'sawtooth'); tone(147, 0.6, 0.08, 'sawtooth', 0.1); G.bossCd = Math.min(G.bossCd, 1);
 }
 function bossTelegraph(){
@@ -3087,7 +3124,7 @@ function bossTelegraph(){
   do { s = Math.floor(Math.random() * (lim - w + 1)); tries++; } while (tries < 8 && prev && prev.o === a.o && prev.s === s);
   var z = {o:a.o, s:s, w:w}; G.lastBand = z; var keys = bandKeys(z), need = Math.min(10, Math.ceil(keys.length * 0.38));
   var el = bandEl('tele', z, ''); el.appendChild(h('div', {class:'bz-t'}, h('span', {class:'bi', text:TICON[a.k] || '!'}), h('small', {text:'Cassez ici'}), h('b', {text:'0/' + need}), h('i', null, h('u')))); G.tele = {a:a, z:z, keys:keys, hit:{}, n:0, need:need, left:2, el:el}; bossTeleLabel();
-  var bb = $('bossbar'); bb.classList.remove('atk'); void bb.offsetWidth; bb.classList.add('atk'); bossSay(a.say, 2800); tone(220, 0.25, 0.08, 'sawtooth'); tone(185, 0.3, 0.07, 'sawtooth', 0.12); vib([20, 30, 20]);
+  var bb = $('bossbar'); bb.classList.remove('atk'); void bb.offsetWidth; bb.classList.add('atk'); bossSay(((BVOICE[b.nm] || BVOICE['Le Gardien du chapitre']).cry[Math.floor(Math.random() * 3)]) + ' ' + a.say, 3200); tone(220, 0.25, 0.08, 'sawtooth'); tone(185, 0.3, 0.07, 'sawtooth', 0.12); vib([20, 30, 20]);
   setTimeout(function(){ cheer(TICON[a.k] + ' ' + a.nm, 'videz la zone rouge · ' + need + ' pièces'); }, 120); if (!S.tut.tele) { S.tut.tele = 1; save(); setTimeout(function(){ teleTuto(need); }, 900); }
 }
 async function bossFire(run){
@@ -3095,10 +3132,10 @@ async function bossFire(run){
   G.tele = null; if (t.el) { t.el.classList.add(parried ? 'parry' : 'fire'); setTimeout(function(){ t.el.remove(); }, 700); } bossTeleLabel();
   var bp = bossPt(), bc = board.getBoundingClientRect(), tx = bc.left + (z.o === 'col' ? (z.s + z.w / 2) * cs : bc.width / 2), ty = bc.top + (z.o === 'col' ? bc.height / 2 : (z.s + z.w / 2) * cs);
   if (parried) {
-    cheer('Attaque parée !', G.boss.nm + ' est blessé'); tone(660, 0.2, 0.08, 'triangle'); tone(880, 0.3, 0.07, 'triangle', 0.1); vib([20, 20, 30]); ringFx(tx, ty, '#fff2b8', 420); burst(tx, ty, '#ffd66e', 22, 280, 3);
+    bossVoice('parry', 2600); cheer('Attaque parée !', G.boss.nm + ' est blessé'); tone(660, 0.2, 0.08, 'triangle'); tone(880, 0.3, 0.07, 'triangle', 0.1); vib([20, 20, 30]); ringFx(tx, ty, '#fff2b8', 420); burst(tx, ty, '#ffd66e', 22, 280, 3);
     var dmg = Math.max(3, Math.ceil(G.bossMax * 0.07)), gi; for (gi = 0; gi < G.def.goals.length && dmg > 0; gi++) { var gt = G.def.goals[gi].t, take = Math.min(dmg, Math.max(0, G.left[gt])); G.left[gt] -= take; dmg -= take; } renderHud(); await sleep(650); return G.open && G.run === run;
   }
-  board.classList.add('evt'); if (bp) bossOrb(bp.x, bp.y, tx, ty, '#ff5a3a', 420, 26, function(){ shake(7); ringFx(tx, ty, '#ff9a7a', 420); burst(tx, ty, '#ff6a4a', 20, 280, 3); });
+  board.classList.add('evt'); bossVoice('fire', 2200); cheer('Tour de ' + G.boss.nm, 'il attaque votre plateau', 2); if (bp) bossOrb(bp.x, bp.y, tx, ty, '#ff5a3a', 420, 26, function(){ shake(7); ringFx(tx, ty, '#ff9a7a', 420); burst(tx, ty, '#ff6a4a', 20, 280, 3); });
   tone(110, 0.5, 0.1, 'sawtooth'); await sleep(430);
   var dur = G.rage ? 3 : 2, pool, picked, n2;
   if (a.k === 'bind') {
@@ -3141,7 +3178,7 @@ async function bossTurn(run){
 }
 function bossIntro(){
   return new Promise(function(done){
-    var b = G.boss, wrap = $('boardWrap'), ov = h('div', {class:'bintro'}, h('div', {class:'bie', text:b.em}), h('div', {class:'bit', text:'Niveau boss'}), h('div', {class:'bin', text:b.nm}), h('div', {class:'bil', text:'« ' + b.intro + ' »'})), ended = false;
+    var b = G.boss, vc = BVOICE[b.nm] || BVOICE['Le Gardien du chapitre'], wrap = $('boardWrap'), ov = h('div', {class:'bintro'}, h('div', {class:'bie', text:b.em}), h('div', {class:'bit', text:'Niveau boss'}), h('div', {class:'bin', text:b.nm}), h('div', {class:'bil', text:'« ' + b.intro + ' »'}), h('div', {class:'bcry', text:vc.cry[0]})), ended = false;
     wrap.appendChild(ov); tone(110, 0.9, 0.12, 'sawtooth'); tone(165, 0.9, 0.09, 'sine', 0.05); tone(82, 1.1, 0.12, 'sine', 0.1); vib([40, 30, 60]); if (!calm()) shake(6);
     function end(){ if (ended) return; ended = true; ov.classList.add('out'); setTimeout(function(){ ov.remove(); done(); }, 320); }
     var t = setTimeout(end, calm() ? 1600 : 2600); ov.addEventListener('pointerdown', function(){ clearTimeout(t); end(); });
@@ -3720,21 +3757,42 @@ function readMoment(z, k, rd, daily){
 }
 
 /* ---------- défi du jour : duel contre un écrivain ---------- */
-var WRITERS = [
-  {nm:'Victor Hugo', ab:'VH', col:'#7a3b2e', taunt:'Je vous écrirai une défaite en douze chapitres.', lose:'Vaincu… moi qui croyais tout dominer !'},
-  {nm:'Jules Verne', ab:'JV', col:'#2f6f8f', taunt:'Autour du plateau en quatre-vingts coups !', lose:'Une belle traversée. Vous avez gagné.'},
-  {nm:'Alexandre Dumas', ab:'AD', col:'#8a2f3a', taunt:'Un pour tous… et tous contre vous !', lose:'Touché ! Bien joué, mousquetaire.'},
-  {nm:'Honoré de Balzac', ab:'HB', col:'#5a4a2a', taunt:'Trois cafés et je serai imbattable.', lose:'Je suis ruiné. Bravo.'},
-  {nm:'Émile Zola', ab:'ÉZ', col:'#3d4a5a', taunt:'J’accuse… votre plateau d’être trop facile.', lose:'Cette fois, c’est vous qui accusez le coup.'},
-  {nm:'Guy de Maupassant', ab:'GM', col:'#3f6a58', taunt:'Une partie courte, une fin cruelle.', lose:'Une chute inattendue : la mienne.'},
-  {nm:'Gustave Flaubert', ab:'GF', col:'#6a3f5a', taunt:'Je cherche le mot juste. Et le bon alignement.', lose:'Madame Bovary n’aurait pas mieux joué.'},
-  {nm:'Alphonse Daudet', ab:'AD', col:'#9a7a2a', taunt:'Lettres de mon moulin, coups de mon plateau.', lose:'La chèvre de M. Seguin a perdu aussi.'},
-  {nm:'Lewis Carroll', ab:'LC', col:'#8a3f8a', taunt:'Je suis en retard, mais je joue vite !', lose:'Au pays des merveilles, vous gagnez.'},
-  {nm:'Maurice Leblanc', ab:'ML', col:'#2a2f3a', taunt:'Arsène Lupin vous volera la victoire.', lose:'Pour une fois, le gentleman est battu.'},
-  {nm:'Gaston Leroux', ab:'GL', col:'#4a2a4a', taunt:'Le fantôme du plateau vous attend.', lose:'Le rideau tombe sur ma défaite.'},
-  {nm:'George Sand', ab:'GS', col:'#4a6a3a', taunt:'Je n’ai pas peur de vous, mon ami.', lose:'Belle partie. Je vous salue.'}
-];
-function writerOfDay(){ return WRITERS[hashStr(dayKey()) % WRITERS.length]; }
+var AUTH = {
+  'Jean de La Fontaine':{col:'#6a7a3a', taunt:'Rien ne sert de courir : je vous attends à point.', lose:'Le lièvre a perdu contre vous. Bravo !', win:'Patience et longueur de temps… vous en manquiez.'},
+  'Pierre Corneille':{col:'#8a2f3a', taunt:'À vaincre sans péril, on triomphe sans gloire !', lose:'Le Cid se rend. Vous avez du cœur.', win:'Vous manquiez de valeur, pas d’années.'},
+  'René Descartes':{col:'#3d4a5a', taunt:'Je pense, donc je gagne.', lose:'Je doute… mais je m’incline.', win:'Cela se conçoit bien : vous avez perdu.'},
+  'Nicolas Boileau':{col:'#5a4a2a', taunt:'Vingt fois sur le métier, remettez votre plateau.', lose:'Voilà qui est clairement énoncé : vous gagnez.', win:'Ce qui se conçoit bien… ne s’aligne pas toujours.'},
+  'Molière':{col:'#9a4a2a', taunt:'Vous allez voir si je joue la comédie !', lose:'Le malade imaginaire a perdu pour de vrai.', win:'La farce est jouée, cher ami.'},
+  'Florian':{col:'#4a6a8a', taunt:'Pour gagner heureux, gagnons cachés.', lose:'La fable est finie : bravo.', win:'La morale ? Il faut s’entraîner.'},
+  'Beaumarchais':{col:'#7a3f6a', taunt:'Je me presse de gagner, de peur d’en pleurer.', lose:'Figaro n’a rien vu venir. Bravo !', win:'Sans la liberté de blâmer… vous avez perdu.'},
+  'Destouches':{col:'#5a6a4a', taunt:'Chassez le naturel, il reviendra… mon plateau aussi.', lose:'Je m’incline, avec tout mon respect.', win:'Le naturel est revenu : c’est moi qui gagne.'},
+  'Victor Hugo':{col:'#7a3b2e', taunt:'Je vous écrirai une défaite en douze chapitres.', lose:'Vaincu… moi qui croyais tout dominer !', win:'Les Misérables, c’est vous ce soir.'},
+  'Montaigne':{col:'#6a5a3a', taunt:'Que sais-je ? Que je vais gagner.', lose:'Que sais-je ? Que vous êtes meilleur.', win:'Je vous avais prévenu : je suis la matière de mon livre.'},
+  'Jean de La Bruyère':{col:'#4a4a6a', taunt:'Je vais vous peindre en perdant.', lose:'Un caractère bien trempé : le vôtre.', win:'Voilà un portrait de perdant.'},
+  'Montesquieu':{col:'#3f5a6a', taunt:'Je séparerai vos pouvoirs… et vos pièces.', lose:'L’esprit des lois : le meilleur gagne.', win:'Le pouvoir arrête le pouvoir. Le mien, le vôtre.'},
+  'Voltaire':{col:'#8a6a2a', taunt:'Je cultive mon jardin. Et mes victoires.', lose:'Tout est pour le mieux : vous gagnez.', win:'Candide aurait mieux joué que vous.'},
+  'Blaise Pascal':{col:'#3a3a5a', taunt:'Le cœur a ses raisons, mon plateau aussi.', lose:'Un roseau pensant vient de me vaincre.', win:'Votre raison ne connaît pas mes raisons.'},
+  'Alphonse de Lamartine':{col:'#5a7a8a', taunt:'Ô temps, suspends ton vol… pour mieux t’écraser.', lose:'Un seul joueur me manque… c’est vous, bravo.', win:'Le lac est calme. Vous aussi, vaincu.'},
+  'François Rabelais':{col:'#8a4a3a', taunt:'Science sans conscience… mais avec un bon repas !', lose:'Gargantua s’incline en riant.', win:'Mangez, buvez, et réessayez.'},
+  'Jean Racine':{col:'#6a2f4a', taunt:'Vous allez souffrir en cinq actes.', lose:'Cruelle Phèdre… le destin vous sourit.', win:'La tragédie est complète.'},
+  'Chamfort':{col:'#5a5a5a', taunt:'La plus perdue des journées est celle où l’on ne gagne pas.', lose:'J’ai ri. J’ai perdu. Bien joué.', win:'Vous avez perdu, rions-en.'},
+  'Vauvenargues':{col:'#4a6a5a', taunt:'Les grandes pensées viennent du cœur, les grandes victoires aussi.', lose:'Une grande pensée : la vôtre.', win:'Le cœur n’y était pas, cher ami.'},
+  'Alfred de Musset':{col:'#7a4a6a', taunt:'Ce soir, je ne perds pas, je compose.', lose:'Une nuit d’octobre, une belle défaite.', win:'On ne badine pas avec la victoire.'},
+  'Antoine Houdar de La Motte':{col:'#6a6a3a', taunt:'L’ennui naquit un jour… devant votre plateau.', lose:'Je n’ai pas eu le temps de m’ennuyer. Bravo.', win:'Vous vous ennuierez moins demain.'},
+  'Buffon':{col:'#5a7a4a', taunt:'Le style, c’est l’homme. Voyons le vôtre.', lose:'Une espèce rare : un joueur meilleur que moi.', win:'Classé : espèce perdante.'},
+  'Alexandre Dumas':{col:'#8a2f3a', taunt:'Un pour tous… et tous contre vous !', lose:'Touché ! Bien joué, mousquetaire.', win:'En garde… et vaincu !'},
+  'Henri Estienne':{col:'#6a5a5a', taunt:'Si jeunesse savait, si vieillesse pouvait… je gagnerais.', lose:'Si vieillesse pouvait… vous gagneriez quand même.', win:'La jeunesse ne savait pas, cette fois.'}
+};
+var DTURN = ['À mon tour de vous écrire une défaite.', 'Voyons si vous savez lire mon jeu.', 'Je tourne la page… et je frappe.', 'Mon plateau, mes règles.', 'Silence, je compose.', 'Vous allez voir mon style.', 'Un auteur, ça frappe fort !', 'Une belle phrase, un beau coup.'];
+var DHURT = ['Aïe ! Quelle plume !', 'Vous écrivez mieux que moi…', 'Touché ! Je vacille.', 'Impressionnant, je l’avoue.', 'Ce combo me coupe le souffle.', 'Mon encrier tremble !'];
+var DBIG = ['Voilà du grand style !', 'Chef-d’œuvre !', 'Celle-là restera dans les mémoires.', 'Un combo digne d’un classique !', 'Ça, c’est de la littérature !'];
+var DLOW = ['Je ne céderai pas si vite…', 'Mon dernier chapitre approche…', 'Je suis encore debout, ne vous réjouissez pas.'];
+var DREV = ['Votre plateau est trop facile.', 'Cette fois, je ne vous ferai pas de cadeau.', 'La revanche est un plat qui se mange en vers.', 'Vous avez eu de la chance, avouez-le.'];
+function pickOf(a){ return a[Math.floor(Math.random() * a.length)]; }
+function writerOfDay(){
+  var au = QUOTES[todayQuote()][1], b = AUTH[au] || {}, ws = au.split(/\s+/).filter(function(x){ return /^[A-ZÀ-ÖÉ]/.test(x); }), ab = ws.length > 1 ? ws[0].charAt(0) + ws[ws.length - 1].charAt(0) : au.slice(0, 2);
+  return {nm:au, ab:ab, col:b.col || '#6a5a3a', taunt:b.taunt || 'Je vous attendais, plume à la main.', lose:b.lose || 'Je m’incline. Bravo !', win:b.win || 'La victoire m’appartient, cette fois.'};
+}
 function avEl(w, big){ var e = h('span', {class:'wav' + (big ? ' big' : '')}, h('b', {text:w ? w.ab : String(S.name || 'V').charAt(0).toUpperCase()})); e.style.background = w ? w.col : '#3d6b52'; return e; }
 function duelSetup(def){
   var w = writerOfDay(), seed = hashStr('duel-' + dayKey()) + (G.retry || 0) * 7919;
@@ -3750,12 +3808,15 @@ function duelHud(){
     h('div', {class:'dinfo'},
       h('div', {class:'drow', id:'drowW'}, avEl(d.w), h('div', {class:'dbar'}, h('div', {class:'dnm'}, h('b', {text:d.w.nm}), h('small', {id:'hpWt'})), h('div', {class:'hb w'}, h('u'), h('i')))),
       h('div', {class:'drow', id:'drowP'}, avEl(null), h('div', {class:'dbar'}, h('div', {class:'dnm'}, h('b', {text:S.name || 'Vous'}), h('small', {id:'hpPt'})), h('div', {class:'hb p'}, h('u'), h('i')))),
-      h('div', {class:'dturn', id:'dturn', text:'Votre tour · 5 coups'}))]);
+      h('div', {class:'dturn', id:'dturn', text:'Votre tour · 5 coups'})), h('div', {class:'dsay', id:'dsay', hidden:true})]);
   duelMini(); duelBars(true);
 }
 function duelMini(hl, flash){
   var d = G.duel; if (!d) return; var cs = document.querySelectorAll('#wmini .wc'), r, c, cell, k;
   for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) { cell = d.g[r][c]; k = r * COLS + c; if (!cs[k]) continue; cs[k].className = 'wc' + (cell ? ' t' + cell.t + (cell.sp ? ' sp' : '') : '') + (hl && hl.indexOf(k) >= 0 ? ' hl' : '') + (flash && flash.indexOf(k) >= 0 ? ' fl' : ''); }
+}
+function duelSay(txt, ms){
+  var el = $('dsay'), d = G.duel; if (!el || !d || !txt) return; clearTimeout(d.sayT); clear(el); add(el, [h('b', {text:d.w.nm + ' : '}), document.createTextNode('« ' + txt + ' »')]); el.hidden = false; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); d.sayT = setTimeout(function(){ el.hidden = true; }, ms || 2600);
 }
 function duelBars(quick){
   var d = G.duel; if (!d) return;
@@ -3766,7 +3827,7 @@ function duelPop(side, dmg){
   var p = h('span', {class:'dpop', text:'−' + dmg}); row.appendChild(p); setTimeout(function(){ p.remove(); }, 900);
 }
 function duelHit(n, depth){
-  var d = G.duel; if (!d || !n) return; var dmg = Math.round(n * (1 + 0.2 * (depth - 1))); d.hpW = Math.max(0, d.hpW - dmg); duelBars(); duelPop('W', dmg);
+  var d = G.duel; if (!d || !n) return; var dmg = Math.round(n * (1 + 0.2 * (depth - 1))); d.hpW = Math.max(0, d.hpW - dmg); d.mv = (d.mv || 0) + dmg; duelBars(); duelPop('W', dmg);
 }
 function duelPick(d){
   var mv = listMoves(d.g); if (!mv.length) return null;
@@ -3775,24 +3836,47 @@ function duelPick(d){
   }).sort(function(a, b){ return b[0] - a[0]; });
   var r = d.rng(), ix = r < 0.55 ? 0 : r < 0.85 ? 1 : 2; return sc[Math.min(ix, sc.length - 1)][1];
 }
+function wTile(cell){ var el = h('div', {class:'tile'}, h('div', {class:'face'}, ic('g0', '')), h('span', {class:'pad'}, ic('i-lock', ''))); el.style.width = el.style.height = G.cell + 'px'; tileLook(el, cell); return el; }
+function wSync(d, falling){
+  var seen = {}, fresh = [], r, c, cell, el;
+  for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) { cell = d.g[r][c]; if (!cell) continue; seen[cell.id] = 1; el = d.els[cell.id]; if (!el) { el = wTile(cell); el.classList.add('now'); put(el, r - (cell.drop || ROWS), c); d.ov.appendChild(el); d.els[cell.id] = el; fresh.push(el); } }
+  void d.ov.offsetWidth; fresh.forEach(function(x){ x.classList.remove('now'); });
+  for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) { cell = d.g[r][c]; if (!cell) continue; el = d.els[cell.id]; el.classList.toggle('fall', !!falling); put(el, r, c); delete cell.drop; }
+  Object.keys(d.els).forEach(function(k){ if (!seen[k]) { d.els[k].remove(); delete d.els[k]; } });
+}
+function wOpen(d){
+  var ov = h('div', {class:'wboard'}, h('div', {class:'wbl', text:'Plateau de ' + d.w.nm})); ov.style.cssText = 'left:' + board.offsetLeft + 'px;top:' + board.offsetTop + 'px;width:' + board.offsetWidth + 'px;height:' + board.offsetHeight + 'px';
+  $('boardWrap').insertBefore(ov, $('fxc')); d.ov = ov; d.els = {}; wSync(d, false);
+}
 async function duelWriter(run){
   var d = G.duel, alive = function(){ return G.open && G.run === run; }, i;
-  $('dturn').textContent = 'Tour de ' + d.w.nm; $('drowW').classList.add('act'); $('drowP').classList.remove('act'); board.classList.add('wturn'); cheer(d.w.nm, 'attaque !', 2); tone(220, 0.25, 0.07, 'sawtooth');
-  await sleep(900);
+  $('dturn').textContent = 'Tour de ' + d.w.nm; $('drowW').classList.add('act'); $('drowP').classList.remove('act'); duelSay(pickOf(DTURN), 2400); tone(220, 0.25, 0.07, 'sawtooth');
+  wOpen(d); await sleep(1100);
   for (i = 0; i < 5; i++) {
-    if (!alive()) return false;
-    var mv = duelPick(d); if (!mv) { shuffleBoard(d.g, d.rng); duelMini(); continue; }
+    if (!alive()) { d.ov.remove(); return false; }
+    var mv = duelPick(d); if (!mv) { shuffleBoard(d.g, d.rng); wSync(d, false); continue; }
     $('dturn').textContent = 'Tour de ' + d.w.nm + ' · coup ' + (i + 1) + '/5';
-    duelMini([mv[0][0] * COLS + mv[0][1], mv[1][0] * COLS + mv[1][1]]); await sleep(420);
-    var res = playSwap(d.g, mv[0], mv[1]), tot = 0, dp = 0, first = res ? res.cleared.map(function(o){ return o.r * COLS + o.c; }) : [];
-    while (res && dp < 10) { dp++; tot += res.cleared.length * (1 + 0.2 * (dp - 1)); if (dp === 1) { duelMini(null, first); await sleep(260); } collapse(d.g, d.rng, d.K, LUCK); res = resolve(d.g, null); }
+    var a = mv[0], b = mv[1], ea = d.els[d.g[a[0]][a[1]].id], eb = d.els[d.g[b[0]][b[1]].id]; ea.style.outline = eb.style.outline = '3px solid #fff'; ea.style.zIndex = eb.style.zIndex = 5; await sleep(380);
+    put(ea, b[0], b[1]); put(eb, a[0], a[1]); tone(520, 0.07, 0.04, 'sine'); await sleep(260); ea.style.outline = eb.style.outline = ''; ea.style.zIndex = eb.style.zIndex = '';
+    var res = playSwap(d.g, a, b), tot = 0, dp = 0; if (!res) { put(ea, a[0], a[1]); put(eb, b[0], b[1]); continue; }
+    while (res && dp < 10) {
+      dp++; var n = res.cleared.length; tot += n * (1 + 0.2 * (dp - 1));
+      res.cleared.forEach(function(o){ var el = d.els[o.id], p = cellXY(o.r, o.c); if (el) el.classList.add('pop'); burst(p[0], p[1], '#ffffff', 5, 170 + dp * 25); });
+      (res.spawned || []).forEach(function(sp){ var cell = d.g[sp.r][sp.c], el = cell && d.els[cell.id]; if (el) { tileLook(el, cell); el.classList.add('born'); } var p = cellXY(sp.r, sp.c); ringFx(p[0], p[1], '#ffd66e', 220); });
+      var sp0 = (res.effects || []).filter(function(f){ return f.k && f.k !== 'wave' && f.k !== 'all'; }).length;
+      if (dp >= 2) { cheer('Combo ×' + dp, d.w.nm, 2); tone(392 + dp * 80, 0.18, 0.07, 'triangle'); } else if (sp0) cheer('Pouvoir !', d.w.nm, 2);
+      if (n >= 8) shake(3 + Math.min(4, dp));
+      await sleep(300);
+      collapse(d.g, d.rng, d.K, LUCK); wSync(d, true); await sleep(330); res = resolve(d.g, null);
+    }
     duelMini(); var dmg = Math.round(tot * 0.85); d.hp = Math.max(0, d.hp - dmg); duelBars(); duelPop('P', dmg); tone(196, 0.12, 0.06, 'sawtooth'); vib([15]); if (dmg >= 14) shake(3);
+    if (dmg >= 45) duelSay(pickOf(DBIG), 2200);
     await sleep(520); if (d.hp <= 0) break;
   }
-  board.classList.remove('wturn'); $('drowW').classList.remove('act'); return alive();
+  d.ov.classList.add('out'); var ovx = d.ov; setTimeout(function(){ ovx.remove(); }, 300); d.ov = null; $('drowW').classList.remove('act'); return alive();
 }
 async function duelAfter(run){
-  var d = G.duel;
+  var d = G.duel; if (d.mv >= 35 && d.hpW > 0) duelSay(pickOf(DHURT), 2200); else if (!d.lowSaid && d.hpW > 0 && d.hpW / d.hpWmax < 0.25) { d.lowSaid = true; duelSay(pickOf(DLOW), 2600); } d.mv = 0;
   if (d.hpW <= 0) { await duelEnd(run, true); return false; }
   if (G.moves > 0) { if (!listMoves(G.g).length) { shuffleBoard(G.g, G.rng); syncBoard(false); } $('dturn').textContent = 'Votre tour · ' + G.moves + ' coup' + (G.moves > 1 ? 's' : ''); return true; }
   if (!(await duelWriter(run))) return false;
@@ -3805,17 +3889,24 @@ async function duelAfter(run){
 }
 async function duelEnd(run, won){
   var d = G.duel; G.busy = true;
-  if (won) { cheer('Duel gagné !', d.w.nm + ' s’incline', 2); await sleep(1000); if (!G.open || G.run !== run) return; G.tz = null; G.def.moves = 100; G.moves = Math.max(1, Math.round(100 * d.hp / d.hpmax)); G.sq = performance.now(); await win(run); return; }
+  if (won) { await duelBow(d); if (!G.open || G.run !== run) return; G.tz = null; G.def.moves = 100; G.moves = Math.max(1, Math.round(100 * d.hp / d.hpmax)); G.sq = performance.now(); await win(run); return; }
   sndLose(); await sleep(500); if (!G.open || G.run !== run) return;
   function leave2(){ cleanFx(); closeModal(); G.open = false; $('game').hidden = true; renderAll(); }
-  openModal([avEl(d.w, true), h('h2', {text:'Battu par ' + d.w.nm}), h('p', {text:'« ' + d.w.taunt + ' »'}), h('p', {class:'meta', text: d.hpW > 0 ? 'Il lui restait ' + Math.round(d.hpW) + ' points de vie. Le défi n’est pas perdu : tentez la revanche.' : ''}),
+  openModal([avEl(d.w, true), h('h2', {text:'Battu par ' + d.w.nm}), h('p', {class:'dquote', text:'« ' + d.w.win + ' »'}), h('p', {class:'meta', text: d.hpW > 0 ? 'Il lui restait ' + Math.round(d.hpW) + ' points de vie. Le défi n’est pas perdu : tentez la revanche.' : ''}),
     h('button', {class:'btn', onclick:function(){ closeModal(); G.retry = (G.retry || 0) + 1; startLevel(true); }, text:'Revanche'}), h('button', {class:'btn ghost', onclick:leave2, text:'Quitter'})]);
 }
 function duelIntro(){
   return new Promise(function(res){
-    var d = G.duel, ov = h('div', {class:'duint'}, h('small', {text:'Défi du jour · duel d’écrivains'}), h('div', {class:'dvs'}, h('div', null, avEl(null, true), h('b', {text:S.name || 'Vous'})), h('span', {class:'vs', text:'VS'}), h('div', null, avEl(d.w, true), h('b', {text:d.w.nm}))), h('p', {text:'« ' + d.w.taunt + ' »'}), h('p', {class:'rules', text:'5 coups chacun · cassez un maximum de pièces pour blesser votre rival'}), h('div', {class:'iskip', text:'Touchez pour commencer'}));
+    var d = G.duel, ov = h('div', {class:'duint'}, h('small', {text:'Défi du jour · duel d’écrivains'}), h('div', {class:'dvs'}, h('div', null, avEl(null, true), h('b', {text:S.name || 'Vous'})), h('span', {class:'vs', text:'VS'}), h('div', null, avEl(d.w, true), h('b', {text:d.w.nm}))), h('p', {text:'« ' + ((G.retry || 0) > 0 ? pickOf(DREV) : d.w.taunt) + ' »'}), h('p', {class:'rules', text:'5 coups chacun · cassez un maximum de pièces pour blesser votre rival'}), h('div', {class:'iskip', text:'Touchez pour commencer'}));
     document.body.appendChild(ov); tone(196, 0.3, 0.07, 'sawtooth'); tone(294, 0.4, 0.06, 'triangle', 0.2);
     var done = false; function end(){ if (done) return; done = true; ov.classList.add('out'); setTimeout(function(){ ov.remove(); res(); }, 350); } ov.addEventListener('pointerdown', function(e){ e.preventDefault(); e.stopPropagation(); end(); }); setTimeout(end, 5000);
+  });
+}
+
+function duelBow(d){
+  return new Promise(function(res){
+    var ov = h('div', {class:'dbow'}, h('small', {text:'Duel gagné'}), h('div', {class:'bowav'}, avEl(d.w, true)), h('h2', {text:d.w.nm + ' s’incline'}), h('p', {text:'« ' + d.w.lose + ' »'}), h('button', {class:'btn', onclick:function(){ ov.classList.add('out'); setTimeout(function(){ ov.remove(); res(); }, 300); }, text:'Continuer'}));
+    document.body.appendChild(ov); sndWin(); confetti(); tone(659, 0.3, 0.06, 'triangle'); tone(988, 0.4, 0.06, 'triangle', 0.15);
   });
 }
 /* ---------- liseuse (lecture libre) ---------- */
