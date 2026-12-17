@@ -1057,6 +1057,34 @@ details.more[open] summary::after{content:" ▴"}
 .hudfloat{position:fixed;z-index:95;transform:translateX(-50%);font:900 22px system-ui;color:#ff5a3a;text-shadow:0 2px 0 #000;pointer-events:none;animation:hfl 1.2s forwards}
 @keyframes hfl{0%{opacity:0;transform:translate(-50%,0)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-40px)}}
 #modal .btn.back,.modal .btn.back{background:#2f4a3a;color:#fff;border:0;box-shadow:0 3px 0 #1a2a22}
+.bandz .bz-t .bpw{font-size:10px;letter-spacing:2px;color:#ffb36a}
+
+/* ---------- zone d'attaque compacte + styles d'attaque + parade ---------- */
+.bandz .bz-t.cmp{position:absolute;top:3px;left:50%;transform:translateX(-50%);flex-direction:row;align-items:center;gap:5px;padding:3px 8px 5px;min-width:0;max-width:none;white-space:nowrap;border-width:1.5px;border-radius:999px;font:800 12px/1 system-ui;background:#2a1208f0;overflow:hidden}
+.bandz .bz-t.cmp .bi{font-size:13px}.bandz .bz-t.cmp b{font-size:12px;color:#ffe9a0}.bandz .bz-cd{color:#ffb36a}
+.bandz .bz-t.cmp i{position:absolute;left:0;right:0;bottom:0;height:3px;background:#0006;border:0;display:block}.bandz .bz-t.cmp i u{display:block;height:100%;background:#ffd66e;width:0;transition:width .25s}
+.bandz.tele{background:repeating-linear-gradient(135deg,#ff3a1a26 0 10px,#ff3a1a0d 10px 20px)}
+.bandz.tele.last .bz-t{animation:bzlast .5s infinite alternate;border-color:#ff3a1a}@keyframes bzlast{to{background:#8a1608f5;transform:translateX(-50%) scale(1.08)}}
+.fog.st-ink{border-radius:42% 58% 46% 54%;background:radial-gradient(circle at 34% 30%,#6a62a8 0,#2a2650 22%,#100e24 70%);box-shadow:inset 0 -6px 10px #000,0 0 10px #000b}
+.fog.st-ink::after{content:"✒";color:#9a92d8;font-size:22px;transform:rotate(-20deg)}
+.fog.st-smoke{background:radial-gradient(circle at 50% 40%,#8c8c94 0,#55555c 60%,#2c2c32 100%);box-shadow:inset 0 0 16px #0008,0 0 14px #555a}
+.fog.st-smoke::after{content:"☁";color:#cfcfd8;font-size:26px}
+.fog.st-gas{background:radial-gradient(circle at 50% 40%,#d2f08a 0,#7fb83a 55%,#3a6a1a 100%);box-shadow:inset 0 0 14px #e8ffb0,0 0 12px #8fd04a99}
+.fog.st-gas::after{content:"☣";color:#2a4a10;font-size:24px}
+.fog.st-paint{border-radius:48% 52% 40% 60%;background:radial-gradient(circle at 38% 32%,#ff8a7a 0,#d82e2e 40%,#7a1010 100%);box-shadow:inset 0 -5px 10px #4a0808,0 0 10px #d82e2e88}
+.fog.st-paint::after{content:"🌹";font-size:22px}
+.fog.st-shadow{background:radial-gradient(circle at 50% 40%,#9a78c0 0,#4a2f70 55%,#150a28 100%);box-shadow:inset 0 0 14px #c8a8f066,0 0 12px #6a40a099}
+.fog.st-shadow::after{content:"👁";font-size:22px;filter:grayscale(.3)}
+.ink.web.ws-algae::before{background:radial-gradient(circle,#0000 0 28%,#b8f0a0a0 29% 32%,#0000 33% 55%,#b8f0a0a0 56% 59%,#0000 60%),repeating-conic-gradient(#8fdc7ac0 0 3deg,#0000 3deg 45deg),#1f5a3a !important}
+.bandz.parryfx{z-index:12;display:flex;align-items:center;justify-content:center;background:radial-gradient(#fff6c8cc,#ffd66e55 60%,#0000);box-shadow:inset 0 0 0 3px #ffe9a0,0 0 30px 6px #ffd66ecc;animation:pfx 1.2s forwards}
+@keyframes pfx{0%{opacity:0;transform:scale(.9)}12%{opacity:1;transform:scale(1.03)}70%{opacity:1}100%{opacity:0}}
+.pshield{font-size:64px;filter:drop-shadow(0 4px 8px #000a);animation:psh .9s cubic-bezier(.3,1.6,.5,1) both}@keyframes psh{0%{transform:scale(.2) rotate(-25deg)}60%{transform:scale(1.35) rotate(6deg)}100%{transform:scale(1)}}
+.ptxt{position:absolute;bottom:8%;font:900 26px system-ui;color:#fff;letter-spacing:.06em;text-shadow:0 2px 0 #8a5a10,0 0 14px #ffd66e;animation:arrup .5s .2s both}
+.pspark{position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:#fff6c8;box-shadow:0 0 8px #ffd66e;animation:psp .8s .1s ease-out both}@keyframes psp{from{transform:rotate(var(--a)) translateX(10px)}to{transform:rotate(var(--a)) translateX(90px);opacity:0}}
+.cloze .cl u.typing{text-decoration:none;border-bottom:2px solid #c9972e;padding:0 3px;font-weight:800;min-width:1.2em;display:inline-block}
+.cloze .cl u.typing.good{color:#2a7a3a;border-color:#2a7a3a}.cloze .cl u.typing.bad{color:#b3261e;border-color:#b3261e}
+.bandz.tele{background:repeating-linear-gradient(135deg,#ff3a1a3a 0 10px,#ff3a1a14 10px 20px)}
+.pshield{font-size:46px}.ptxt{font-size:19px;white-space:nowrap;left:0;right:0;text-align:center}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
@@ -2620,12 +2648,13 @@ function buildCloze(rec, seed, only){
   G.cloze = {before: ws.slice(0, ix).join(' ') + (pre ? ' ' + pre : ' '), after: suf + ' ' + ws.slice(ix + 1).join(' '), ans: ans, opts: opts, done: false};
 }
 function clozeCard(){
-  var z = G.cloze; if (!z || z.done) return null; var bs = [], res = h('small', {class:'cres'}), card;
-  var line = h('p', {class:'cl'}, document.createTextNode('« ' + z.before.replace(/\s+$/, '') + ' '), h('u', {text:'……'}), document.createTextNode(' ' + z.after.replace(/^\s+/, '') + ' »'));
+  var z = G.cloze; if (!z || z.done) return null; var bs = [], res = h('small', {class:'cres'}), card, hole = h('u', {text:'……'});
+  function typeIn(word, cls, cb){ hole.className = 'typing ' + (cls || ''); hole.textContent = ''; var i = 0, t = setInterval(function(){ i++; hole.textContent = word.slice(0, i); tone(700 + i * 40, 0.05, 0.04, 'triangle'); if (i >= word.length) { clearInterval(t); if (cb) setTimeout(cb, 150); } }, 70); }
+  var line = h('p', {class:'cl'}, document.createTextNode('« ' + z.before.replace(/\s+$/, '') + ' '), hole, document.createTextNode(' ' + z.after.replace(/^\s+/, '') + ' »'));
   z.opts.forEach(function(w){ bs.push(h('button', {class:'clopt', text:w, onclick:function(){
     if (z.done) return; z.done = true; var ok = w === z.ans; bs.forEach(function(b){ b.disabled = true; if (b.textContent === z.ans) b.classList.add('good'); else if (b === this) b.classList.add('bad'); }, this);
     if (ok) { S.stars += 1; save(); res.textContent = 'Bien lu ! +1 étoile'; try { $('wallet2').lastChild.textContent = S.stars; $('wallet3').lastChild.textContent = S.stars; } catch (e) {} tone(988, 0.15, 0.08, 'triangle'); tone(1319, 0.25, 0.07, 'triangle', 0.1); var r = this.getBoundingClientRect(); burst(r.left + r.width / 2, r.top, '#ffd66e', 14, 260, 3); }
-    else res.textContent = 'C’était « ' + z.ans + ' ».'; }})); });
+    else { res.textContent = ''; } typeIn(w, ok ? 'good' : 'bad', function(){ if (!ok) { res.textContent = 'C’était « ' + z.ans + ' ».'; setTimeout(function(){ typeIn(z.ans, 'good'); }, 450); } }); }})); });
   card = h('div', {class:'cloze'}, h('small', {class:'clt', text:'Complétez la phrase de votre livre'}), line, h('div', {class:'clopts'}, bs), res); return card;
 }
 function loadTeaser(run){
@@ -2645,7 +2674,7 @@ function layoutBoard(){
   void board.offsetWidth;
   Object.keys(G.els).forEach(function(k){ G.els[k].classList.remove('now'); });
   /* les surcouches (toiles, brume, zones de boss) suivent la nouvelle taille des cases */
-  if (G.ink) drawInk(); if (G.fog) drawFog(); if (typeof drawSeal === 'function') { drawSeal(); if (G.tele) { var tt = G.tele; if (tt.el) tt.el.remove(); tt.el = bandEl('tele', tt.z, tt.a.nm); bossTeleLabel(); } }
+  if (G.ink) drawInk(); if (G.fog) drawFog(); if (typeof drawSeal === 'function') { drawSeal(); if (G.tele) { var tt = G.tele; if (tt.el) tt.el.remove(); tt.el = teleBand(tt); bossTeleLabel(); } }
 }
 function syncBoard(falling){
   var r, c, cell, el, fresh = [], landed = [];
@@ -2657,14 +2686,14 @@ function syncBoard(falling){
 }
 function drawInk(){
   var k; for (k in G.inkEls) G.inkEls[k].remove(); G.inkEls = {};
-  for (k in G.ink) { var r = Math.floor(k / COLS), c = k % COLS, e = h('div', {class:'ink' + (G.ink[k] > 1 || (G.def.obs && G.def.obs.kind === 'web') || G.inkE[k] ? ' web w' + G.ink[k] : '')}); e.style.cssText = 'left:' + (c * G.cell) + 'px;top:' + (r * G.cell) + 'px;width:' + G.cell + 'px;height:' + G.cell + 'px'; board.insertBefore(e, board.firstChild); G.inkEls[k] = e; }
+  for (k in G.ink) { var r = Math.floor(k / COLS), c = k % COLS, e = h('div', {class:'ink' + (G.ink[k] > 1 || (G.def.obs && G.def.obs.kind === 'web') || G.inkE[k] ? ' web w' + G.ink[k] : '') + (G.inkS && G.inkS[k] ? ' ws-' + G.inkS[k] : '')}); e.style.cssText = 'left:' + (c * G.cell) + 'px;top:' + (r * G.cell) + 'px;width:' + G.cell + 'px;height:' + G.cell + 'px'; board.insertBefore(e, board.firstChild); G.inkEls[k] = e; }
 }
 function drawFog(){
   var k; for (k in G.fogEls) G.fogEls[k].remove(); G.fogEls = {};
-  for (k in G.fog) { var r = Math.floor(k / COLS), c = k % COLS, e = h('div', {class:'fog'}); e.style.cssText = 'left:' + (c * G.cell + 2) + 'px;top:' + (r * G.cell + 2) + 'px;width:' + (G.cell - 4) + 'px;height:' + (G.cell - 4) + 'px'; board.appendChild(e); G.fogEls[k] = e; }
+  for (k in G.fog) { var r = Math.floor(k / COLS), c = k % COLS, e = h('div', {class:'fog' + (G.fogS && G.fogS[k] ? ' st-' + G.fogS[k] : '')}); e.style.cssText = 'left:' + (c * G.cell + 2) + 'px;top:' + (r * G.cell + 2) + 'px;width:' + (G.cell - 4) + 'px;height:' + (G.cell - 4) + 'px'; board.appendChild(e); G.fogEls[k] = e; }
 }
 function clearFog(r, c, goalFly){
-  var k = r * COLS + c, e = G.fogEls[k]; if (!G.fog[k]) return; var goal = G.fog[k] === 'o'; delete G.fog[k];
+  var k = r * COLS + c, e = G.fogEls[k]; if (!G.fog[k]) return; var goal = G.fog[k] === 'o'; delete G.fog[k]; if (G.fogS) delete G.fogS[k];
   if (e) { e.classList.add('gone'); setTimeout(function(){ e.remove(); }, 320); delete G.fogEls[k]; }
   var p = cellXY(r, c), brc = board.getBoundingClientRect(); burst(p[0], p[1], '#ffffff', 8, 160); if (goal && goalFly) flyTo(brc.left + (c + 0.5) * G.cell, brc.top + (r + 0.5) * G.cell, $('goals').lastChild, '#dfe8ee');
 }
@@ -2731,7 +2760,7 @@ function startLevel(daily, special, replay){
   if (th && def.obs) def.obs = th === 'ice' ? {kind:'ice', n:Math.max(3, Math.round(def.obs.n * 0.4)), h:(def.n >= 40 ? 3 : 2)} : {kind:th === 'fog' ? 'fog' : 'web', n:th === 'fog' ? Math.max(4, Math.round(def.obs.n * 0.6)) : Math.max(3, def.obs.n)};
   G.duel = null; if (daily && !G.replay) duelSetup(def);
   if (insp) { S.insp = 0; save(); }
-  G.gift = 0; G.qShown = false; G.run++; G.def = def; G.special = special || null; G.rng = mulberry(def.seed + (special ? 7777 : 0) + (G.retry || 0)); G.set = setFor(daily); G.g = newBoard(G.rng, def.K, def.obs); G.ink = {}; G.inkEls = {}; G.inkE = {}; G.fog = {}; G.fogEls = {}; G.post = []; G.fin = false; G.sawSp = false; G.sawItem = null; G.itemCd = 0; G.evDone = false; G.boss = (def.boss && !daily && !special) ? bossFor(def) : null; G.ev = G.boss ? null : eventFor(def); G.evAt = G.boss ? Math.floor((def.moves + gift) * 0.75) : Math.floor((def.moves + gift) / 2); G.bossMax = 0; G.left = {}; G.insp = insp; G.sel = null; G.down = null; G.pts = 0; G.bonus = 0; G.need = 0; G.used = 0; G.shown = S.stars; G.sq = 0; G.dry = 0;
+  G.gift = 0; G.qShown = false; G.run++; G.def = def; G.special = special || null; G.rng = mulberry(def.seed + (special ? 7777 : 0) + (G.retry || 0)); G.set = setFor(daily); G.g = newBoard(G.rng, def.K, def.obs); G.ink = {}; G.inkEls = {}; G.inkE = {}; G.fog = {}; G.fogS = {}; G.inkS = {}; G.fogEls = {}; G.post = []; G.fin = false; G.sawSp = false; G.sawItem = null; G.itemCd = 0; G.evDone = false; G.boss = (def.boss && !daily && !special) ? bossFor(def) : null; G.ev = G.boss ? null : eventFor(def); G.evAt = G.boss ? Math.floor((def.moves + gift) * 0.75) : Math.floor((def.moves + gift) / 2); G.bossMax = 0; G.left = {}; G.insp = insp; G.sel = null; G.down = null; G.pts = 0; G.bonus = 0; G.need = 0; G.used = 0; G.shown = S.stars; G.sq = 0; G.dry = 0;
   G.moves = G.total = def.moves + gift; evPlan(); if (G.duel) G.moves = G.total = 5;
   for (i = 0; i < insp && tries < 100; tries++) { var cl = G.g[Math.floor(Math.random() * ROWS)][Math.floor(Math.random() * COLS)]; if (cl.sp) continue; cl.sp = ['h', 'v', 'b'][i % 3]; i++; }
   var pw = (!G.replay && S.pw && S.pw.length) ? S.pw.splice(0, 2) : []; if (pw.length) save();
@@ -3017,17 +3046,30 @@ function openGuide(){
 
 /* ---------- boss liés au livre ---------- */
 var BOSSBY = {
-  alice:{atk:[{k:'bind',o:'col',w:2,nm:'Les gardes-cartes',say:'Gardes ! Barrez-leur la route !'},{k:'steal',o:'row',w:3,nm:'Coupez-leur la tête !',say:'Qu’on leur coupe la tête !'},{k:'mix',o:'row',w:3,nm:'Le jeu est battu',say:'On bat les cartes !'},{k:'trap',tr:'frost',o:'col',w:3,nm:'Roses peintes',say:'Peignez-les en rouge !'}], f:1, nm:'La Reine de Cœur', em:'👑', ev:'neige', intro:'Qu’on m’apporte des roses rouges, et vite !', hit:['Insolente ! Mes cartes, à l’attaque !', 'Je n’ai pas l’habitude qu’on me résiste…', 'Non ! Pas ma couronne !'], die:'Soit… la partie est à vous.'},
-  vingt:{atk:[{k:'bind',o:'row',w:3,nm:'Les tentacules',say:'Ses tentacules enserrent trois rangées !'},{k:'shift',o:'row',w:3,nm:'Le tourbillon',say:'Le tourbillon emporte les rangées !'},{k:'trap',tr:'web',o:'col',w:2,nm:'Les filets',say:'Des filets d’algues vous retiennent !'},{k:'bind',o:'col',w:2,nm:'Le tentacule',say:'Un tentacule barre deux colonnes !'}], nm:'Le Kraken', em:'🦑', ev:'tornade', intro:'Sous les vagues, quelque chose remue…', hit:['Ses tentacules battent les flots.', 'Il s’agrippe encore au navire !', 'Il lâche prise…'], die:'Il replonge dans les abysses.'},
-  fantome:{atk:[{k:'trap',tr:'fog',o:'col',w:3,nm:'Le gaz',say:'Un gaz sombre monte des souterrains…'},{k:'bind',o:'col',w:2,nm:'La herse',say:'La herse tombe devant vous !'},{k:'mix',o:'col',w:3,nm:'Le lustre',say:'Le lustre s’écrase, tout se mélange !'},{k:'steal',o:'row',w:3,nm:'Le vol de pièces',say:'Il emporte vos pièces rares !'}], nm:'Le Fantôme de l’Opéra', em:'🎭', ev:'brume', intro:'Dans les coulisses, une voix vous guette.', hit:['La salle retient son souffle.', 'Un rire résonne sous la scène.', 'Le rideau tombe…'], die:'Le rideau se referme sur lui.'},
+  alice:{atk:[{k:'bind',o:'col',w:2,nm:'Les gardes-cartes',say:'Gardes ! Barrez-leur la route !'},{k:'steal',o:'row',w:3,nm:'Coupez-leur la tête !',say:'Qu’on leur coupe la tête !'},{k:'mix',o:'row',w:3,nm:'Le jeu est battu',say:'On bat les cartes !'},{k:'trap',tr:'fog',o:'col',w:3,st:'paint',nm:'Roses peintes',say:'Peignez-les en rouge !'}], f:1, nm:'La Reine de Cœur', em:'👑', ev:'neige', intro:'Qu’on m’apporte des roses rouges, et vite !', hit:['Insolente ! Mes cartes, à l’attaque !', 'Je n’ai pas l’habitude qu’on me résiste…', 'Non ! Pas ma couronne !'], die:'Soit… la partie est à vous.'},
+  vingt:{atk:[{k:'bind',o:'row',w:3,nm:'Les tentacules',say:'Ses tentacules enserrent trois rangées !'},{k:'shift',o:'row',w:3,nm:'Le tourbillon',say:'Le tourbillon emporte les rangées !'},{k:'trap',tr:'web',o:'col',w:2,st:'algae',nm:'Les filets',say:'Des filets d’algues vous retiennent !'},{k:'bind',o:'col',w:2,nm:'Le tentacule',say:'Un tentacule barre deux colonnes !'}], nm:'Le Kraken', em:'🦑', ev:'tornade', intro:'Sous les vagues, quelque chose remue…', hit:['Ses tentacules battent les flots.', 'Il s’agrippe encore au navire !', 'Il lâche prise…'], die:'Il replonge dans les abysses.'},
+  fantome:{atk:[{k:'trap',tr:'fog',o:'col',w:3,st:'gas',nm:'Le gaz',say:'Un gaz sombre monte des souterrains…'},{k:'bind',o:'col',w:2,nm:'La herse',say:'La herse tombe devant vous !'},{k:'mix',o:'col',w:3,nm:'Le lustre',say:'Le lustre s’écrase, tout se mélange !'},{k:'steal',o:'row',w:3,nm:'Le vol de pièces',say:'Il emporte vos pièces rares !'}], nm:'Le Fantôme de l’Opéra', em:'🎭', ev:'brume', intro:'Dans les coulisses, une voix vous guette.', hit:['La salle retient son souffle.', 'Un rire résonne sous la scène.', 'Le rideau tombe…'], die:'Le rideau se referme sur lui.'},
   frank:{atk:[{k:'trap',tr:'frost',o:'row',w:3,nm:'La foudre',say:'La foudre fige vos pièces !'},{k:'steal',o:'row',w:3,nm:'La surtension',say:'Surtension : vos pièces spéciales grillent !'},{k:'bind',o:'row',w:2,nm:'Les électrodes',say:'Les électrodes verrouillent deux rangées !'},{k:'mix',o:'col',w:3,nm:'La décharge',say:'Une décharge brasse tout !'}], f:1, nm:'La Créature', em:'⚡', ev:'neige', intro:'Un éclair, et quelque chose s’éveille.', hit:['Elle gronde, blessée.', 'Elle recule vers la tempête.', 'Elle s’effondre dans l’orage.'], die:'L’orage s’apaise enfin.'},
-  mondes:{atk:[{k:'trap',tr:'fog',o:'row',w:3,nm:'La fumée noire',say:'La fumée noire enveloppe le plateau…'},{k:'bind',o:'col',w:3,nm:'Le rayon',say:'Son rayon balaye trois colonnes !'},{k:'shift',o:'col',w:2,nm:'Le tripode',say:'Le tripode secoue la plaine !'},{k:'steal',o:'row',w:3,nm:'Le rayon ardent',say:'Le rayon ardent fond vos pièces rares !'}], nm:'Le Tripode martien', em:'🛸', ev:'brume', intro:'Une machine géante avance dans la brume.', hit:['Son rayon balaye la plaine.', 'Il vacille sur ses longues jambes.', 'Il s’écroule dans la poussière.'], die:'Le monde respire de nouveau.'},
+  mondes:{atk:[{k:'trap',tr:'fog',o:'row',w:3,st:'smoke',nm:'La fumée noire',say:'La fumée noire enveloppe le plateau…'},{k:'bind',o:'col',w:3,nm:'Le rayon',say:'Son rayon balaye trois colonnes !'},{k:'shift',o:'col',w:2,nm:'Le tripode',say:'Le tripode secoue la plaine !'},{k:'steal',o:'row',w:3,nm:'Le rayon ardent',say:'Le rayon ardent fond vos pièces rares !'}], nm:'Le Tripode martien', em:'🛸', ev:'brume', intro:'Une machine géante avance dans la brume.', hit:['Son rayon balaye la plaine.', 'Il vacille sur ses longues jambes.', 'Il s’écroule dans la poussière.'], die:'Le monde respire de nouveau.'},
   mousquetaires:{atk:[{k:'trap',tr:'frost',o:'col',w:2,nm:'Les dagues',say:'Ses dagues clouent des pièces !'},{k:'bind',o:'col',w:2,nm:'Les lames',say:'Ses lames barrent deux colonnes !'},{k:'steal',o:'row',w:3,nm:'Le vol',say:'Milady vous vole vos pièces rares !'},{k:'shift',o:'row',w:3,nm:'Le tour de passe-passe',say:'Un tour de passe-passe décale tout !'}], f:1, nm:'Milady', em:'🗡️', ev:'tornade', intro:'Un sourire, une lame cachée…', hit:['Elle sort une seconde dague.', 'Elle recule dans l’ombre.', 'Sa dernière ruse échoue.'], die:'Un pour tous : l’affaire est close.'},
   notredame:{atk:[{k:'bind',o:'row',w:2,nm:'Les cloches',say:'Les cloches assourdissent deux rangées !'},{k:'trap',tr:'web',o:'col',w:3,nm:'Les toiles du clocher',say:'Les toiles du clocher vous piègent !'},{k:'shift',o:'row',w:3,nm:'Le glas',say:'Le glas fait trembler la cathédrale !'},{k:'mix',o:'col',w:2,nm:'Le vitrail',say:'Un vitrail éclate, tout se mélange !'}], nm:'Claude Frollo', em:'🔔', ev:'toile', intro:'Dans la tour, une cloche sonne le glas.', hit:['Les cloches résonnent plus fort.', 'Il serre la pierre du parapet.', 'Il chancelle au bord de la tour.'], die:'Le silence retombe sur Notre-Dame.'},
-  jungle:{atk:[{k:'bind',o:'col',w:3,nm:'Les lianes',say:'Les lianes enserrent trois colonnes !'},{k:'shift',o:'row',w:3,nm:'La charge',say:'Shere Khan charge, tout glisse !'},{k:'trap',tr:'web',o:'row',w:2,nm:'Le piège',say:'Des pièges se cachent dans l’herbe !'},{k:'steal',o:'row',w:3,nm:'Les griffes',say:'Ses griffes déchirent vos pièces rares !'}], nm:'Shere Khan', em:'🐯', ev:'toile', intro:'Dans les hautes herbes, deux yeux brillent.', hit:['Il gronde et bondit.', 'Il lacère les lianes.', 'Il bat en retraite.'], die:'La jungle est de nouveau en paix.'},
-  horla:{atk:[{k:'trap',tr:'fog',o:'col',w:3,nm:'La brume',say:'Une brume invisible se lève…'},{k:'mix',o:'row',w:3,nm:'Le vertige',say:'Tout tourne, rien n’est à sa place !'},{k:'steal',o:'row',w:3,nm:'La possession',say:'Il s’empare de vos pièces rares !'},{k:'bind',o:'row',w:2,nm:'L’emprise',say:'Son emprise paralyse deux rangées !'}], nm:'Le Horla', em:'👻', ev:'brume', intro:'Quelque chose d’invisible est dans la pièce.', hit:['La carafe se vide toute seule.', 'Une ombre passe sur le papier.', 'Sa présence s’efface.'], die:'La chambre est enfin silencieuse.'},
+  jungle:{atk:[{k:'bind',o:'col',w:3,nm:'Les lianes',say:'Les lianes enserrent trois colonnes !'},{k:'shift',o:'row',w:3,nm:'La charge',say:'Shere Khan charge, tout glisse !'},{k:'trap',tr:'web',o:'row',w:2,st:'algae',nm:'Le piège',say:'Des pièges se cachent dans l’herbe !'},{k:'steal',o:'row',w:3,nm:'Les griffes',say:'Ses griffes déchirent vos pièces rares !'}], nm:'Shere Khan', em:'🐯', ev:'toile', intro:'Dans les hautes herbes, deux yeux brillent.', hit:['Il gronde et bondit.', 'Il lacère les lianes.', 'Il bat en retraite.'], die:'La jungle est de nouveau en paix.'},
+  horla:{atk:[{k:'trap',tr:'fog',o:'col',w:3,st:'shadow',nm:'La brume',say:'Une brume invisible se lève…'},{k:'mix',o:'row',w:3,nm:'Le vertige',say:'Tout tourne, rien n’est à sa place !'},{k:'steal',o:'row',w:3,nm:'La possession',say:'Il s’empare de vos pièces rares !'},{k:'bind',o:'row',w:2,nm:'L’emprise',say:'Son emprise paralyse deux rangées !'}], nm:'Le Horla', em:'👻', ev:'brume', intro:'Quelque chose d’invisible est dans la pièce.', hit:['La carafe se vide toute seule.', 'Une ombre passe sur le papier.', 'Sa présence s’efface.'], die:'La chambre est enfin silencieuse.'},
   lupin:{atk:[{k:'steal',o:'row',w:3,nm:'La fouille',say:'Il fouille vos pièces rares !'},{k:'mix',o:'col',w:3,nm:'Les fausses pistes',say:'Des fausses pistes brouillent tout !'},{k:'bind',o:'col',w:2,nm:'La filature',say:'Il vous suit de près : deux colonnes bloquées !'},{k:'trap',tr:'web',o:'row',w:2,nm:'Les indices',say:'Il sème de faux indices !'}], nm:'Herlock Sholmes', em:'🔎', ev:'tornade', intro:'Un fin limier prend votre piste.', hit:['Il examine un indice de près.', 'Il rallume sa pipe, songeur.', 'Il vous perd de vue…'], die:'Il tire son chapeau : bien joué.'}
-}, BOSSGEN = {atk:[{k:'bind',o:'col',w:2,nm:'Les pages scellées',say:'Les pages se scellent sur deux colonnes !'},{k:'trap',tr:'fog',o:'row',w:3,nm:'L’encre',say:'L’encre se répand sur les pages…'},{k:'mix',o:'row',w:3,nm:'Les pages tournent',say:'Les pages se mélangent !'},{k:'shift',o:'col',w:2,nm:'Le marque-page',say:'Le chapitre se décale !'}], nm:'Le Gardien du chapitre', em:'📖', ev:'brume', intro:'Le chapitre ne se laissera pas tourner si facilement.', hit:['Les pages se retournent d’elles-mêmes.', 'Il referme le livre sur vous.', 'Il perd le fil de l’histoire…'], die:'Le chapitre s’ouvre devant vous.'}, BOSSACT = {neige:'gèle des cases', brume:'cache des cases', toile:'tisse des toiles', tornade:'brasse tout le plateau'};
+}, BOSSGEN = {atk:[{k:'bind',o:'col',w:2,nm:'Les pages scellées',say:'Les pages se scellent sur deux colonnes !'},{k:'trap',tr:'fog',o:'row',w:3,st:'ink',nm:'L’encre',say:'L’encre se répand sur les pages…'},{k:'mix',o:'row',w:3,nm:'Les pages tournent',say:'Les pages se mélangent !'},{k:'shift',o:'col',w:2,nm:'Le marque-page',say:'Le chapitre se décale !'}], nm:'Le Gardien du chapitre', em:'📖', ev:'brume', intro:'Le chapitre ne se laissera pas tourner si facilement.', hit:['Les pages se retournent d’elles-mêmes.', 'Il referme le livre sur vous.', 'Il perd le fil de l’histoire…'], die:'Le chapitre s’ouvre devant vous.'}, BOSSACT = {neige:'gèle des cases', brume:'cache des cases', toile:'tisse des toiles', tornade:'brasse tout le plateau'};
+var BSIG = {
+  alice:{k:'drain',o:'row',w:2,nm:'Au bourreau !',say:'Qu’on lui coupe la tête… et ses coups !'},
+  vingt:{k:'debris',o:'col',w:3,nm:'Le naufrage',say:'Le Kraken fracasse le navire !'},
+  fantome:{k:'heal',o:'row',w:3,nm:'La partition maudite',say:'Il réécrit la partition : le chapitre repart !'},
+  frank:{k:'drain',o:'col',w:2,nm:'La tempête',say:'La tempête vous arrache des coups !'},
+  mondes:{k:'debris',o:'row',w:3,nm:'Les débris du tripode',say:'Le tripode projette des débris !'},
+  mousquetaires:{k:'drain',o:'col',w:2,nm:'Le poison de Milady',say:'Le poison vous affaiblit : des coups en moins !'},
+  notredame:{k:'debris',o:'col',w:3,nm:'Les pierres de la tour',say:'Les gargouilles lâchent des pierres !'},
+  jungle:{k:'heal',o:'row',w:3,nm:'Le festin',say:'Shere Khan se repaît : il reprend des forces !'},
+  horla:{k:'heal',o:'col',w:3,nm:'La peur nourrit',say:'Il se nourrit de votre peur !'},
+  lupin:{k:'drain',o:'row',w:2,nm:'Le temps presse',say:'Le temps presse : des coups en moins !'}
+};
+(function(){ var PWS = [1, 2, 1, 2]; Object.keys(BOSSBY).concat(['*']).forEach(function(key){ var b = key === '*' ? BOSSGEN : BOSSBY[key]; b.atk.forEach(function(a, i){ a.pw = PWS[i % 4]; }); if (key !== '*' && BSIG[key] && !b.sig) { var s = BSIG[key]; s.pw = 3; b.atk.push(s); b.sig = s; } }); })();
 function bossFor(def){ var b = BOSSBY[S.book] || BOSSGEN, evs = ['brume', 'neige', 'toile', 'tornade']; return b; }
 function bossSetup(){
   var el = $('bossbar'), b = G.boss; if (!b) { el.hidden = true; el.textContent = ''; return; }
@@ -3101,7 +3143,7 @@ function bossUpdate(){
 }
 
 /* ---------- attaques des boss : zones télégraphiées, parade, scellés, pièges ---------- */
-var TICON = {bind:'⛓', trap:'🕸', shift:'⇄', mix:'🔀', steal:'✋'}, BKIND = {bind:'Scellé', trap:'Piège', shift:'Décalage', mix:'Brassage', steal:'Sabotage'};
+var TICON = {bind:'⛓', trap:'🕸', shift:'⇄', mix:'🔀', steal:'✋', drain:'⏳', debris:'🪨', heal:'💚'}, BKIND = {bind:'Scellé', trap:'Piège', shift:'Décalage', mix:'Brassage', steal:'Sabotage', drain:'Coups volés', debris:'Débris', heal:'Soin'};
 function bandKeys(z){ var out = [], r, c; for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) if (z.o === 'col' ? (c >= z.s && c < z.s + z.w) : (r >= z.s && r < z.s + z.w)) out.push(r * COLS + c); return out; }
 function bandEl(cls, z, text){
   var cs = G.cell, e = h('div', {class:'bandz ' + cls}), x = z.o === 'col' ? z.s * cs : 0, y = z.o === 'col' ? 0 : z.s * cs, w = z.o === 'col' ? z.w * cs : COLS * cs, hh = z.o === 'col' ? ROWS * cs : z.w * cs;
@@ -3124,28 +3166,32 @@ function bossCount(cleared){
 function bossTeleLabel(){
   var nx = $('bossbar') && $('bossbar').querySelector('.bnext'), t = G.tele; if (!nx) return;
   if (!t) { nx.hidden = true; return; } nx.hidden = false; nx.textContent = '🛡 Cassez ' + Math.min(t.n, t.need) + '/' + t.need + ' dans la zone · ' + t.left + ' coup' + (t.left > 1 ? 's' : ''); nx.classList.toggle('warn', t.left <= 1);
-  if (t.el) { var s = t.el.querySelector('.bz-t b'), u = t.el.querySelector('.bz-t u'); if (s) s.textContent = Math.min(t.n, t.need) + '/' + t.need; if (u) u.style.width = (100 * Math.min(1, t.n / t.need)) + '%'; t.el.classList.toggle('near', t.n >= t.need - 2); }
+  if (t.el) { var cd = t.el.querySelector('.bz-cd'); if (cd) cd.textContent = '⏳' + t.left; t.el.classList.toggle('last', t.left <= 1); var s = t.el.querySelector('.bz-t b'), u = t.el.querySelector('.bz-t u'); if (s) s.textContent = Math.min(t.n, t.need) + '/' + t.need; if (u) u.style.width = (100 * Math.min(1, t.n / t.need)) + '%'; t.el.classList.toggle('near', t.n >= t.need - 2); }
 }
 function bossRageCheck(){
   if (G.rage || !G.boss || !G.bossMax || G.bossRem / G.bossMax > 0.5) return; G.rage = true; var bb = $('bossbar'); bb.classList.add('rage'); bossVoice('rage', 2800);
   cheer('Le boss est en rage', 'il attaque plus vite'); shake(6); vib([40, 30, 60]); tone(98, 0.6, 0.12, 'sawtooth'); tone(147, 0.6, 0.08, 'sawtooth', 0.1); G.bossCd = Math.min(G.bossCd, 1);
 }
+function teleBand(t, el){
+  if (!el) el = bandEl('tele', t.z, ''); el.appendChild(h('div', {class:'bz-t cmp'}, h('span', {class:'bi', text:TICON[t.a.k] || '!'}), h('span', {class:'bz-cd', text:'⏳' + t.left}), h('b', {text:Math.min(t.n, t.need) + '/' + t.need}), h('i', null, h('u')))); t.el = el; return el;
+}
 function bossTelegraph(){
-  var b = G.boss, list = b.atk, a = list[G.atkN++ % list.length], w = Math.min(3, a.w + (G.rage && a.w < 3 && Math.random() < 0.5 ? 1 : 0)), lim = a.o === 'col' ? COLS : ROWS, s, tries = 0, prev = G.lastBand;
+  var b = G.boss, list = b.atk, a = (G.rage && b.sig && Math.random() < 0.4) ? b.sig : list[G.atkN++ % list.length], pw = a.pw || 1, w = Math.min(3, a.w + ((G.rage || pw >= 3) && a.w < 3 && Math.random() < (pw >= 3 ? 1 : 0.5) ? 1 : 0)), lim = a.o === 'col' ? COLS : ROWS, s, tries = 0, prev = G.lastBand;
   do { s = Math.floor(Math.random() * (lim - w + 1)); tries++; } while (tries < 8 && prev && prev.o === a.o && prev.s === s);
-  var z = {o:a.o, s:s, w:w}; G.lastBand = z; var keys = bandKeys(z), need = Math.min(10, Math.ceil(keys.length * 0.38));
-  var el = bandEl('tele', z, ''); el.appendChild(h('div', {class:'bz-t'}, h('span', {class:'bi', text:TICON[a.k] || '!'}), h('small', {text:'Cassez ici'}), h('b', {text:'0/' + need}), h('i', null, h('u')))); G.tele = {a:a, z:z, keys:keys, hit:{}, n:0, need:need, left:2, el:el}; bossTeleLabel();
+  var z = {o:a.o, s:s, w:w}; G.lastBand = z; var keys = bandKeys(z), need = Math.min(12, Math.ceil(keys.length * ({1:0.28, 2:0.4, 3:0.5}[pw])));
+  var el = bandEl('tele', z, ''); G.tele = {a:a, z:z, keys:keys, hit:{}, n:0, need:need, left:Math.max(2, ({1:2, 2:3, 3:4}[pw]) - (G.rage ? 1 : 0)), pw:pw, el:el}; teleBand(G.tele, el); bossTeleLabel();
   var bb = $('bossbar'); bb.classList.remove('atk'); void bb.offsetWidth; bb.classList.add('atk'); bossSay(((BVOICE[b.nm] || BVOICE['Le Gardien du chapitre']).cry[Math.floor(Math.random() * 3)]) + ' ' + a.say, 3200); tone(220, 0.25, 0.08, 'sawtooth'); tone(185, 0.3, 0.07, 'sawtooth', 0.12); vib([20, 30, 20]);
-  setTimeout(function(){ cheer(TICON[a.k] + ' ' + a.nm, 'videz la zone rouge · ' + need + ' pièces'); }, 120); if (!S.tut.tele) { S.tut.tele = 1; save(); setTimeout(function(){ teleTuto(need); }, 900); }
+  setTimeout(function(){ cheer((TICON[a.k] || '⚔') + ' ' + a.nm, ['Attaque', 'Attaque puissante', 'ATTAQUE DÉVASTATRICE'][pw - 1] + ' · cassez ' + need + ' pièces', pw >= 3 ? 3 : 2); if (pw >= 3) { shake(5); tone(82, 0.7, 0.12, 'sawtooth'); } }, 120); if (!S.tut.tele) { S.tut.tele = 1; save(); setTimeout(function(){ teleTuto(need); }, 900); }
 }
 
 function bossParryNow(){
   var t = G.tele; if (!t) return; var z = t.z, cs = G.cell, bc = board.getBoundingClientRect(), tx = bc.left + (z.o === 'col' ? (z.s + z.w / 2) * cs : bc.width / 2), ty = bc.top + (z.o === 'col' ? bc.height / 2 : (z.s + z.w / 2) * cs);
-  G.tele = null; G.bossCd = G.rage ? 1 : 3; bossTeleLabel();
-  if (t.el) { t.el.classList.add('parry'); var te = t.el; setTimeout(function(){ te.remove(); }, 650); }
+  G.tele = null; G.bossCd = G.rage ? 1 : 1 + (t.pw || 1); bossTeleLabel();
+  if (t.el) { var te = t.el; te.remove(); }
+  var pf = bandEl('parryfx', z, ''); pf.appendChild(h('div', {class:'pshield', text:'🛡'})); pf.appendChild(h('div', {class:'ptxt', text:'PARÉ !'})); for (var pi = 0; pi < 10; pi++) { var sp = h('i', {class:'pspark'}); sp.style.setProperty('--a', (pi * 36) + 'deg'); pf.appendChild(sp); } setTimeout(function(){ pf.remove(); }, 1300); board.classList.add('flash'); setTimeout(function(){ board.classList.remove('flash'); }, 400);
   bossVoice('parry', 2600); cheer('🛡 PARÉ !', G.boss.nm + ' est blessé', 3); tone(660, 0.2, 0.08, 'triangle'); tone(880, 0.3, 0.07, 'triangle', 0.1); vib([20, 20, 30]); ringFx(tx, ty, '#fff2b8', 420); burst(tx, ty, '#ffd66e', 22, 280, 3);
   var bb = $('bossbar'); if (bb) { bb.classList.remove('atk'); }
-  var dmg = Math.max(3, Math.ceil(G.bossMax * 0.07)), gi; for (gi = 0; gi < G.def.goals.length && dmg > 0; gi++) { var gt = G.def.goals[gi].t, take = Math.min(dmg, Math.max(0, G.left[gt])); G.left[gt] -= take; dmg -= take; } renderHud(); bossUpdate();
+  var dmg = Math.max(3, Math.ceil(G.bossMax * (0.05 + 0.03 * (t.pw || 1)))), gi; for (gi = 0; gi < G.def.goals.length && dmg > 0; gi++) { var gt = G.def.goals[gi].t, take = Math.min(dmg, Math.max(0, G.left[gt])); G.left[gt] -= take; dmg -= take; } renderHud(); bossUpdate();
 }
 async function bossFire(run){
   var t = G.tele, a = t.a, z = t.z, parried = t.n >= t.need, keys = t.keys, ctr = {x: 0, y: 0}, cs = G.cell, i;
@@ -3153,19 +3199,19 @@ async function bossFire(run){
   var bp = bossPt(), bc = board.getBoundingClientRect(), tx = bc.left + (z.o === 'col' ? (z.s + z.w / 2) * cs : bc.width / 2), ty = bc.top + (z.o === 'col' ? bc.height / 2 : (z.s + z.w / 2) * cs);
   if (parried) {
     bossVoice('parry', 2600); cheer('Attaque parée !', G.boss.nm + ' est blessé'); tone(660, 0.2, 0.08, 'triangle'); tone(880, 0.3, 0.07, 'triangle', 0.1); vib([20, 20, 30]); ringFx(tx, ty, '#fff2b8', 420); burst(tx, ty, '#ffd66e', 22, 280, 3);
-    var dmg = Math.max(3, Math.ceil(G.bossMax * 0.07)), gi; for (gi = 0; gi < G.def.goals.length && dmg > 0; gi++) { var gt = G.def.goals[gi].t, take = Math.min(dmg, Math.max(0, G.left[gt])); G.left[gt] -= take; dmg -= take; } renderHud(); await sleep(650); return G.open && G.run === run;
+    var dmg = Math.max(3, Math.ceil(G.bossMax * (0.05 + 0.03 * (t.pw || 1)))), gi; for (gi = 0; gi < G.def.goals.length && dmg > 0; gi++) { var gt = G.def.goals[gi].t, take = Math.min(dmg, Math.max(0, G.left[gt])); G.left[gt] -= take; dmg -= take; } renderHud(); await sleep(650); return G.open && G.run === run;
   }
   board.classList.add('evt'); bossVoice('fire', 2200); cheer('Tour de ' + G.boss.nm, 'il attaque votre plateau', 2); if (bp) bossOrb(bp.x, bp.y, tx, ty, '#ff5a3a', 420, 26, function(){ shake(7); ringFx(tx, ty, '#ff9a7a', 420); burst(tx, ty, '#ff6a4a', 20, 280, 3); });
   tone(110, 0.5, 0.1, 'sawtooth'); await sleep(430);
-  var dur = G.rage ? 3 : 2, pool, picked, n2;
+  var pw = t.pw || 1, dur = 1 + pw, pool, picked, n2, noLoss = false;
   if (a.k === 'bind') {
     G.sealZ = (G.sealZ || []).concat([{o:z.o, s:z.s, w:z.w, t:dur}]); drawSeal(); G.sealEls.forEach(function(e){ e.classList.add('born'); }); evReveal(keys.filter(function(k, i2){ return i2 % 3 === 0; }), '#ffd66e'); tone(147, 0.4, 0.09, 'sawtooth'); await sleep(550);
   } else if (a.k === 'trap') {
-    n2 = G.rage ? 7 : 5; pool = keys.slice().sort(function(){ return Math.random() - 0.5; }); picked = [];
+    n2 = (G.rage ? 2 : 0) + 3 + 2 * pw; pool = keys.slice().sort(function(){ return Math.random() - 0.5; }); picked = [];
     pool.forEach(function(k){ if (picked.length >= n2) return; var r = Math.floor(k / COLS), c = k % COLS, cell = G.g[r][c]; if (!cell) return;
       if (a.tr === 'web' && !G.ink[k]) picked.push(k); else if (a.tr === 'fog' && !G.fog[k]) picked.push(k); else if (a.tr === 'frost' && !cell.sp && !cell.x && !cell.lock && !cell.gift && cell.t >= 0) picked.push(k); });
     picked.forEach(function(k, i2){ setTimeout(function(){ if (!G.open || G.run !== run) return; var r = Math.floor(k / COLS), c = k % COLS;
-      if (a.tr === 'web') { G.ink[k] = 2; G.inkE[k] = 1; drawInk(); evReveal([k], '#c9c2dd'); } else if (a.tr === 'fog') { G.fog[k] = 'e'; drawFog(); evReveal([k], '#dfe8ee'); }
+      if (a.tr === 'web') { G.ink[k] = 2; G.inkE[k] = 1; if (a.st) G.inkS[k] = a.st; drawInk(); evReveal([k], '#c9c2dd'); } else if (a.tr === 'fog') { G.fog[k] = 'e'; if (a.st) G.fogS[k] = a.st; drawFog(); evReveal([k], ({ink:'#4a4470', smoke:'#8a8a92', gas:'#9ad05a', paint:'#e05050', shadow:'#8a60b0'})[a.st] || '#dfe8ee'); }
       else { var cell = G.g[r][c]; if (cell) { cell.lock = G.def.n >= 40 ? 3 : 2; cell.ev = true; var el = G.els[cell.id]; if (el) { tileLook(el, cell); el.classList.add('born'); } var q = cellXY(r, c); ringFx(q[0], q[1], '#bfefff', 300); burst(q[0], q[1], '#dff6ff', 10, 220); tone(1568 + i2 * 150, 0.2, 0.06, 'triangle'); } } }, i2 * 120); });
     await sleep(picked.length * 120 + 500);
   } else if (a.k === 'shift') {
@@ -3182,17 +3228,30 @@ async function bossFire(run){
     var sp = []; for (var r3 = 0; r3 < ROWS; r3++) for (var c3 = 0; c3 < COLS; c3++) { var q3 = G.g[r3][c3]; if (q3 && q3.sp && !q3.gift) sp.push([r3, c3, q3]); }
     if (sp.length) { sp.forEach(function(s, i2){ setTimeout(function(){ var cell = s[2]; cell.sp = null; var el = G.els[cell.id]; if (el) { tileLook(el, cell); el.classList.add('born'); } var q = cellXY(s[0], s[1]); ringFx(q[0], q[1], '#ff8a6a', 300); burst(q[0], q[1], '#ffb08a', 12, 220); tone(200 - i2 * 10, 0.25, 0.07, 'sawtooth'); }, i2 * 140); }); cheer('Pièces spéciales volées', G.boss.nm + ' les emporte'); bigDmg('✋ VOLÉ', 1); await sleep(sp.length * 140 + 500); }
     else { var cand = keys.slice().sort(function(){ return Math.random() - 0.5; }).filter(function(k){ return !G.ink[k]; }).slice(0, 4); cand.forEach(function(k, i2){ setTimeout(function(){ G.ink[k] = 2; G.inkE[k] = 1; drawInk(); evReveal([k], '#c9c2dd'); }, i2 * 120); }); await sleep(cand.length * 120 + 500); }
+  } else if (a.k === 'drain') {
+    var loss = Math.min(Math.max(0, G.moves - 1), 1 + pw + (G.rage ? 1 : 0)); noLoss = true;
+    if (loss > 0) { G.moves -= loss; renderHud(); bump($('moves')); hudHit($('moves'), '−' + loss + ' coups'); bigDmg('−' + loss + ' COUPS', 2); cheer('Coups volés', G.boss.nm + ' vous prend ' + loss + ' coups'); tone(110, 0.6, 0.12, 'sawtooth'); tone(82, 0.7, 0.1, 'sawtooth', 0.15); shake(7); }
+    await sleep(850);
+  } else if (a.k === 'debris') {
+    var nD = 2 + 2 * pw + (G.rage ? 2 : 0), pl = keys.slice().sort(function(){ return Math.random() - 0.5; }), dd2 = [];
+    pl.forEach(function(k){ if (dd2.length >= nD) return; var c0 = G.g[Math.floor(k / COLS)][k % COLS]; if (c0 && !c0.sp && !c0.x && !c0.lock && !c0.gift && c0.t >= 0) dd2.push([Math.floor(k / COLS), k % COLS, c0]); });
+    dd2.forEach(function(zz, zi){ setTimeout(function(){ var ce = zz[2]; if (!G.open || G.run !== run || G.g[zz[0]][zz[1]] !== ce) return; ce.t = -2; ce.x = true; var el0 = G.els[ce.id]; if (el0) { tileLook(el0, ce); el0.classList.add('born'); } var q = cellXY(zz[0], zz[1]); ringFx(q[0], q[1], '#d7b98a', 240); burst(q[0], q[1], '#a5754a', 12, 240); tone(150 + zi * 25, 0.2, 0.07, 'square'); }, zi * 130); });
+    bigDmg('🪨 ' + dd2.length + ' DÉBRIS', 1); await sleep(dd2.length * 130 + 450);
+  } else if (a.k === 'heal') {
+    var amt = Math.ceil(G.bossMax * 0.06 * pw), added = 0, gj; for (gj = 0; gj < G.def.goals.length && amt > 0; gj++) { var gg = G.def.goals[gj], room = Math.max(0, gg.need - G.left[gg.t]), add2 = Math.min(room, amt); G.left[gg.t] += add2; amt -= add2; added += add2; }
+    if (added > 0) { renderHud(); bossUpdate(); bigDmg('💚 +' + added, 1); cheer('Le boss se soigne', '+' + added + ' à casser'); tone(392, 0.3, 0.07, 'triangle'); tone(330, 0.4, 0.07, 'triangle', 0.12); hudHit($('goals')); }
+    await sleep(800);
   }
   board.classList.remove('evt');
   /* coup volé */
-  if (G.moves > 1) { G.moves -= 1; renderHud(); bump($('moves')); hudHit($('moves'), '−1 coup'); bigDmg('−1 COUP', 2); cheer('Coup volé', G.boss.nm + ' vous prend un coup · non paré'); tone(147, 0.3, 0.09, 'sawtooth'); await sleep(450); }
+  if (!noLoss && G.moves > 1) { G.moves -= 1; renderHud(); bump($('moves')); hudHit($('moves'), '−1 coup'); bigDmg('−1 COUP', 2); cheer('Coup volé', G.boss.nm + ' vous prend un coup · non paré'); tone(147, 0.3, 0.09, 'sawtooth'); await sleep(450); }
   if (a.k === 'shift' || a.k === 'mix') { var rs = resolve(G.g, null); if (rs) await cascade(rs, run, false); }
   return G.open && G.run === run;
 }
 async function bossTurn(run){
   var any = false; (G.sealZ || []).forEach(function(z){ z.t--; }); if ((G.sealZ || []).some(function(z){ return z.t <= 0; }) || (G.sealZ || []).length) { G.sealZ = (G.sealZ || []).filter(function(z){ return z.t > 0; }); drawSeal(); }
   bossRageCheck();
-  if (G.tele) { G.tele.left--; if (G.tele.left <= 0) { if (!(await bossFire(run))) return false; G.bossCd = G.rage ? 1 : 3; } else bossTeleLabel(); }
+  if (G.tele) { G.tele.left--; if (G.tele.left <= 0) { var tpw = G.tele.pw || 1; if (!(await bossFire(run))) return false; G.bossCd = G.rage ? 1 : 1 + tpw; } else bossTeleLabel(); }
   else if (G.bossCd > 0) { G.bossCd--; if (G.bossCd === 0 && G.moves > 3 && G.bossRem > 0) bossTelegraph(); else if (G.bossCd === 0) G.bossCd = 1; }
   return G.open && G.run === run;
 }
