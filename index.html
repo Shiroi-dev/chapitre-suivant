@@ -2707,7 +2707,7 @@ function startLevel(daily, special, replay){
   G.dropQ = pw.slice();
   G.pw = pw.length;
   def.goals.forEach(function(x){ G.left[x.t] = x.need; G.need += x.need; });
-  var B = 300 * def.moves; STEPS = [0, 0.7, 1.1, 1.7].map(function(v){ return Math.round(v * B / 50) * 50; }); G.shownPts = 0;
+  var B = 300 * def.moves * 1.6 * (1 + 0.7 * Math.min(1, (def.n - 1) / 60)); STEPS = [0, 0.7, 1.1, 1.7].map(function(v){ return Math.round(v * B / 50) * 50; }); G.shownPts = 0;
   clear(board); board.className = ''; G.els = {}; FX.ps.length = 0;
   $('lvlName').textContent = daily ? 'Défi du jour' : special ? 'Défi du livre' : 'Niveau ' + def.n + (def.boss ? ' · boss' : '') + (G.replay ? ' · rejeu' : '');
   $('lvlSub').textContent = 'Récoltez : ' + def.goals.map(function(x){ return x.need + ' ' + G.set.nm[x.t]; }).join(', ');
@@ -3158,24 +3158,24 @@ async function runEvent(run){
   function when(r){ return Math.max(60, Math.min(SWT - 80, SWT * (((r + 0.5) / ROWS) + 0.6) / 2.2)); }
   board.classList.add('evt'); tone(392, 0.3, 0.07, 'triangle'); tone(523, 0.3, 0.06, 'triangle', 0.12); tone(659, 0.4, 0.06, 'triangle', 0.24);
   if (ev === 'neige') {
-    evBanner('neige', 'Tempête de neige', '3 cases gèlent'); board.classList.add('frost');
+    var evP = Math.min(3, Math.floor((G.def.n || 1) / 15)), nIce = 3 + evP; evBanner('neige', 'Tempête de neige', nIce + ' cases gèlent'); board.classList.add('frost');
     for (var i = 0; i < 22; i++) (function(i){ setTimeout(function(){ burst(Math.random() * board.offsetWidth + board.offsetLeft, board.offsetTop + Math.random() * 40, '#ffffff', 3, 90 + Math.random() * 90, 2); }, i * 35); })(i);
-    for (tries = 0; tries < 200 && spots.length < 3; tries++) { var r = Math.floor(Math.random() * ROWS), c = Math.floor(Math.random() * COLS), cell = G.g[r][c]; if (cell && !cell.sp && !cell.x && !cell.lock && cell.t >= 0 && !spots.some(function(s){ return s[2] === cell; })) spots.push([r, c, cell]); }
+    for (tries = 0; tries < 200 && spots.length < nIce; tries++) { var r = Math.floor(Math.random() * ROWS), c = Math.floor(Math.random() * COLS), cell = G.g[r][c]; if (cell && !cell.sp && !cell.x && !cell.lock && cell.t >= 0 && !spots.some(function(s){ return s[2] === cell; })) spots.push([r, c, cell]); }
     spots.forEach(function(s, i2){ setTimeout(function(){ var cell = s[2]; if (!G.open || G.run !== run || G.g[s[0]][s[1]] !== cell) return; cell.lock = G.def.n >= 40 ? 3 : 2; cell.ev = true; var el = G.els[cell.id]; if (el) { tileLook(el, cell); el.classList.add('born'); } var q = cellXY(s[0], s[1]); ringFx(q[0], q[1], '#bfefff', 300); burst(q[0], q[1], '#dff6ff', 10, 220); tone(1568 + i2 * 200, 0.2, 0.06, 'triangle'); }, when(s[0])); });
     await sleep(SWT); board.classList.remove('frost');
   } else if (ev === 'brume') {
-    evBanner('brume', 'La brume tombe', '4 cases se cachent');
-    for (tries = 0; tries < 200 && spots.length < 4; tries++) { var fk = Math.floor(Math.random() * ROWS * COLS); if (!G.fog[fk] && spots.indexOf(fk) < 0) spots.push(fk); }
+    var evP = Math.min(3, Math.floor((G.def.n || 1) / 15)), nFog = 4 + 2 * evP; evBanner('brume', 'La brume tombe', nFog + ' cases se cachent');
+    for (tries = 0; tries < 200 && spots.length < nFog; tries++) { var fk = Math.floor(Math.random() * ROWS * COLS); if (!G.fog[fk] && spots.indexOf(fk) < 0) spots.push(fk); }
     spots.forEach(function(fk, i3){ setTimeout(function(){ if (!G.open || G.run !== run) return; G.fog[fk] = 'e'; drawFog(); tone(196 + i3 * 40, 0.4, 0.06, 'sine'); evReveal([fk], '#dfe8ee'); }, when(Math.floor(fk / COLS))); });
     await sleep(SWT + 200);
   } else if (ev === 'toile') {
-    evBanner('toile', 'Les araignées tissent', '3 toiles apparaissent');
-    for (tries = 0; tries < 200 && spots.length < 3; tries++) { var wk = Math.floor(Math.random() * ROWS * COLS); if (!G.ink[wk] && spots.indexOf(wk) < 0) spots.push(wk); }
+    var evP = Math.min(3, Math.floor((G.def.n || 1) / 15)), nWeb = 3 + evP; evBanner('toile', 'Les araignées tissent', nWeb + ' toiles apparaissent');
+    for (tries = 0; tries < 200 && spots.length < nWeb; tries++) { var wk = Math.floor(Math.random() * ROWS * COLS); if (!G.ink[wk] && spots.indexOf(wk) < 0) spots.push(wk); }
     spots.forEach(function(wk, i4){ setTimeout(function(){ if (!G.open || G.run !== run) return; G.ink[wk] = 2; G.inkE[wk] = 1; drawInk(); tone(247 + i4 * 30, 0.35, 0.06, 'sine'); evReveal([wk], '#c9c2dd'); }, when(Math.floor(wk / COLS))); });
     await sleep(SWT + 200);
   }
   else if (ev === 'tornade') {
-    evBanner('tornade', 'Tornade', 'Les pièces tournent en spirale');
+    var evP = Math.min(3, Math.floor((G.def.n || 1) / 15)), nDeb = 2 + evP; evBanner('tornade', 'Tornade', 'Les pièces tournent, ' + nDeb + ' débris tombent');
     var cx0 = (COLS - 1) / 2, cy0 = (ROWS - 1) / 2, lst = [], rr0, cc0;
     for (rr0 = 0; rr0 < ROWS; rr0++) for (cc0 = 0; cc0 < COLS; cc0++) { var q0 = G.g[rr0][cc0]; if (q0 && !q0.x && !q0.lock && q0.t >= 0) { var dx0 = cc0 - cx0, dy0 = rr0 - cy0; lst.push({r: rr0, c: cc0, cell: q0, s: Math.sqrt(dx0 * dx0 + dy0 * dy0) * 1.6 + (Math.atan2(dy0, dx0) + Math.PI) / (2 * Math.PI)}); } }
     lst.sort(function(a, b){ return a.s - b.s; });
@@ -3187,6 +3187,9 @@ async function runEvent(run){
       if (el.animate) el.animate([{rotate:'0deg'}, {rotate:'360deg'}], {duration: sh * 230, delay: i5 * 16, easing:'ease-in-out'}); });
     tone(130, 0.9, 0.08, 'sine'); tone(196, 0.9, 0.06, 'sine', 0.2);
     await sleep(nn * 16 / 1.3 + sh * 230 / 1.3 + 400); syncBoard(true);
+    var dbs = [], dt0; for (dt0 = 0; dt0 < 200 && dbs.length < nDeb; dt0++) { var dr = Math.floor(Math.random() * ROWS), dc = Math.floor(Math.random() * COLS), dcell = G.g[dr][dc]; if (dcell && !dcell.sp && !dcell.x && !dcell.lock && !dcell.gift && dcell.t >= 0 && !dbs.some(function(z){ return z[2] === dcell; })) dbs.push([dr, dc, dcell]); }
+    dbs.forEach(function(z, zi){ setTimeout(function(){ var ce = z[2]; if (!G.open || G.run !== run || G.g[z[0]][z[1]] !== ce) return; ce.t = -2; ce.x = true; var el0 = G.els[ce.id]; if (el0) { tileLook(el0, ce); el0.classList.add('born'); } var q = cellXY(z[0], z[1]); ringFx(q[0], q[1], '#d7b98a', 240); burst(q[0], q[1], '#a5754a', 12, 240); tone(150 + zi * 25, 0.2, 0.07, 'square'); }, zi * 140); });
+    await sleep(dbs.length * 140 + 350);
     board.classList.remove('evt'); var rs5 = resolve(G.g, null); if (rs5) await cascade(rs5, run, false); return G.open && G.run === run;
   }
   board.classList.remove('evt'); await sleep(400);
@@ -3298,7 +3301,7 @@ async function showClearOne(res, depth, quick, cont){
   });
   if (res.spawned.length) { res.spawned.forEach(function(sp){ if (ITEMS[sp.sp]) G.sawItem = G.sawItem || sp.sp; else G.sawSp = true; }); }
   res.spawned.forEach(function(sp){ var cell = G.g[sp.r][sp.c], el = cell && G.els[cell.id], p = cellXY(sp.r, sp.c); if (el) { tileLook(el, cell); el.classList.add('born'); } ringFx(p[0], p[1], '#ffffff', 260); ringFx(p[0], p[1], '#ffd66e', 180); burst(p[0], p[1], '#ffe9a8', 16, 300, 2); burst(p[0], p[1], '#ffffff', 6, 200, 2); tone(1320, 0.18, 0.07, 'triangle', 0.05); tone(1760, 0.2, 0.06, 'sine', 0.12); });
-  var gain = n * 10 * depth * (G.finMul || 1); G.pts += gain; if (n) ptsPop(sx / n, sy / n, gain, depth >= 3 || special);
+  var spB = 0; res.spawned.forEach(function(sp0){ spB += ITEMS[sp0.sp] ? 120 : 70; }); res.effects.forEach(function(f0){ if (f0.k && f0.k.length === 1 && 'hvbcxptzfeul'.indexOf(f0.k) >= 0) spB += ITEMS[f0.k] ? 90 : 50; }); var gain = Math.round((n * 14 * depth + spB) * (G.finMul || 1)); G.pts += gain; if (n) ptsPop(sx / n, sy / n, gain, depth >= 3 || special);
   sndPop(depth); if (special) { boom(0.2); shake(n > 14 ? 6 : 4); board.classList.add('flash'); setTimeout(function(){ board.classList.remove('flash'); }, 110); } else if (depth >= 3) shake(3 + Math.min(4, depth)); else if (depth === 2 && board.animate && !calm()) board.animate([{transform:'scale(1)'}, {transform:'scale(1.035)'}, {transform:'scale(1)'}], {duration: 240, easing: 'ease-out'});
   board.classList.toggle('hot', depth >= 3);
   specialFx(res, depth);
@@ -3380,7 +3383,7 @@ async function finale(run){
       cells.forEach(function(cell){ var pos = findCell(cell); if (pos && cell.sp) { cell.fin = false; keys.push(pos[0] * COLS + pos[1]); } });
       if (!keys.length) return;
       tzBox.classList.remove('hit'); void tzBox.offsetWidth; tzBox.classList.add('hit');
-      wv += keys.length; G.finMul = Math.max(1, Math.ceil(wv / 3)); mul.textContent = '×' + G.finMul; mul.classList.remove('pop'); void mul.offsetWidth; mul.classList.add('pop');
+      wv += keys.length; G.finMul = 1 + Math.floor(wv / 2); var fbn = 100 * wv; G.pts += fbn; ptsPop(board.offsetWidth / 2, board.offsetHeight * 0.3 + (wv % 3) * 22, fbn, true); renderHud(); mul.textContent = '×' + G.finMul; mul.classList.remove('pop'); void mul.offsetWidth; mul.classList.add('pop');
       vib([20, 30, 25]); if (!calmM) { shake(3 + Math.min(5, wv)); tone(196 * Math.pow(1.06, Math.min(wv, 14)), 0.3, 0.08, 'sawtooth'); }
       ok = await cascade(applyClear(G.g, keys), run, true);
     });
@@ -3424,7 +3427,7 @@ async function finale(run){
     await sleep(calmM ? 0 : 140);
   }
   G.noChain = false;
-  if (G.moves > 1) { var rest = G.moves - 1; G.moves = 1; if (cl) cl.lastChild.textContent = 1; ptsPop(board.offsetWidth / 2, board.offsetHeight / 2, rest * 200, true); G.pts += rest * 200; }
+  if (G.moves > 1) { var rest = G.moves - 1; G.moves = 1; if (cl) cl.lastChild.textContent = 1; ptsPop(board.offsetWidth / 2, board.offsetHeight / 2, rest * 400, true); G.pts += rest * 400; }
   await sleep(calmM ? 0 : 200); await chain; if (!alive()) { mv.style.visibility = ''; ov.remove(); mul.remove(); return false; }
   /* 3. le dernier coup : la grande boule bleue, puis tout le plateau explose du centre vers les bords */
   G.moves = 0; if (cl) cl.lastChild.textContent = 0; else $('moves').lastChild.textContent = 0;
