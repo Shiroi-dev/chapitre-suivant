@@ -1048,6 +1048,8 @@ details.more[open] summary::after{content:" ▴"}
 .bintro .bcry{margin-top:14px;font:900 22px Georgia,serif;letter-spacing:.04em;color:#ff9a7a;text-shadow:0 2px 10px #000;animation:arrup .6s 1s both}
 .btn.back{background:#ffffff1c;color:#fff;border:2px solid #ffffff55;box-shadow:none;font-weight:800}
 .dbow .bowav{animation:none}
+.btn.back.top{width:auto;min-width:0;padding:8px 16px;font-size:14px;margin:0 0 8px;align-self:flex-start;display:inline-block}
+.bandz.parry{animation:parryf .6s forwards !important}@keyframes parryf{0%{opacity:1;filter:brightness(2.2)}100%{opacity:0;transform:scale(1.04)}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
@@ -3110,7 +3112,7 @@ function pmoves(){ return listMoves(G.g).filter(function(m){ return !sealedAt(m[
 function bossCount(cleared){
   var t = G.tele; if (!t) return; var n = 0;
   cleared.forEach(function(o){ var k = o.r * COLS + o.c; if (t.keys.indexOf(k) >= 0 && !t.hit[k]) { t.hit[k] = 1; n++; } });
-  if (n) { t.n += n; bossTeleLabel(); var e = t.el; if (e) { e.classList.remove('hurt'); void e.offsetWidth; e.classList.add('hurt'); } }
+  if (n) { t.n += n; bossTeleLabel(); if (t.n >= t.need) { bossParryNow(); return; } var e = t.el; if (e) { e.classList.remove('hurt'); void e.offsetWidth; e.classList.add('hurt'); } }
 }
 function bossTeleLabel(){
   var nx = $('bossbar') && $('bossbar').querySelector('.bnext'), t = G.tele; if (!nx) return;
@@ -3128,6 +3130,15 @@ function bossTelegraph(){
   var el = bandEl('tele', z, ''); el.appendChild(h('div', {class:'bz-t'}, h('span', {class:'bi', text:TICON[a.k] || '!'}), h('small', {text:'Cassez ici'}), h('b', {text:'0/' + need}), h('i', null, h('u')))); G.tele = {a:a, z:z, keys:keys, hit:{}, n:0, need:need, left:2, el:el}; bossTeleLabel();
   var bb = $('bossbar'); bb.classList.remove('atk'); void bb.offsetWidth; bb.classList.add('atk'); bossSay(((BVOICE[b.nm] || BVOICE['Le Gardien du chapitre']).cry[Math.floor(Math.random() * 3)]) + ' ' + a.say, 3200); tone(220, 0.25, 0.08, 'sawtooth'); tone(185, 0.3, 0.07, 'sawtooth', 0.12); vib([20, 30, 20]);
   setTimeout(function(){ cheer(TICON[a.k] + ' ' + a.nm, 'videz la zone rouge · ' + need + ' pièces'); }, 120); if (!S.tut.tele) { S.tut.tele = 1; save(); setTimeout(function(){ teleTuto(need); }, 900); }
+}
+
+function bossParryNow(){
+  var t = G.tele; if (!t) return; var z = t.z, cs = G.cell, bc = board.getBoundingClientRect(), tx = bc.left + (z.o === 'col' ? (z.s + z.w / 2) * cs : bc.width / 2), ty = bc.top + (z.o === 'col' ? bc.height / 2 : (z.s + z.w / 2) * cs);
+  G.tele = null; G.bossCd = G.rage ? 1 : 3; bossTeleLabel();
+  if (t.el) { t.el.classList.add('parry'); var te = t.el; setTimeout(function(){ te.remove(); }, 650); }
+  bossVoice('parry', 2600); cheer('🛡 PARÉ !', G.boss.nm + ' est blessé', 3); tone(660, 0.2, 0.08, 'triangle'); tone(880, 0.3, 0.07, 'triangle', 0.1); vib([20, 20, 30]); ringFx(tx, ty, '#fff2b8', 420); burst(tx, ty, '#ffd66e', 22, 280, 3);
+  var bb = $('bossbar'); if (bb) { bb.classList.remove('atk'); }
+  var dmg = Math.max(3, Math.ceil(G.bossMax * 0.07)), gi; for (gi = 0; gi < G.def.goals.length && dmg > 0; gi++) { var gt = G.def.goals[gi].t, take = Math.min(dmg, Math.max(0, G.left[gt])); G.left[gt] -= take; dmg -= take; } renderHud(); bossUpdate();
 }
 async function bossFire(run){
   var t = G.tele, a = t.a, z = t.z, parried = t.n >= t.need, keys = t.keys, ctr = {x: 0, y: 0}, cs = G.cell, i;
@@ -3599,7 +3610,7 @@ async function win(run){
   var hint = rating === 3 ? h('div', {class:'ptag', text:'PARFAIT !'}) : h('p', {class:'meta'}, 'Encore ' + fmt(Math.max(1, nextAt - endPts)) + ' pts pour ', ic('i-star', ''));
   function again(){ closeModal(); G.retry = 0; startLevel(false, null, lvN); }
   var canAgain = mapLvl, keepEx = extra.filter(function(e){ return e.classList.contains('unlock') || e.classList.contains('keep'); }), moreEx = extra.filter(function(e){ return keepEx.indexOf(e) < 0; });
-  openModal([rate, h('h2', {text: G.boss && mapLvl ? 'Boss vaincu !' : daily ? (G.duel ? 'Duel gagné !' : 'Défi relevé') : sp ? 'Livre débloqué' : replay ? 'Niveau ' + lvN + ' rejoué' : 'Niveau réussi'}), G.boss && mapLvl ? h('div', {class:'bossline', text:G.boss.em + ' ' + G.boss.nm + ' · ' + G.boss.die}) : null, scoreLn, hint,
+  openModal([h('button', {class:'btn back top', onclick:leave, text:'← Retour'}), rate, h('h2', {text: G.boss && mapLvl ? 'Boss vaincu !' : daily ? (G.duel ? 'Duel gagné !' : 'Défi relevé') : sp ? 'Livre débloqué' : replay ? 'Niveau ' + lvN + ' rejoué' : 'Niveau réussi'}), G.boss && mapLvl ? h('div', {class:'bossline', text:G.boss.em + ' ' + G.boss.nm + ' · ' + G.boss.die}) : null, scoreLn, hint,
     keepEx,
     clozeCard(),
     sp ? h('button', {class:'btn', onclick:function(){ leave(); openReader(sp); }, text:'Lire « ' + book(sp).t + ' »'}) : null,
