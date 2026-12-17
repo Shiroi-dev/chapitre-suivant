@@ -3158,24 +3158,24 @@ async function runEvent(run){
   function when(r){ return Math.max(60, Math.min(SWT - 80, SWT * (((r + 0.5) / ROWS) + 0.6) / 2.2)); }
   board.classList.add('evt'); tone(392, 0.3, 0.07, 'triangle'); tone(523, 0.3, 0.06, 'triangle', 0.12); tone(659, 0.4, 0.06, 'triangle', 0.24);
   if (ev === 'neige') {
-    var evP = Math.min(3, Math.floor((G.def.n || 1) / 15)), nIce = 3 + evP; evBanner('neige', 'Tempête de neige', nIce + ' cases gèlent'); board.classList.add('frost');
+    var evP = Math.min(5, Math.floor((G.def.n || 1) / 10)), nIce = 5 + 2 * evP; evBanner('neige', 'Tempête de neige', nIce + ' cases gèlent'); board.classList.add('frost');
     for (var i = 0; i < 22; i++) (function(i){ setTimeout(function(){ burst(Math.random() * board.offsetWidth + board.offsetLeft, board.offsetTop + Math.random() * 40, '#ffffff', 3, 90 + Math.random() * 90, 2); }, i * 35); })(i);
     for (tries = 0; tries < 200 && spots.length < nIce; tries++) { var r = Math.floor(Math.random() * ROWS), c = Math.floor(Math.random() * COLS), cell = G.g[r][c]; if (cell && !cell.sp && !cell.x && !cell.lock && cell.t >= 0 && !spots.some(function(s){ return s[2] === cell; })) spots.push([r, c, cell]); }
     spots.forEach(function(s, i2){ setTimeout(function(){ var cell = s[2]; if (!G.open || G.run !== run || G.g[s[0]][s[1]] !== cell) return; cell.lock = G.def.n >= 40 ? 3 : 2; cell.ev = true; var el = G.els[cell.id]; if (el) { tileLook(el, cell); el.classList.add('born'); } var q = cellXY(s[0], s[1]); ringFx(q[0], q[1], '#bfefff', 300); burst(q[0], q[1], '#dff6ff', 10, 220); tone(1568 + i2 * 200, 0.2, 0.06, 'triangle'); }, when(s[0])); });
     await sleep(SWT); board.classList.remove('frost');
   } else if (ev === 'brume') {
-    var evP = Math.min(3, Math.floor((G.def.n || 1) / 15)), nFog = 4 + 2 * evP; evBanner('brume', 'La brume tombe', nFog + ' cases se cachent');
+    var evP = Math.min(5, Math.floor((G.def.n || 1) / 10)), nFog = 8 + 3 * evP; evBanner('brume', 'La brume tombe', nFog + ' cases se cachent');
     for (tries = 0; tries < 200 && spots.length < nFog; tries++) { var fk = Math.floor(Math.random() * ROWS * COLS); if (!G.fog[fk] && spots.indexOf(fk) < 0) spots.push(fk); }
     spots.forEach(function(fk, i3){ setTimeout(function(){ if (!G.open || G.run !== run) return; G.fog[fk] = 'e'; drawFog(); tone(196 + i3 * 40, 0.4, 0.06, 'sine'); evReveal([fk], '#dfe8ee'); }, when(Math.floor(fk / COLS))); });
     await sleep(SWT + 200);
   } else if (ev === 'toile') {
-    var evP = Math.min(3, Math.floor((G.def.n || 1) / 15)), nWeb = 3 + evP; evBanner('toile', 'Les araignées tissent', nWeb + ' toiles apparaissent');
+    var evP = Math.min(5, Math.floor((G.def.n || 1) / 10)), nWeb = 5 + 2 * evP; evBanner('toile', 'Les araignées tissent', nWeb + ' toiles apparaissent');
     for (tries = 0; tries < 200 && spots.length < nWeb; tries++) { var wk = Math.floor(Math.random() * ROWS * COLS); if (!G.ink[wk] && spots.indexOf(wk) < 0) spots.push(wk); }
     spots.forEach(function(wk, i4){ setTimeout(function(){ if (!G.open || G.run !== run) return; G.ink[wk] = 2; G.inkE[wk] = 1; drawInk(); tone(247 + i4 * 30, 0.35, 0.06, 'sine'); evReveal([wk], '#c9c2dd'); }, when(Math.floor(wk / COLS))); });
     await sleep(SWT + 200);
   }
   else if (ev === 'tornade') {
-    var evP = Math.min(3, Math.floor((G.def.n || 1) / 15)), nDeb = 2 + evP; evBanner('tornade', 'Tornade', 'Les pièces tournent, ' + nDeb + ' débris tombent');
+    var evP = Math.min(5, Math.floor((G.def.n || 1) / 10)), nDeb = 4 + evP; evBanner('tornade', 'Tornade', 'Les pièces tournent, ' + nDeb + ' débris tombent');
     var cx0 = (COLS - 1) / 2, cy0 = (ROWS - 1) / 2, lst = [], rr0, cc0;
     for (rr0 = 0; rr0 < ROWS; rr0++) for (cc0 = 0; cc0 < COLS; cc0++) { var q0 = G.g[rr0][cc0]; if (q0 && !q0.x && !q0.lock && q0.t >= 0) { var dx0 = cc0 - cx0, dy0 = rr0 - cy0; lst.push({r: rr0, c: cc0, cell: q0, s: Math.sqrt(dx0 * dx0 + dy0 * dy0) * 1.6 + (Math.atan2(dy0, dx0) + Math.PI) / (2 * Math.PI)}); } }
     lst.sort(function(a, b){ return a.s - b.s; });
