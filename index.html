@@ -2009,7 +2009,7 @@ function weekCard(){
 }
 function dailyCard(){
   var q = QUOTES[todayQuote()], w = writerOfDay();
-  if (dailyDone()) return h('div', {class:'card daily done'}, h('div', {class:'eyebrow', text:'Duel gagné contre ' + w.nm}), h('div', null, h('div', {class:'quote', text:'« ' + q[0] + ' »'}), h('small', {text:q[1]})), h('p', {text:'Rangée dans votre carnet de citations. Un nouvel écrivain vous attend demain.'}), h('button', {class:'btn ghost small', onclick:openCarnet, text:'Ouvrir mon carnet · ' + S.quotes.length + ' sur ' + QUOTES.length}));
+  if (dailyDone()) return h('div', {class:'card daily done'}, h('div', {class:'eyebrow', text:'Duel gagné contre ' + w.nm}), h('div', null, h('div', {class:'quote', text:'« ' + q[0] + ' »'}), h('small', {text:q[1]})), h('p', {text:'Rangée dans votre carnet de citations. Un nouvel écrivain vous attend demain.'}), h('button', {class:'btn small', onclick:function(){ startLevel(true); }, text:'Rejouer le duel (sans récompense)'}), h('button', {class:'btn ghost small', onclick:openCarnet, text:'Ouvrir mon carnet · ' + S.quotes.length + ' sur ' + QUOTES.length}));
   return h('div', {class:'card daily'}, h('div', {class:'eyebrow', text:'Défi du jour · duel'}), h('div', {class:'dday'}, avEl(w, true), h('div', null, h('h3', {text:'Affrontez ' + w.nm}), h('p', {class:'dsub', text:'5 coups chacun, la première barre de vie vidée perd.'}))),
     h('div', {class:'dprize'}, h('div', null, ic('i-star', ''), h('b', {text:'+2 étoiles'}), h('small', {text:'pour la maison'})), h('div', null, h('span', {class:'dpi', text:'❝'}), h('b', {text:'1 citation'}), h('small', {text:'dans votre carnet'}))),
     h('button', {class:'btn big', onclick:function(){ startLevel(true); }, text:'Relever le défi'}), h('button', {class:'link', onclick:openCarnet, text:'Voir mon carnet de citations (' + S.quotes.length + ')'}));
@@ -2691,7 +2691,7 @@ function wave(){ if (calm()) return; for (var r = 0; r < ROWS; r++) for (var c =
 function startLevel(daily, special, replay){
   cleanFx(); G.finMul = 1;
   setTimeout(function(){ var gm = $('game'); gm.dataset.skin = G.def && !G.def.daily ? skinOf(G.def.n) : ''; gm.dataset.amb = G.def && !G.def.daily ? ambOf(G.def.n) : 'land'; gm.dataset.calm = calm() ? '1' : ''; }, 0);
-  if (daily && dailyDone()) return;
+
   if (special && isOpen(special)) special = null;
   closeModal(); $('reader').hidden = true; setDifficulty(S.diff); setAllow({t: itemOn('t'), z: itemOn('z'), x: itemOn('x'), p: itemOn('p')});
   G.replay = (!daily && !special && replay) ? replay : null;
@@ -3534,7 +3534,8 @@ async function win(run){
   lines.push(h('div', {style: starGain ? '' : 'opacity:.55'}, ic('i-star'), h('span', {style:'flex:1;display:flex;gap:2px'}, starGain ? [1, 2, 3].map(function(i2){ return h('span', {class:'mst' + (i2 <= rating ? ' on' : '')}, ic('i-star', '')); }) : 'Déjà réussi'), h('b', null, '+' + starGain, ic('i-star', ''))));
   if (perfGain) lines.push(h('div', {class:'perfline'}, ic('i-star'), h('span', {style:'flex:1', text:'Parfait · 2 pièces spéciales offertes'}), h('b', null, '+' + perfGain, ic('i-star', ''))));
   if (streak) lines.push(h('div', null, ic('i-flame'), h('span', {style:'flex:1', text:'Série de ' + S.streak.n + ' jours'}), h('b', {text:'+' + streak})));
-  if (daily) { S.daily = {date:today, done:true}; S.stars += 2; total += 2; var qi = todayQuote(); if (S.quotes.indexOf(qi) < 0) S.quotes.push(qi); lines.push(h('div', null, ic('i-star'), h('span', {style:'flex:1', text:'Défi du jour'}), h('b', {text:'+2'}))); }
+  var dRep = daily && S.daily && S.daily.date === today && S.daily.done;
+  if (daily) { S.daily = {date:today, done:true}; if (!dRep) { S.stars += 2; total += 2; } var qi = todayQuote(); if (S.quotes.indexOf(qi) < 0) S.quotes.push(qi); lines.push(h('div', null, ic('i-star'), h('span', {style:'flex:1', text: dRep ? 'Défi déjà relevé aujourd’hui' : 'Défi du jour'}), dRep ? null : h('b', {text:'+2'}))); }
   else if (sp) { if (S.early.indexOf(sp) < 0) S.early.push(sp); G.retry = 0; lines.push(h('div', null, ic('g0'), h('span', {style:'flex:1', text:'Livre ouvert en avance'}))); }
   else if (replay) { G.retry = 0; }
   else {
@@ -3547,7 +3548,7 @@ async function win(run){
   save(); sndWin(); confetti();
   if (daily) { var rq = QUOTES[todayQuote()]; await readMoment({text:rq[0], src:rq[1]}, null, null, true); if (!G.open || G.run !== run) return; } else if (z && z.text && !sp) { await readMoment(z, k, G.rdNow, daily); if (!G.open || G.run !== run) return; }
   var gain = h('div', {class:'gain'}, lines), extra = [];
-  if (daily) { var q = QUOTES[todayQuote()]; extra.push(h('div', {class:'gain keep dq'}, h('span', {class:'dqt', text:'Nouvelle citation dans votre carnet'}), h('blockquote', {text:'« ' + q[0] + ' »'}), h('small', {text:q[1]}), h('span', {class:'dqs'}, ic('i-star', ''), ' +2 étoiles gagnées'), h('button', {class:'btn ghost small', onclick:function(){ leave(); openCarnet(); }, text:'Ouvrir mon carnet · ' + S.quotes.length + ' citations'}))); }
+  if (daily) { var q = QUOTES[todayQuote()]; extra.push(h('div', {class:'gain keep dq'}, h('span', {class:'dqt', text: dRep ? 'Votre citation du jour' : 'Nouvelle citation dans votre carnet'}), h('blockquote', {text:'« ' + q[0] + ' »'}), h('small', {text:q[1]}), dRep ? null : h('span', {class:'dqs'}, ic('i-star', ''), ' +2 étoiles gagnées'), h('button', {class:'btn ghost small', onclick:function(){ leave(); openCarnet(); }, text:'Ouvrir mon carnet · ' + S.quotes.length + ' citations'}))); }
   if (stopNow) extra.push(h('div', {class:'gain keep'}, h('small', {text:'Nouvelle escale · ' + stopNow.n + ', ' + stopNow.c}), THEME[STOPS.indexOf(stopNow)] ? h('div', {class:'pwc env', text:THEMETXT[THEME[STOPS.indexOf(stopNow)]]}) : null, newBooks.length ? h('div', {style:'font-weight:800', text: plural(newBooks.length, 'livre débloqué', 'livres débloqués')}) : null, h('div', {class:'srow', style:'margin-top:2px'}, stopNow.books.map(function(x){ var c = coverEl(book(x), false, true); c.style.width = '74px'; return c; }))));
   unl.forEach(function(q){ extra.unshift(h('div', {class:'gain unlock'}, h('span', {class:'newpw', text:'Nouveau pouvoir'}), h('span', {class:'pwbox'}, powTile(q, 76)), h('span', {class:'pwname', text: ITEMS[q][0]}), h('span', {class:'pwdesc', text: ITEMS[q][1]}))); });
   if (sp) { var sc = coverEl(book(sp), true, true); sc.style.alignSelf = 'center'; sc.classList.add('keep'); extra.push(sc); }
