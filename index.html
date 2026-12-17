@@ -834,8 +834,13 @@ details.more[open] summary::after{content:" ▴"}
 .mini.o-ice::after{content:"❄";color:#fff;font:700 1.15em/1 system-ui,sans-serif;text-shadow:0 0 6px #5aaad4}
 .mini.o-fog{background:radial-gradient(circle at 50% 40%,#fbfdff 0,#dfe8ee 55%,#b9c8d2 100%) !important;box-shadow:inset 0 0 12px #fff,0 0 8px #ffffff80 !important}
 .mini.o-fog::after{content:"?";color:#7d8f9c;font:800 1.2em/1 var(--title,Georgia,serif)}
+
+/* citations de combo : plus longues, rangées en haut du plateau */
+.cheer{top:7% !important;font-size:30px !important;padding:5px 18px 6px;border-radius:16px;background:linear-gradient(#10181299,#10181266);box-shadow:0 2px 10px #0006;animation:cheer2 2s ease-out forwards !important}
+.cheer small{font-size:12px !important}
+@keyframes cheer2{0%{opacity:0;transform:translate(-50%,-20%) scale(.7)}10%{opacity:1;transform:translate(-50%,-50%) scale(1.07)}18%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-80%) scale(.96)}}
 </style>
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1a2a22"></head>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="g0" viewBox="0 0 24 24"><path d="M3 6.2c2.6-1.2 5.6-1.1 8.2.5v12.1c-2.6-1.5-5.6-1.7-8.2-.6z"/><path d="M12.8 6.7c2.6-1.6 5.6-1.7 8.2-.5v12c-2.6-1.1-5.6-.9-8.2.6z"/></symbol>
@@ -2578,10 +2583,10 @@ function evReveal(spots, color){
 }
 function cheer(text, sub, prio){
   var now = Date.now(); if (!(prio >= 2)) { if (now < (G.holdTxt || 0) || now < (G.cheerUntil || 0)) return; } else { var old = document.querySelectorAll('#boardWrap .cheer'); for (var oi = 0; oi < old.length; oi++) old[oi].remove(); }
-  G.cheerUntil = now + 1150; if (prio >= 2) G.cheerUntil = now + 1300;
+  G.cheerUntil = now + 1800; if (prio >= 2) G.cheerUntil = now + 2100;
   cheerNow(text, sub);
 }
-function cheerNow(text, sub){ var e = h('div', {class:'cheer'}, text, sub ? h('small', {text: sub}) : null); $('boardWrap').appendChild(e); setTimeout(function(){ e.remove(); }, 1050); }
+function cheerNow(text, sub){ var e = h('div', {class:'cheer'}, text, sub ? h('small', {text: sub}) : null); $('boardWrap').appendChild(e); setTimeout(function(){ e.remove(); }, 2050); }
 function ptsPop(x, y, n, big){ var e = h('div', {class:'pts' + (big ? ' big' : ''), text:'+' + n}); e.style.left = x + 'px'; e.style.top = y + 'px'; $('boardWrap').appendChild(e); setTimeout(function(){ e.remove(); }, 850); }
 
 var UNLOCK = {x:1, l:3, u:5, e:7, p:9, f:13, z:24, t:27};
