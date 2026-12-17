@@ -1050,6 +1050,13 @@ details.more[open] summary::after{content:" ▴"}
 .dbow .bowav{animation:none}
 .btn.back.top{width:auto;min-width:0;padding:8px 16px;font-size:14px;margin:0 0 8px;align-self:flex-start;display:inline-block}
 .bandz.parry{animation:parryf .6s forwards !important}@keyframes parryf{0%{opacity:1;filter:brightness(2.2)}100%{opacity:0;transform:scale(1.04)}}
+.bigdmg{position:absolute;left:0;right:0;top:38%;z-index:30;text-align:center;font:900 44px system-ui;color:#ff5a3a;text-shadow:0 3px 0 #000,0 0 24px #ff2a00;pointer-events:none;animation:bigd 1s forwards}
+.bigdmg.l1{font-size:56px}.bigdmg.l2{font-size:68px;color:#ff3a1a}
+@keyframes bigd{0%{transform:scale(.4);opacity:0}18%{transform:scale(1.25);opacity:1}35%{transform:scale(1)}100%{transform:translateY(-50px) scale(1);opacity:0}}
+.hudhit{animation:hhit .6s}@keyframes hhit{0%,100%{filter:none}20%{filter:brightness(1.6) drop-shadow(0 0 10px #ff2a00);transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}}
+.hudfloat{position:fixed;z-index:95;transform:translateX(-50%);font:900 22px system-ui;color:#ff5a3a;text-shadow:0 2px 0 #000;pointer-events:none;animation:hfl 1.2s forwards}
+@keyframes hfl{0%{opacity:0;transform:translate(-50%,0)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-40px)}}
+#modal .btn.back,.modal .btn.back{background:#2f4a3a;color:#fff;border:0;box-shadow:0 3px 0 #1a2a22}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
@@ -3173,12 +3180,12 @@ async function bossFire(run){
     tone(262, 0.3, 0.07, 'triangle'); tone(392, 0.3, 0.06, 'triangle', 0.08); tone(330, 0.3, 0.06, 'triangle', 0.16); evReveal(keys.filter(function(k, i2){ return i2 % 4 === 0; }), '#ffd66e'); await sleep(600);
   } else if (a.k === 'steal') {
     var sp = []; for (var r3 = 0; r3 < ROWS; r3++) for (var c3 = 0; c3 < COLS; c3++) { var q3 = G.g[r3][c3]; if (q3 && q3.sp && !q3.gift) sp.push([r3, c3, q3]); }
-    if (sp.length) { sp.forEach(function(s, i2){ setTimeout(function(){ var cell = s[2]; cell.sp = null; var el = G.els[cell.id]; if (el) { tileLook(el, cell); el.classList.add('born'); } var q = cellXY(s[0], s[1]); ringFx(q[0], q[1], '#ff8a6a', 300); burst(q[0], q[1], '#ffb08a', 12, 220); tone(200 - i2 * 10, 0.25, 0.07, 'sawtooth'); }, i2 * 140); }); cheer('Pièces spéciales volées', ''); await sleep(sp.length * 140 + 500); }
+    if (sp.length) { sp.forEach(function(s, i2){ setTimeout(function(){ var cell = s[2]; cell.sp = null; var el = G.els[cell.id]; if (el) { tileLook(el, cell); el.classList.add('born'); } var q = cellXY(s[0], s[1]); ringFx(q[0], q[1], '#ff8a6a', 300); burst(q[0], q[1], '#ffb08a', 12, 220); tone(200 - i2 * 10, 0.25, 0.07, 'sawtooth'); }, i2 * 140); }); cheer('Pièces spéciales volées', G.boss.nm + ' les emporte'); bigDmg('✋ VOLÉ', 1); await sleep(sp.length * 140 + 500); }
     else { var cand = keys.slice().sort(function(){ return Math.random() - 0.5; }).filter(function(k){ return !G.ink[k]; }).slice(0, 4); cand.forEach(function(k, i2){ setTimeout(function(){ G.ink[k] = 2; G.inkE[k] = 1; drawInk(); evReveal([k], '#c9c2dd'); }, i2 * 120); }); await sleep(cand.length * 120 + 500); }
   }
   board.classList.remove('evt');
   /* coup volé */
-  if (G.moves > 1) { G.moves -= 1; renderHud(); bump($('moves')); cheer('Coup volé', '−1 coup · non paré'); tone(147, 0.3, 0.09, 'sawtooth'); await sleep(450); }
+  if (G.moves > 1) { G.moves -= 1; renderHud(); bump($('moves')); hudHit($('moves'), '−1 coup'); bigDmg('−1 COUP', 2); cheer('Coup volé', G.boss.nm + ' vous prend un coup · non paré'); tone(147, 0.3, 0.09, 'sawtooth'); await sleep(450); }
   if (a.k === 'shift' || a.k === 'mix') { var rs = resolve(G.g, null); if (rs) await cascade(rs, run, false); }
   return G.open && G.run === run;
 }
@@ -3596,7 +3603,7 @@ async function win(run){
   if (G.boss && mapLvl) { S.bosses = S.bosses || {}; var firstB = !S.bosses[lvN]; S.bosses[lvN] = G.boss.nm; if (firstB) { S.stars += 2; total += 2; } lines.push(h('div', {class:'perfline'}, h('span', {class:'bem', text:G.boss.em}), h('span', {style:'flex:1', text:'Boss vaincu · ' + G.boss.nm}), firstB ? h('b', null, '+2', ic('i-star', '')) : null)); }
   lines.push(h('div', {class:'sum'}, h('span', {style:'flex:1', text:'Total'}), h('b', null, '+' + total, ic('i-star', ''))));
   save(); sndWin(); confetti();
-  if (daily) { var rq = QUOTES[todayQuote()]; await readMoment({text:rq[0], src:rq[1]}, null, null, true); if (!G.open || G.run !== run) return; } else if (z && z.text && !sp) { await readMoment(z, k, G.rdNow, daily); if (!G.open || G.run !== run) return; }
+  if (daily && !G.duel) { var rq = QUOTES[todayQuote()]; await readMoment({text:rq[0], src:rq[1]}, null, null, true); if (!G.open || G.run !== run) return; } else if (z && z.text && !sp) { await readMoment(z, k, G.rdNow, daily); if (!G.open || G.run !== run) return; }
   var gain = h('div', {class:'gain'}, lines), extra = [];
   if (daily) { var q = QUOTES[todayQuote()]; extra.push(h('div', {class:'gain keep dq'}, h('span', {class:'dqt', text: dRep ? 'Votre citation du jour' : 'Nouvelle citation dans votre carnet'}), h('blockquote', {text:'« ' + q[0] + ' »'}), h('small', {text:q[1]}), dRep ? null : h('span', {class:'dqs'}, ic('i-star', ''), ' +2 étoiles gagnées'), h('button', {class:'btn ghost small', onclick:function(){ leave(); openCarnet(); }, text:'Ouvrir mon carnet · ' + S.quotes.length + ' citations'}))); }
   if (stopNow) extra.push(h('div', {class:'gain keep'}, h('small', {text:'Nouvelle escale · ' + stopNow.n + ', ' + stopNow.c}), THEME[STOPS.indexOf(stopNow)] ? h('div', {class:'pwc env', text:THEMETXT[THEME[STOPS.indexOf(stopNow)]]}) : null, newBooks.length ? h('div', {style:'font-weight:800', text: plural(newBooks.length, 'livre débloqué', 'livres débloqués')}) : null, h('div', {class:'srow', style:'margin-top:2px'}, stopNow.books.map(function(x){ var c = coverEl(book(x), false, true); c.style.width = '74px'; return c; }))));
@@ -3610,7 +3617,7 @@ async function win(run){
   var hint = rating === 3 ? h('div', {class:'ptag', text:'PARFAIT !'}) : h('p', {class:'meta'}, 'Encore ' + fmt(Math.max(1, nextAt - endPts)) + ' pts pour ', ic('i-star', ''));
   function again(){ closeModal(); G.retry = 0; startLevel(false, null, lvN); }
   var canAgain = mapLvl, keepEx = extra.filter(function(e){ return e.classList.contains('unlock') || e.classList.contains('keep'); }), moreEx = extra.filter(function(e){ return keepEx.indexOf(e) < 0; });
-  openModal([h('button', {class:'btn back top', onclick:leave, text:'← Retour'}), rate, h('h2', {text: G.boss && mapLvl ? 'Boss vaincu !' : daily ? (G.duel ? 'Duel gagné !' : 'Défi relevé') : sp ? 'Livre débloqué' : replay ? 'Niveau ' + lvN + ' rejoué' : 'Niveau réussi'}), G.boss && mapLvl ? h('div', {class:'bossline', text:G.boss.em + ' ' + G.boss.nm + ' · ' + G.boss.die}) : null, scoreLn, hint,
+  openModal([h('button', {class:'btn back top', onclick:leave, text:'← Retour'}), G.duel ? avEl(G.duel.w, true) : null, rate, G.duel ? h('h2', {text:G.duel.w.nm + ' s’incline'}) : null, G.duel ? h('p', {class:'dquote', text:'« ' + G.duel.w.lose + ' »'}) : null, G.duel ? null : h('h2', {text: G.boss && mapLvl ? 'Boss vaincu !' : daily ? (G.duel ? 'Duel gagné !' : 'Défi relevé') : sp ? 'Livre débloqué' : replay ? 'Niveau ' + lvN + ' rejoué' : 'Niveau réussi'}), G.boss && mapLvl ? h('div', {class:'bossline', text:G.boss.em + ' ' + G.boss.nm + ' · ' + G.boss.die}) : null, scoreLn, hint,
     keepEx,
     clozeCard(),
     sp ? h('button', {class:'btn', onclick:function(){ leave(); openReader(sp); }, text:'Lire « ' + book(sp).t + ' »'}) : null,
@@ -3865,13 +3872,13 @@ function wOpen(d){
 async function duelWriter(run){
   var d = G.duel, alive = function(){ return G.open && G.run === run; }, i;
   $('dturn').textContent = 'Tour de ' + d.w.nm; $('drowW').classList.add('act'); $('drowP').classList.remove('act'); duelSay(pickOf(DTURN), 2400); tone(220, 0.25, 0.07, 'sawtooth');
-  wOpen(d); await sleep(1100);
+  wOpen(d); await sleep(650);
   for (i = 0; i < 5; i++) {
     if (!alive()) { d.ov.remove(); return false; }
     var mv = duelPick(d); if (!mv) { shuffleBoard(d.g, d.rng); wSync(d, false); continue; }
     $('dturn').textContent = 'Tour de ' + d.w.nm + ' · coup ' + (i + 1) + '/5';
-    var a = mv[0], b = mv[1], ea = d.els[d.g[a[0]][a[1]].id], eb = d.els[d.g[b[0]][b[1]].id]; ea.style.outline = eb.style.outline = '3px solid #fff'; ea.style.zIndex = eb.style.zIndex = 5; await sleep(380);
-    put(ea, b[0], b[1]); put(eb, a[0], a[1]); tone(520, 0.07, 0.04, 'sine'); await sleep(260); ea.style.outline = eb.style.outline = ''; ea.style.zIndex = eb.style.zIndex = '';
+    var a = mv[0], b = mv[1], ea = d.els[d.g[a[0]][a[1]].id], eb = d.els[d.g[b[0]][b[1]].id]; ea.style.outline = eb.style.outline = '3px solid #fff'; ea.style.zIndex = eb.style.zIndex = 5; await sleep(200);
+    put(ea, b[0], b[1]); put(eb, a[0], a[1]); tone(520, 0.07, 0.04, 'sine'); await sleep(140); ea.style.outline = eb.style.outline = ''; ea.style.zIndex = eb.style.zIndex = '';
     var res = playSwap(d.g, a, b), tot = 0, dp = 0; if (!res) { put(ea, a[0], a[1]); put(eb, b[0], b[1]); continue; }
     while (res && dp < 10) {
       dp++; var n = res.cleared.length; tot += n * (1 + 0.2 * (dp - 1));
@@ -3880,12 +3887,12 @@ async function duelWriter(run){
       var sp0 = (res.effects || []).filter(function(f){ return f.k && f.k !== 'wave' && f.k !== 'all'; }).length;
       if (dp >= 2) { cheer('Combo ×' + dp, d.w.nm, 2); tone(392 + dp * 80, 0.18, 0.07, 'triangle'); } else if (sp0) cheer('Pouvoir !', d.w.nm, 2);
       if (n >= 8) shake(3 + Math.min(4, dp));
-      await sleep(300);
-      collapse(d.g, d.rng, d.K, LUCK); wSync(d, true); await sleep(330); res = resolve(d.g, null);
+      await sleep(170);
+      collapse(d.g, d.rng, d.K, LUCK); wSync(d, true); await sleep(190); res = resolve(d.g, null);
     }
-    duelMini(); var dmg = Math.round(tot * 0.85); d.hp = Math.max(0, d.hp - dmg); duelBars(); duelPop('P', dmg); tone(196, 0.12, 0.06, 'sawtooth'); vib([15]); if (dmg >= 14) shake(3);
+    duelMini(); var dmg = Math.round(tot * 0.85); d.hp = Math.max(0, d.hp - dmg); duelBars(); duelPop('P', dmg); bigDmg('−' + dmg + ' PV', dmg >= 45 ? 2 : dmg >= 20 ? 1 : 0); hudHit($('drowP')); tone(196, 0.12, 0.06, 'sawtooth'); vib([15]); if (dmg >= 14) shake(3);
     if (dmg >= 45) duelSay(pickOf(DBIG), 2200);
-    await sleep(520); if (d.hp <= 0) break;
+    await sleep(320); if (d.hp <= 0) break;
   }
   d.ov.classList.add('out'); var ovx = d.ov; setTimeout(function(){ ovx.remove(); }, 300); d.ov = null; $('drowW').classList.remove('act'); return alive();
 }
@@ -3903,7 +3910,7 @@ async function duelAfter(run){
 }
 async function duelEnd(run, won){
   var d = G.duel; G.busy = true;
-  if (won) { await duelBow(d); if (!G.open || G.run !== run) return; G.tz = null; G.def.moves = 100; G.moves = Math.max(1, Math.round(100 * d.hp / d.hpmax)); G.sq = performance.now(); await win(run); return; }
+  if (won) { G.tz = null; G.def.moves = 100; G.moves = Math.max(1, Math.round(100 * d.hp / d.hpmax)); G.sq = performance.now(); await win(run); return; }
   sndLose(); await sleep(500); if (!G.open || G.run !== run) return;
   function leave2(){ cleanFx(); closeModal(); G.open = false; $('game').hidden = true; renderAll(); }
   openModal([avEl(d.w, true), h('h2', {text:'Battu par ' + d.w.nm}), h('p', {class:'dquote', text:'« ' + d.w.win + ' »'}), h('p', {class:'meta', text: d.hpW > 0 ? 'Il lui restait ' + Math.round(d.hpW) + ' points de vie. Le défi n’est pas perdu : tentez la revanche.' : ''}),
@@ -3922,6 +3929,14 @@ function duelBow(d){
     var ov = h('div', {class:'dbow'}, h('small', {text:'Duel gagné'}), h('div', {class:'bowav'}, avEl(d.w, true)), h('h2', {text:d.w.nm + ' s’incline'}), h('p', {text:'« ' + d.w.lose + ' »'}), h('button', {class:'btn', onclick:function(){ ov.classList.add('out'); setTimeout(function(){ ov.remove(); res(); }, 300); }, text:'Continuer'}));
     document.body.appendChild(ov); sndWin(); confetti(); tone(659, 0.3, 0.06, 'triangle'); tone(988, 0.4, 0.06, 'triangle', 0.15);
   });
+}
+
+function bigDmg(txt, lvl){
+  var w = $('boardWrap'); if (!w) return; var el = h('div', {class:'bigdmg l' + (lvl || 0), text:txt}); w.appendChild(el); setTimeout(function(){ el.remove(); }, 1100);
+}
+function hudHit(el, txt){
+  if (!el) return; el.classList.remove('hudhit'); void el.offsetWidth; el.classList.add('hudhit'); setTimeout(function(){ el.classList.remove('hudhit'); }, 700);
+  if (txt) { var r = el.getBoundingClientRect(), f = h('div', {class:'hudfloat', text:txt}); f.style.left = (r.left + r.width / 2) + 'px'; f.style.top = (r.top + r.height) + 'px'; document.body.appendChild(f); setTimeout(function(){ f.remove(); }, 1300); }
 }
 /* ---------- liseuse (lecture libre) ---------- */
 var R = {k:null, i:0, data:null}, cache = {};
