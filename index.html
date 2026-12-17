@@ -905,6 +905,9 @@ details.more[open] summary::after{content:" ▴"}
 .bandz.tele.near .bz-t{border-color:#7be07b;animation:bznear .5s ease-in-out infinite alternate}@keyframes bznear{to{transform:scale(1.07)}}
 .bandz.tele .bz-t{animation:bzbob 1.2s ease-in-out infinite alternate}@keyframes bzbob{to{transform:translateY(-4px)}}
 .tprev{font:italic 12.5px/1.3 Georgia,serif;opacity:.5;margin:0 0 4px;color:inherit;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left}
+
+#game .cheer{position:absolute;left:50%;top:64px !important;transform:translateX(-50%);z-index:30;pointer-events:none;white-space:nowrap;animation:cheer3 3.2s ease-out forwards !important}
+@keyframes cheer3{0%{opacity:0;transform:translateX(-50%) scale(.85)}8%{opacity:1;transform:translateX(-50%) scale(1.05)}14%{transform:translateX(-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-8px)}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
@@ -2670,18 +2673,18 @@ var EVICO = {tornade:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor"
 function evBanner(kind, title, sub){
   var wrap = $('boardWrap'), clip = h('div', {class:'evclip'}), sw = h('div', {class:'evsweep ev-' + kind}), ic0 = h('div', {class:'evic'}), bn = h('div', {class:'evban ev-' + kind}, ic0, h('div', {class:'evtx'}, h('b', {text:title}), h('small', {text:sub})));
   clip.style.cssText = 'left:' + board.offsetLeft + 'px;top:' + board.offsetTop + 'px;width:' + board.offsetWidth + 'px;height:' + board.offsetHeight + 'px'; clip.appendChild(sw);
-  ic0.innerHTML = EVICO[kind]; G.holdTxt = Date.now() + 2100; var oc = document.querySelectorAll('#boardWrap .cheer'); for (var oi = 0; oi < oc.length; oi++) oc[oi].remove(); wrap.appendChild(clip); wrap.appendChild(bn); vib([30, 40, 30]);
+  ic0.innerHTML = EVICO[kind]; G.holdTxt = Date.now() + 2100; var oc = document.querySelectorAll('#game .cheer'); for (var oi = 0; oi < oc.length; oi++) oc[oi].remove(); wrap.appendChild(clip); wrap.appendChild(bn); vib([30, 40, 30]);
   setTimeout(function(){ bn.classList.add('out'); }, 1500); setTimeout(function(){ clip.remove(); bn.remove(); }, 1900);
 }
 function evReveal(spots, color){
   spots.forEach(function(s, i){ setTimeout(function(){ var r = typeof s === 'number' ? Math.floor(s / COLS) : s[0], cc = typeof s === 'number' ? s % COLS : s[1]; ringFx(board.offsetLeft + (cc + 0.5) * G.cell, board.offsetTop + (r + 0.5) * G.cell, color, 300); burst(board.offsetLeft + (cc + 0.5) * G.cell, board.offsetTop + (r + 0.5) * G.cell, color, 7, 120, 3); tone(330 + i * 70, 0.16, 0.05, 'sine'); }, i * 130); });
 }
 function cheer(text, sub, prio){
-  var now = Date.now(); if (!(prio >= 2)) { if (now < (G.holdTxt || 0) || now < (G.cheerUntil || 0)) return; } else { var old = document.querySelectorAll('#boardWrap .cheer'); for (var oi = 0; oi < old.length; oi++) old[oi].remove(); }
-  G.cheerUntil = now + 1800; if (prio >= 2) G.cheerUntil = now + 2100;
+  var now = Date.now(); if (!(prio >= 2)) { if (now < (G.holdTxt || 0) || now < (G.cheerUntil || 0)) return; } else { var old = document.querySelectorAll('#game .cheer'); for (var oi = 0; oi < old.length; oi++) old[oi].remove(); }
+  G.cheerUntil = now + 2900; if (prio >= 2) G.cheerUntil = now + 3300;
   cheerNow(text, sub);
 }
-function cheerNow(text, sub){ var e = h('div', {class:'cheer'}, text, sub ? h('small', {text: sub}) : null); $('boardWrap').appendChild(e); setTimeout(function(){ e.remove(); }, 2050); }
+function cheerNow(text, sub){ var e = h('div', {class:'cheer'}, text, sub ? h('small', {text: sub}) : null); $('game').appendChild(e); setTimeout(function(){ e.remove(); }, 3250); }
 function ptsPop(x, y, n, big){ var e = h('div', {class:'pts' + (big ? ' big' : ''), text:'+' + n}); e.style.left = x + 'px'; e.style.top = y + 'px'; $('boardWrap').appendChild(e); setTimeout(function(){ e.remove(); }, 850); }
 
 var UNLOCK = {x:1, l:3, u:5, e:7, p:9, f:13, z:24, t:27};
