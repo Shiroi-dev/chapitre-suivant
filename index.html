@@ -978,6 +978,13 @@ details.more[open] summary::after{content:" ▴"}
 .cqi blockquote{margin:0 0 4px;font:italic 600 15.5px/1.4 Georgia,serif}.cqi small{opacity:.7}
 .card.mot{color:#3b2a1c !important}.card.mot .eyebrow{color:#8a5a14 !important}.card.mot .motx{color:#2f2216 !important}.card.mot .motsig{color:#6a4a30 !important;opacity:1}
 .card.daily .link{color:#ffd66e !important;font-weight:700}.card.daily.done .btn.ghost{color:#fff3c4}
+.evwarn{align-self:center;margin:2px auto 0;padding:5px 14px;border-radius:999px;background:#00000066;color:#e8f2f8;font:800 12.5px system-ui;border:1px solid #ffffff33}
+.evwarn[hidden]{display:none}
+.evwarn.soon{background:#b8321a;color:#fff;border-color:#ff9a7a;animation:evsoon .7s ease-in-out infinite alternate}@keyframes evsoon{to{transform:scale(1.06)}}
+.tgrid3{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;max-width:230px;margin:6px auto;padding:6px;border-radius:12px;background:#0002}
+.tgrid3 .tt{aspect-ratio:1;border-radius:8px;background:#3d6b52}.tgrid3 .tt.c1{background:#c9553a}.tgrid3 .tt.c2{background:#d9a53a}.tgrid3 .tt.c3{background:#5a7fc4}
+.tgrid3 .tt:nth-child(5n+3){box-shadow:0 0 0 3px #ff3a1a;animation:ttp 1s ease-in-out infinite alternate}@keyframes ttp{to{opacity:.35;transform:scale(.8)}}
+.evwarn{width:fit-content;max-width:90%}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
@@ -2487,11 +2494,12 @@ function sentsOf(rec){
 }
 function rdCur(k, d, at){
   S.rd = S.rd || {}; var c = S.rd[k]; if (!c) c = S.rd[k] = {p:at, s:0, n:0};
-  var sents = sentsOf(d[Math.min(d.length - 1, c.p)]); if (c.s >= sents.length) { c.p = Math.min(d.length - 1, c.p + 1); c.s = 0; sents = sentsOf(d[c.p]); }
-  return {c:c, cur:sents[c.s] || firstSentence(d[c.p]), prev: c.s > 0 ? sents[c.s - 1] : (c.p > 0 && c.n > 0 ? (function(){ var ps = sentsOf(d[c.p - 1]); return ps[ps.length - 1]; })() : '')};
+  var sents = sentsOf(d[Math.min(d.length - 1, c.p)]); while (c.s >= sents.length && c.p < d.length - 1) { c.s -= sents.length; c.p++; sents = sentsOf(d[c.p]); } if (c.s >= sents.length) c.s = 0;
+  var nxt = sents[c.s + 1], np = c.p; if (nxt === undefined && c.p < d.length - 1) { var ns = sentsOf(d[c.p + 1]); nxt = ns[0]; np = c.p + 1; }
+  return {c:c, cur:sents[c.s] || firstSentence(d[c.p]), nxt:nxt, np:np, prev: c.s > 0 ? sents[c.s - 1] : (c.p > 0 && c.n > 0 ? (function(){ var ps = sentsOf(d[c.p - 1]); return ps[ps.length - 1]; })() : '')};
 }
 function rdAdvance(){
-  var r = G.rdNow; if (!r) return; r.c.s++; r.c.n++; G.rdNow = null; save();
+  var r = G.rdNow; if (!r) return; var st = r.step || 1; r.c.s += st; r.c.n += st; G.rdNow = null; save();
 }
 function setTeaser(label, text, src){
   $('teaserLabel').textContent = label; var box = clear($('teaserText')), spans = [], rng = mulberry(hashStr(text));
@@ -2527,8 +2535,8 @@ function sentencesOf(rec){
   var txt = (rec.p || []).join(' ').replace(/_/g, '').replace(/\s+/g, ' '), m = txt.match(/[^.!?…]+[.!?…]+/g) || [];
   return m.map(function(s){ return s.replace(/^[\s—«»\u00a0\u202f-]+/, '').trim(); });
 }
-function buildCloze(rec, seed){
-  var ss = sentencesOf(rec), pool = ss.filter(function(s){ var w = s.split(' ').length; return s.length >= 55 && s.length <= 170 && w >= 9; });
+function buildCloze(rec, seed, only){
+  var ss = sentencesOf(rec), pool = only ? (only.split(' ').length >= 8 ? [only] : []) : ss.filter(function(s){ var w = s.split(' ').length; return s.length >= 55 && s.length <= 170 && w >= 9; });
   G.sents = ss.filter(function(s){ return s.length >= 45 && s.length <= 130; }); G.cloze = null; if (!pool.length) return;
   var s = pool[seed % pool.length], ws = s.split(' '), cand = [], i, all = [];
   ss.forEach(function(x){ x.split(' ').forEach(function(w){ var c = w.replace(/^[^A-Za-zÀ-ÿœŒ]+|[^A-Za-zÀ-ÿœŒ]+$/g, ''); if (/^[a-zà-ÿœ]{6,}$/.test(c)) all.push(c); }); });
@@ -2553,7 +2561,7 @@ function loadTeaser(run){
   if (!k) { G.cloze = null; G.sents = null; q = QUOTES[(S.level * 7 + 3) % QUOTES.length]; setTeaser('Une citation se dévoile', q[0], q[1]); return; }
   var b = book(k), at = (pos(k) > 0 || readN(k) > 0) ? Math.min(COUNTS[k] - 1, pos(k) + 1) : 0;
   $('teaserLabel').textContent = 'La suite de votre livre se dévoile'; clear($('teaserText')); G.rdNow = null; var pv0 = document.querySelector('.tprev'); if (pv0) pv0.remove(); G.tz = null; G.cloze = null; G.sents = null;
-  fetchBook(k).then(function(d){ if (G.run !== run || !G.open) return; var rd = rdCur(k, d, at); G.rdNow = G.replay ? null : rd; setTeaser(rd.c.n ? 'Phrase ' + (rd.c.n + 1) + ' de votre livre se dévoile' : 'La première phrase de votre livre se dévoile', rd.cur, b.t); var pv = document.querySelector('.tprev'); if (pv) pv.remove(); if (rd.prev) { var tb = $('teaserText'); tb.parentNode.insertBefore(h('div', {class:'tprev', text:'… ' + rd.prev.slice(-110)}), tb); } try { buildCloze(d[Math.max(0, Math.min(COUNTS[k] - 1, at + 1))] || d[at], S.level * 7 + (G.retry || 0)); } catch (e) { G.cloze = null; } })
+  fetchBook(k).then(function(d){ if (G.run !== run || !G.open) return; var rd = rdCur(k, d, at); G.rdNow = G.replay ? null : rd; setTeaser(rd.c.n ? 'Phrase ' + (rd.c.n + 1) + ' de votre livre se dévoile' : 'La première phrase de votre livre se dévoile', rd.cur, b.t); var pv = document.querySelector('.tprev'); if (pv) pv.remove(); if (rd.prev) { var tb = $('teaserText'); tb.parentNode.insertBefore(h('div', {class:'tprev', text:'… ' + rd.prev.slice(-110)}), tb); } try { if (rd.nxt) buildCloze(d[rd.np], S.level * 7 + (G.retry || 0), rd.nxt); else G.cloze = null; if (!G.cloze) buildCloze(d[Math.max(0, Math.min(COUNTS[k] - 1, at + 1))] || d[at], S.level * 7 + (G.retry || 0)); else if (G.rdNow) G.rdNow.step = 2; } catch (e) { G.cloze = null; } })
     .catch(function(){ if (G.run !== run || !G.open) return; q = QUOTES[(S.level * 7 + 3) % QUOTES.length]; setTeaser('Une citation se dévoile', q[0], q[1]); });
 }
 
@@ -2600,7 +2608,7 @@ function renderHud(){
   var m = $('moves'); m.lastChild.textContent = G.moves; m.classList.toggle('warn', G.moves <= 5 && G.moves > 3); m.classList.toggle('low', G.moves <= 3);
   G.def.goals.forEach(function(goal, i){ var e = $('goals').children[i], n = Math.max(0, G.left[goal.t]); e.querySelector('.n').textContent = n; e.classList.toggle('done', n === 0); });
   if (G.def.obs) { var oe = $('goals').lastChild, on = obsLeft(); oe.querySelector('.n').textContent = on; if (on === 0 && !oe.classList.contains('done')) { oe.classList.add('done'); goalDone(G.def.goals.length); } }
-  bossUpdate();
+  bossUpdate(); evWarn();
   $('gStars').lastChild.textContent = G.shown;
   var gl = $('gaugeLabel'); if (!gl.firstChild || !gl.querySelector('.sc')) { clear(gl); add(gl, [h('span', {class:'sc', text:'0'}), h('span', {class:'tg'})]); }
   var tg = gl.querySelector('.tg'); clear(tg); if (G.bonus >= 3) tg.textContent = 'PARFAIT !'; else { tg.appendChild(ic('i-star', '')); tg.appendChild(document.createTextNode(' ' + fmt(STEPS[G.bonus + 1]))); }
@@ -2651,7 +2659,7 @@ function startLevel(daily, special, replay){
   if (th && def.obs) def.obs = th === 'ice' ? {kind:'ice', n:Math.max(3, Math.round(def.obs.n * 0.4)), h:(def.n >= 40 ? 3 : 2)} : {kind:th === 'fog' ? 'fog' : 'web', n:th === 'fog' ? Math.max(4, Math.round(def.obs.n * 0.6)) : Math.max(3, def.obs.n)};
   if (insp) { S.insp = 0; save(); }
   G.gift = 0; G.qShown = false; G.run++; G.def = def; G.special = special || null; G.rng = mulberry(def.seed + (special ? 7777 : 0) + (G.retry || 0)); G.set = setFor(daily); G.g = newBoard(G.rng, def.K, def.obs); G.ink = {}; G.inkEls = {}; G.inkE = {}; G.fog = {}; G.fogEls = {}; G.post = []; G.fin = false; G.sawSp = false; G.sawItem = null; G.itemCd = 0; G.evDone = false; G.boss = (def.boss && !daily && !special) ? bossFor(def) : null; G.ev = G.boss ? null : eventFor(def); G.evAt = G.boss ? Math.floor((def.moves + gift) * 0.75) : Math.floor((def.moves + gift) / 2); G.bossMax = 0; G.left = {}; G.insp = insp; G.sel = null; G.down = null; G.pts = 0; G.bonus = 0; G.need = 0; G.used = 0; G.shown = S.stars; G.sq = 0; G.dry = 0;
-  G.moves = G.total = def.moves + gift;
+  G.moves = G.total = def.moves + gift; evPlan();
   for (i = 0; i < insp && tries < 100; tries++) { var cl = G.g[Math.floor(Math.random() * ROWS)][Math.floor(Math.random() * COLS)]; if (cl.sp) continue; cl.sp = ['h', 'v', 'b'][i % 3]; i++; }
   var pw = (!G.replay && S.pw && S.pw.length) ? S.pw.splice(0, 2) : []; if (pw.length) save();
   G.dropQ = pw.slice();
@@ -3025,7 +3033,7 @@ function bossCount(cleared){
 }
 function bossTeleLabel(){
   var nx = $('bossbar') && $('bossbar').querySelector('.bnext'), t = G.tele; if (!nx) return;
-  if (!t) { nx.hidden = true; return; } nx.hidden = false; nx.textContent = '🛡 ' + Math.min(t.n, t.need) + '/' + t.need + ' · ' + t.left + ' coup' + (t.left > 1 ? 's' : ''); nx.classList.toggle('warn', t.left <= 1);
+  if (!t) { nx.hidden = true; return; } nx.hidden = false; nx.textContent = '🛡 Cassez ' + Math.min(t.n, t.need) + '/' + t.need + ' dans la zone · ' + t.left + ' coup' + (t.left > 1 ? 's' : ''); nx.classList.toggle('warn', t.left <= 1);
   if (t.el) { var s = t.el.querySelector('.bz-t b'), u = t.el.querySelector('.bz-t u'); if (s) s.textContent = Math.min(t.n, t.need) + '/' + t.need; if (u) u.style.width = (100 * Math.min(1, t.n / t.need)) + '%'; t.el.classList.toggle('near', t.n >= t.need - 2); }
 }
 function bossRageCheck(){
@@ -3036,9 +3044,9 @@ function bossTelegraph(){
   var b = G.boss, list = b.atk, a = list[G.atkN++ % list.length], w = Math.min(3, a.w + (G.rage && a.w < 3 && Math.random() < 0.5 ? 1 : 0)), lim = a.o === 'col' ? COLS : ROWS, s, tries = 0, prev = G.lastBand;
   do { s = Math.floor(Math.random() * (lim - w + 1)); tries++; } while (tries < 8 && prev && prev.o === a.o && prev.s === s);
   var z = {o:a.o, s:s, w:w}; G.lastBand = z; var keys = bandKeys(z), need = Math.min(10, Math.ceil(keys.length * 0.38));
-  var el = bandEl('tele', z, ''); el.appendChild(h('div', {class:'bz-t'}, h('span', {class:'bi', text:TICON[a.k] || '!'}), h('small', {text:a.nm}), h('b', {text:'0/' + need}), h('i', null, h('u')))); G.tele = {a:a, z:z, keys:keys, hit:{}, n:0, need:need, left:2, el:el}; bossTeleLabel();
+  var el = bandEl('tele', z, ''); el.appendChild(h('div', {class:'bz-t'}, h('span', {class:'bi', text:TICON[a.k] || '!'}), h('small', {text:'Cassez ici'}), h('b', {text:'0/' + need}), h('i', null, h('u')))); G.tele = {a:a, z:z, keys:keys, hit:{}, n:0, need:need, left:2, el:el}; bossTeleLabel();
   var bb = $('bossbar'); bb.classList.remove('atk'); void bb.offsetWidth; bb.classList.add('atk'); bossSay(a.say, 2800); tone(220, 0.25, 0.08, 'sawtooth'); tone(185, 0.3, 0.07, 'sawtooth', 0.12); vib([20, 30, 20]);
-  setTimeout(function(){ cheer(TICON[a.k] + ' ' + a.nm, 'videz la zone rouge · ' + need + ' pièces'); }, 120);
+  setTimeout(function(){ cheer(TICON[a.k] + ' ' + a.nm, 'videz la zone rouge · ' + need + ' pièces'); }, 120); if (!S.tut.tele) { S.tut.tele = 1; save(); setTimeout(function(){ teleTuto(need); }, 900); }
 }
 async function bossFire(run){
   var t = G.tele, a = t.a, z = t.z, parried = t.n >= t.need, keys = t.keys, ctr = {x: 0, y: 0}, cs = G.cell, i;
@@ -3420,7 +3428,7 @@ async function doSwap(a, b){
   G.itemCd = Math.max(0, (G.itemCd || 0) - 1);
   if (G.depth >= 4 && !G.itemCd && !goalsMet() && openGifts().length) { var og = openGifts(), gk = og[Math.floor(Math.random() * og.length)]; G.itemCd = 6; await dropGift(gk, true); }
   if (G.boss && !goalsMet() && G.moves > 0) { if (!(await bossTurn(run))) return; board.classList.remove('hot'); }
-  else if (G.ev && !G.evDone && !goalsMet() && G.moves > 0 && G.moves <= G.evAt) { if (!(await runEvent(run))) return; board.classList.remove('hot'); }
+  else if (G.ev && !G.evDone && !goalsMet() && G.moves > 0 && G.moves <= G.evAt) { if (!(await runEvent(run))) return; evAfter(); board.classList.remove('hot'); }
   if (goalsMet()) {
     revealTeaser(true); $('moves').classList.remove('warn', 'low');
     if (!(await finale(run))) return;
@@ -3559,7 +3567,7 @@ function tensionCheck(){
 }
 /* page tournée à la victoire */
 function pageTurn(){
-  if (calm()) return; var o = h('div', {class:'pageturn', 'aria-hidden':'true'}, h('i')); document.body.appendChild(o); setTimeout(function(){ o.remove(); }, 1100);
+  return; var o = h('div', {class:'pageturn', 'aria-hidden':'true'}, h('i')); document.body.appendChild(o); setTimeout(function(){ o.remove(); }, 1100);
 }
 
 /* ---------- mot du jour ---------- */
@@ -3633,6 +3641,25 @@ function openCarnet(){
   openModal([h('h2', {text:'Mon carnet de citations'}), h('p', {class:'meta', text:'Chaque défi du jour réussi y ajoute une citation · ' + got.length + ' sur ' + QUOTES.length}),
     got.length ? h('div', {class:'qlist carnet'}, got.map(function(i, n){ var qq = QUOTES[i]; return qq ? h('div', {class:'cqi' + (n === 0 ? ' new' : '')}, h('blockquote', {text:'« ' + qq[0] + ' »'}), h('small', {text:qq[1]})) : null; })) : h('p', {class:'meta', text:'Il est encore vide : relevez le défi du jour pour y écrire votre première citation.'}),
     h('button', {class:'btn', onclick:closeModal, text:'Fermer'})]);
+}
+
+/* ---------- événements : prévenus, et plus fréquents ---------- */
+var EVN = {neige:['❄','Chute de neige'], brume:['🌫','Brume'], toile:['🕸','Toiles'], tornade:['🌪','Tornade']};
+function evPlan(){
+  G.ev2 = false; G.evTwice = false; if (!G.ev) return;
+  G.evAt = Math.floor(G.total * 0.62); G.evTwice = G.total >= 14;
+}
+function evAfter(){ if (G.evTwice && !G.ev2) { G.ev2 = true; G.evDone = false; G.evAt = Math.floor(G.total * 0.28); } }
+function evWarn(){
+  var el = $('evwarn'); if (!el) { el = h('div', {id:'evwarn', class:'evwarn', hidden:true}); $('goals').parentNode.insertBefore(el, $('goals').nextSibling); }
+  if (!G.ev || G.boss || G.evDone || !G.open) { el.hidden = true; return; }
+  var n = G.moves - G.evAt, e = EVN[G.ev] || ['!', 'Événement']; if (n < 1) n = 1;
+  el.hidden = false; el.className = 'evwarn' + (n <= 2 ? ' soon' : ''); el.textContent = e[0] + ' ' + e[1] + (n === 1 ? ' au prochain coup' : ' dans ' + n + ' coups');
+}
+function teleTuto(need){
+  if (!G.open) return;
+  var cells = []; for (var i = 0; i < 15; i++) cells.push(h('i', {class:'tt c' + (i % 4) + (i % 5 === 2 ? ' red' : '')}));
+  openModal([h('h2', {text:'Parer l’attaque'}), h('div', {class:'tgrid3'}, cells), h('p', {text:'Faites disparaître ' + need + ' pièces dans la zone rouge avant la fin du compte à rebours.'}), h('p', {class:'meta', text:'Réussi : le boss est blessé. Raté : l’attaque frappe et vous perdez un coup.'}), h('button', {class:'btn', onclick:closeModal, text:'Compris'})]);
 }
 /* ---------- liseuse (lecture libre) ---------- */
 var R = {k:null, i:0, data:null}, cache = {};
