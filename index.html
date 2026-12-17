@@ -960,6 +960,24 @@ details.more[open] summary::after{content:" ▴"}
 @keyframes afdrift{to{transform:translateX(18%)}}
 .arrfog{position:absolute;left:0;right:0;bottom:0;height:20%;background:linear-gradient(#ffffff00,#e9eef288 80%);animation:arrfog 3s ease-out both}
 @keyframes arrfog{from{opacity:0}to{opacity:1}}
+
+/* ---------- défi du jour & carnet ---------- */
+.card.daily .dprize{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.card.daily .dprize>div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;border-radius:14px;background:#ffffff1a;box-shadow:inset 0 0 0 2px #e0bc7088}
+.card.daily .dprize .ic,.card.daily .dprize svg{width:30px;height:30px;fill:#f2b632}
+.card.daily .dprize .dpi{font:900 34px/1 Georgia,serif;color:#f2b632}
+.card.daily .dprize b{font-size:17px}.card.daily .dprize small{opacity:.75;font-size:12px}
+.card.daily .link{margin-top:2px}
+.gain.dq{align-items:center;text-align:center}
+.gain.dq .dqt{display:block;width:100%;font:900 13px system-ui;letter-spacing:.1em;text-transform:uppercase;color:#8a5a14}
+.gain.dq blockquote{font:italic 600 18px/1.4 Georgia,serif;margin:6px 0}
+.gain.dq .dqs{display:inline-flex;align-items:center;gap:4px;font-weight:800;background:#ffe9a6;color:#3b2a1c;border-radius:999px;padding:5px 12px;margin:4px auto}
+.gain.dq .dqs svg{width:1em;height:1em;fill:#e9a91c}
+.carnet{display:flex;flex-direction:column;gap:12px;text-align:left;max-height:50vh;overflow:auto}
+.cqi{padding:10px 12px;border-radius:12px;background:#00000010;border-left:4px solid #e0bc70}.cqi.new{background:#ffe9a655}
+.cqi blockquote{margin:0 0 4px;font:italic 600 15.5px/1.4 Georgia,serif}.cqi small{opacity:.7}
+.card.mot{color:#3b2a1c !important}.card.mot .eyebrow{color:#8a5a14 !important}.card.mot .motx{color:#2f2216 !important}.card.mot .motsig{color:#6a4a30 !important;opacity:1}
+.card.daily .link{color:#ffd66e !important;font-weight:700}.card.daily.done .btn.ghost{color:#fff3c4}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
@@ -1943,8 +1961,10 @@ function weekCard(){
 }
 function dailyCard(){
   var q = QUOTES[todayQuote()];
-  if (dailyDone()) return h('div', {class:'card daily'}, h('div', {class:'eyebrow', text:'Défi du jour réussi'}), h('div', null, h('div', {class:'quote', text:'« ' + q[0] + ' »'}), h('small', {text:q[1]})), h('p', {text:'Un nouveau plateau et une nouvelle citation vous attendent demain.'}));
-  return h('div', {class:'card daily'}, h('div', {class:'eyebrow', text:'Défi du jour'}), h('h3', {text:'Un plateau unique, aujourd’hui seulement'}), h('p', {text:'À la clé : 2 étoiles en plus et la citation du jour pour votre collection.'}), h('button', {class:'btn', onclick:function(){ startLevel(true); }, text:'Relever le défi'}));
+  if (dailyDone()) return h('div', {class:'card daily done'}, h('div', {class:'eyebrow', text:'Défi du jour réussi'}), h('div', null, h('div', {class:'quote', text:'« ' + q[0] + ' »'}), h('small', {text:q[1]})), h('p', {text:'Rangée dans votre carnet de citations. Un nouveau défi vous attend demain.'}), h('button', {class:'btn ghost small', onclick:openCarnet, text:'Ouvrir mon carnet · ' + S.quotes.length + ' sur ' + QUOTES.length}));
+  return h('div', {class:'card daily'}, h('div', {class:'eyebrow', text:'Défi du jour'}), h('h3', {text:'Un plateau unique, aujourd’hui seulement'}),
+    h('div', {class:'dprize'}, h('div', null, ic('i-star', ''), h('b', {text:'+2 étoiles'}), h('small', {text:'pour la maison'})), h('div', null, h('span', {class:'dpi', text:'❝'}), h('b', {text:'1 citation'}), h('small', {text:'dans votre carnet'}))),
+    h('button', {class:'btn big', onclick:function(){ startLevel(true); }, text:'Relever le défi'}), h('button', {class:'link', onclick:openCarnet, text:'Voir mon carnet de citations (' + S.quotes.length + ')'}));
 }
 
 /* ---------- carte du voyage ---------- */
@@ -3472,7 +3492,7 @@ async function win(run){
   lines.push(h('div', {class:'sum'}, h('span', {style:'flex:1', text:'Total'}), h('b', null, '+' + total, ic('i-star', ''))));
   save(); sndWin(); confetti();
   var gain = h('div', {class:'gain'}, lines), extra = [];
-  if (daily) { var q = QUOTES[todayQuote()]; extra.push(h('div', {class:'gain'}, h('small', {text:'Citation du jour, ajoutée à votre collection'}), h('blockquote', {text:'« ' + q[0] + ' »'}), h('small', {text:q[1]}))); }
+  if (daily) { var q = QUOTES[todayQuote()]; extra.push(h('div', {class:'gain keep dq'}, h('span', {class:'dqt', text:'Nouvelle citation dans votre carnet'}), h('blockquote', {text:'« ' + q[0] + ' »'}), h('small', {text:q[1]}), h('span', {class:'dqs'}, ic('i-star', ''), ' +2 étoiles gagnées'), h('button', {class:'btn ghost small', onclick:function(){ leave(); openCarnet(); }, text:'Ouvrir mon carnet · ' + S.quotes.length + ' citations'}))); }
   if (stopNow) extra.push(h('div', {class:'gain keep'}, h('small', {text:'Nouvelle escale · ' + stopNow.n + ', ' + stopNow.c}), THEME[STOPS.indexOf(stopNow)] ? h('div', {class:'pwc env', text:THEMETXT[THEME[STOPS.indexOf(stopNow)]]}) : null, newBooks.length ? h('div', {style:'font-weight:800', text: plural(newBooks.length, 'livre débloqué', 'livres débloqués')}) : null, h('div', {class:'srow', style:'margin-top:2px'}, stopNow.books.map(function(x){ var c = coverEl(book(x), false, true); c.style.width = '74px'; return c; }))));
   unl.forEach(function(q){ extra.unshift(h('div', {class:'gain unlock'}, h('span', {class:'newpw', text:'Nouveau pouvoir'}), h('span', {class:'pwbox'}, powTile(q, 76)), h('span', {class:'pwname', text: ITEMS[q][0]}), h('span', {class:'pwdesc', text: ITEMS[q][1]}))); });
   if (sp) { var sc = coverEl(book(sp), true, true); sc.style.alignSelf = 'center'; sc.classList.add('keep'); extra.push(sc); }
@@ -3605,6 +3625,14 @@ function arrivalAnim(def, special){
     var done = false; function end(){ if (done) return; done = true; ov.classList.add('out'); setTimeout(function(){ ov.remove(); res(); }, 450); }
     ov.addEventListener('pointerdown', function(e){ e.preventDefault(); e.stopPropagation(); end(); }); setTimeout(end, 4600);
   });
+}
+
+/* ---------- carnet de citations ---------- */
+function openCarnet(){
+  var got = S.quotes.slice().reverse(), today = todayQuote();
+  openModal([h('h2', {text:'Mon carnet de citations'}), h('p', {class:'meta', text:'Chaque défi du jour réussi y ajoute une citation · ' + got.length + ' sur ' + QUOTES.length}),
+    got.length ? h('div', {class:'qlist carnet'}, got.map(function(i, n){ var qq = QUOTES[i]; return qq ? h('div', {class:'cqi' + (n === 0 ? ' new' : '')}, h('blockquote', {text:'« ' + qq[0] + ' »'}), h('small', {text:qq[1]})) : null; })) : h('p', {class:'meta', text:'Il est encore vide : relevez le défi du jour pour y écrire votre première citation.'}),
+    h('button', {class:'btn', onclick:closeModal, text:'Fermer'})]);
 }
 /* ---------- liseuse (lecture libre) ---------- */
 var R = {k:null, i:0, data:null}, cache = {};
