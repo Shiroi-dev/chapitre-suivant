@@ -1085,6 +1085,12 @@ details.more[open] summary::after{content:" ▴"}
 .cloze .cl u.typing.good{color:#2a7a3a;border-color:#2a7a3a}.cloze .cl u.typing.bad{color:#b3261e;border-color:#b3261e}
 .bandz.tele{background:repeating-linear-gradient(135deg,#ff3a1a3a 0 10px,#ff3a1a14 10px 20px)}
 .pshield{font-size:46px}.ptxt{font-size:19px;white-space:nowrap;left:0;right:0;text-align:center}
+.recrow{display:flex;flex-direction:column;gap:8px}
+.assist{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:14px;background:#f3e7c4;color:#3b2a1c}.assist small{font-size:13px}
+.albgrid{display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow:auto;margin:8px 0}
+.alb{padding:10px 12px;border-radius:14px;background:#00000014;border:1px solid #00000018;text-align:left}
+.albh{display:flex;flex-direction:column}.albh b{font:800 17px Georgia,serif}.albh small{opacity:.7}
+.albt{margin-top:4px;font-size:12.5px;opacity:.85}.albc{margin-top:8px;gap:6px}.albb{margin-top:6px;font-weight:800;font-size:13px}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
@@ -1766,9 +1772,11 @@ function buses(){
 /* ---------- musique : une pièce originale, douce, en ré majeur. Harpe en arpèges, basse, nappe et quelques notes de mélodie tirées au sort. ---------- */
 var CHORDS = [[38,50,57,62,64,66,69],[35,47,54,57,62,66,69],[43,50,55,59,62,66,71],[45,52,57,61,64,69,73],[42,50,57,62,66,69,74],[43,50,55,59,62,67,71],[40,47,55,59,62,67,71],[45,52,57,62,64,69,73]];
 var PATS = [[0,1,2,3,4,5],[0,2,3,4,3,2],[0,1,3,2,4,3],[0,2,4,5,4,2]], PENTA = [74,76,78,81,83,86];
-var MUS = {on:false, iv:0, next:0, step:0, loops:0, mel:[], last:78};
+var MUS = {on:false, iv:0, next:0, step:0, loops:0, mel:[], last:78, tr:0, tm:1};
+var AMBM = {home:[0, 1], land:[0, 1], sea:[2, 0.95], deep:[-5, 1.2], snow:[-2, 1.12], ice:[-2, 1.12], fog:[-4, 1.15], web:[-3, 1.08], sand:[3, 0.92], tide:[5, 0.97]};
+function musicAmb(a){ var m = AMBM[a] || [(hashStr(String(a)) % 5) - 2, 1]; MUS.tr = m[0]; MUS.tm = m[1]; }
 function mnote(midi, when, dur, vol, kind){
-  var f = 440 * Math.pow(2, (midi - 69) / 12), o = AC.createOscillator(), g = AC.createGain();
+  var f = 440 * Math.pow(2, (midi + MUS.tr - 69) / 12), o = AC.createOscillator(), g = AC.createGain();
   o.type = kind === 'pad' ? 'sine' : 'triangle'; o.frequency.value = f; try { o.detune.value = Math.random() * 6 - 3; } catch(e){}
   g.gain.setValueAtTime(0.0001, when);
   if (kind === 'pad') { g.gain.linearRampToValueAtTime(vol, when + 1.0); g.gain.linearRampToValueAtTime(0.0001, when + dur); }
@@ -1789,7 +1797,7 @@ function musicStep(t, e8){
   if (MUS.mel[s] != null) mnote(MUS.mel[s], t, 2.4, 0.058, 'bell');
   MUS.step++;
 }
-function musicTick(){ if (!AC || !MUS.on || document.hidden) return; var e8 = S.cozy ? 0.43 : 0.37; if (MUS.next < AC.currentTime) MUS.next = AC.currentTime + 0.08; while (MUS.next < AC.currentTime + 0.6) { musicStep(MUS.next, e8); MUS.next += e8; } }
+function musicTick(){ if (!AC || !MUS.on || document.hidden) return; var e8 = (S.cozy ? 0.43 : 0.37) * MUS.tm; if (MUS.next < AC.currentTime) MUS.next = AC.currentTime + 0.08; while (MUS.next < AC.currentTime + 0.6) { musicStep(MUS.next, e8); MUS.next += e8; } }
 function musicSync(){
   var want = S.music !== false && S.vm > 0 && !document.hidden;
   if (!want) { if (MUS.on) { MUS.on = false; clearInterval(MUS.iv); } if (AC && BUS) buses(); return; }
@@ -2750,7 +2758,7 @@ function goalDone(i){ var chip = $('goals').children[i]; if (!chip) return; bump
 function wave(){ if (calm()) return; for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) { var cell = G.g[r][c], el = cell && G.els[cell.id]; if (el && el.firstChild.animate) el.firstChild.animate([{transform:'translateY(0) scale(1)'}, {transform:'translateY(-34%) scale(1.08)'}, {transform:'translateY(0) scale(1)'}], {duration: 380, delay: (c + r) * 38, easing: 'ease-out'}); } }
 function startLevel(daily, special, replay){
   cleanFx(); G.finMul = 1;
-  setTimeout(function(){ var gm = $('game'); gm.dataset.skin = G.def && !G.def.daily ? skinOf(G.def.n) : ''; gm.dataset.amb = G.def && !G.def.daily ? ambOf(G.def.n) : 'land'; gm.dataset.calm = calm() ? '1' : ''; }, 0);
+  setTimeout(function(){ var gm = $('game'); gm.dataset.skin = G.def && !G.def.daily ? skinOf(G.def.n) : ''; gm.dataset.amb = G.def && !G.def.daily ? ambOf(G.def.n) : 'land'; gm.dataset.calm = calm() ? '1' : ''; musicAmb(gm.dataset.amb); }, 0);
 
   if (special && isOpen(special)) special = null;
   closeModal(); $('reader').hidden = true; setDifficulty(S.diff); setAllow({t: itemOn('t'), z: itemOn('z'), x: itemOn('x'), p: itemOn('p')});
@@ -2830,7 +2838,7 @@ function introAnim(def, special, insp){
     t2 = setTimeout(function(){ phase2(1); }, 1450 + items.length * 90);
   });
 }
-function cleanFx(){ G.finMul = 1; bossClear(); if (typeof COMBOEL !== 'undefined' && COMBOEL) COMBOEL.className = 'combochip'; clearTimeout(G.comboT); Array.prototype.forEach.call(document.querySelectorAll('.fmul,.finov,.combochip.on,.cheer,.qpop,.evb,.evclip'), function(e){ if (e.classList.contains('combochip')) e.className = 'combochip'; else e.remove(); }); $('moves').style.visibility = ''; G.holdTxt = null; G.cheerUntil = 0; var tb = $('teaserText') && $('teaserText').parentNode; if (tb) tb.classList.remove('spot', 'hit', 'pulse'); board.classList.remove('grand', 'hot'); }
+function cleanFx(){ musicAmb('home'); G.finMul = 1; bossClear(); if (typeof COMBOEL !== 'undefined' && COMBOEL) COMBOEL.className = 'combochip'; clearTimeout(G.comboT); Array.prototype.forEach.call(document.querySelectorAll('.fmul,.finov,.combochip.on,.cheer,.qpop,.evb,.evclip'), function(e){ if (e.classList.contains('combochip')) e.className = 'combochip'; else e.remove(); }); $('moves').style.visibility = ''; G.holdTxt = null; G.cheerUntil = 0; var tb = $('teaserText') && $('teaserText').parentNode; if (tb) tb.classList.remove('spot', 'hit', 'pulse'); board.classList.remove('grand', 'hot'); }
 function quitGame(){ cleanFx(); G.open = false; G.busy = true; clearTimeout(G.hintT); $('game').hidden = true; renderAll(); }
 function armHint(){
   clearTimeout(G.hintT); clearHint();
@@ -3650,6 +3658,7 @@ async function win(run){
   lines.push(h('div', {style: starGain ? '' : 'opacity:.55'}, ic('i-star'), h('span', {style:'flex:1;display:flex;gap:2px'}, starGain ? [1, 2, 3].map(function(i2){ return h('span', {class:'mst' + (i2 <= rating ? ' on' : '')}, ic('i-star', '')); }) : 'Déjà réussi'), h('b', null, '+' + starGain, ic('i-star', ''))));
   if (perfGain) lines.push(h('div', {class:'perfline'}, ic('i-star'), h('span', {style:'flex:1', text:'Parfait · 2 pièces spéciales offertes'}), h('b', null, '+' + perfGain, ic('i-star', ''))));
   if (streak) lines.push(h('div', null, ic('i-flame'), h('span', {style:'flex:1', text:'Série de ' + S.streak.n + ' jours'}), h('b', {text:'+' + streak})));
+  if (!replay) { S.ws = (S.ws || 0) + 1; var wl = S.ws, wsB = wl === 3 ? 1 : wl === 5 ? 2 : wl === 10 ? 3 : (wl > 10 && wl % 5 === 0) ? 3 : 0; if (wsB) { S.stars += wsB; total += wsB; setTimeout(function(){ cheer('🔥 ' + wl + ' victoires d’affilée', '+' + wsB + ' étoile' + (wsB > 1 ? 's' : ''), 3); }, 400); } if (wl >= 3) lines.push(h('div', null, ic('i-flame'), h('span', {style:'flex:1', text:wl + ' victoires d’affilée'}), wsB ? h('b', {text:'+' + wsB}) : null)); }
   var dRep = daily && S.daily && S.daily.date === today && S.daily.done;
   if (daily) { S.daily = {date:today, done:true}; if (!dRep) { S.stars += 2; total += 2; } var qi = todayQuote(); if (S.quotes.indexOf(qi) < 0) S.quotes.push(qi); lines.push(h('div', null, ic('i-star'), h('span', {style:'flex:1', text: dRep ? 'Défi déjà relevé aujourd’hui' : 'Défi du jour'}), dRep ? null : h('b', {text:'+2'}))); }
   else if (sp) { if (S.early.indexOf(sp) < 0) S.early.push(sp); G.retry = 0; lines.push(h('div', null, ic('g0'), h('span', {style:'flex:1', text:'Livre ouvert en avance'}))); }
@@ -3691,11 +3700,12 @@ async function win(run){
 }
 
 function lose(){
-  sndLose(); G.retry = (G.retry || 0) + 1; G.busy = true; var more = Math.min(9, 3 * G.retry);
+  sndLose(); S.ws = 0; G.retry = (G.retry || 0) + 1; G.busy = true; var more = Math.min(9, 3 * G.retry);
   var missL = G.def.goals.filter(function(x){ return G.left[x.t] > 0; }).map(function(x){ return G.left[x.t] + ' ' + G.set.nm[x.t]; }), ol = obsLeft(), daily = G.def.daily; if (ol) missL.push(plural(ol, OBSN[G.def.obs.kind][0], OBSN[G.def.obs.kind][1])); var miss = missL.join(' et ');
   openModal([h('h2', {text:'Plus de coups'}), h('p', {text:'Il manquait ' + miss + '.' + ''}),
     h('button', {class:'btn', onclick:function(){ closeModal(); G.gift = more; startLevel(daily, G.special, G.replay); }, text:'Réessayer avec ' + more + ' coups de plus'}),
     h('button', {class:'btn ghost', onclick:function(){ closeModal(); G.gift = 0; startLevel(daily, G.special, G.replay); }, text:'Réessayer sans coups en plus'}),
+    G.retry >= 2 && S.diff !== 'doux' && !daily ? h('div', {class:'assist'}, h('small', {text:'Un niveau coriace ? Passez en difficulté douce, les prochains seront plus faciles (modifiable dans les réglages).'}), h('button', {class:'btn', onclick:function(){ S.diff = 'doux'; save(); closeModal(); G.gift = more; startLevel(daily, G.special, G.replay); }, text:'Passer en douce et réessayer'})) : null,
     h('button', {class:'btn ghost', onclick:function(){ closeModal(); quitGame(); goTab('map'); }, text:'Aller à la carte'}),
     h('button', {class:'btn back', onclick:function(){ closeModal(); quitGame(); }, text:'← Retour'})]);
 }
@@ -3747,7 +3757,7 @@ function motCard(){
   return h('div', {class:'card mot'}, h('div', {class:'eyebrow', text:'Un mot pour toi'}), h('p', {class:'motx', text:'« ' + motDuJour() + ' »'}), h('div', {class:'motsig', text:'— Le dev de maison'}));
 }
 function cabinetCard(){
-  return h('button', {class:'btn ghost small recbtn', onclick:openCabinet, text:'Mon cabinet : monstres, ex-libris, chiffres'});
+  return h('div', {class:'recrow'}, h('button', {class:'btn ghost small recbtn', onclick:openAlbum, text:'Album du voyage : escales et souvenirs'}), h('button', {class:'btn ghost small recbtn', onclick:openCabinet, text:'Mon cabinet : monstres, ex-libris, chiffres'}));
 }
 function openCabinet(){
   var bs = S.bosses || {}, names = Object.keys(bs).sort(function(a, b){ return a - b; }), seen = {}, rows = [];
@@ -3782,7 +3792,7 @@ function skyline(st){
 function arrivalAnim(def, special){
   return new Promise(function(res){
     var n = def.n; if (def.daily || special || G.replay || n === 1 || !stopFirst(n)) return res();
-    S.arr = S.arr || {}; if (S.arr[n]) return res(); S.arr[n] = 1; save();
+    S.arr = S.arr || {}; if (S.arr[n]) return res(); S.arr[n] = 1; S.arrD = S.arrD || {}; if (!S.arrD[idx]) S.arrD[idx] = dayKey(); save();
     var idx = stopIdx(n), st = STOPS[idx], amb = ambOf(n), bg = ARRBG[amb] || ARRBG.land, th = THEME[idx], parts = '', i;
     if (!calm()) {
       if (amb === 'fog') parts = '<i class="af a1"></i><i class="af a2"></i><i class="af a3"></i>';
@@ -3996,6 +4006,18 @@ function bigDmg(txt, lvl){
 function hudHit(el, txt){
   if (!el) return; el.classList.remove('hudhit'); void el.offsetWidth; el.classList.add('hudhit'); setTimeout(function(){ el.classList.remove('hudhit'); }, 700);
   if (txt) { var r = el.getBoundingClientRect(), f = h('div', {class:'hudfloat', text:txt}); f.style.left = (r.left + r.width / 2) + 'px'; f.style.top = (r.top + r.height) + 'px'; document.body.appendChild(f); setTimeout(function(){ f.remove(); }, 1300); }
+}
+
+function openAlbum(){
+  var seen = {}, order = [], n, i, rows = [], bs = S.bosses || {};
+  for (n = 1; n <= S.level; n++) { i = stopIdx(n); if (!seen[i]) { seen[i] = 1; order.push(i); } }
+  var bossBy = {}; Object.keys(bs).forEach(function(l){ var si = stopIdx(+l); (bossBy[si] = bossBy[si] || []).push(bs[l]); });
+  order.forEach(function(si){
+    var st = STOPS[si], th = THEME[si], d = S.arrD && S.arrD[si], bks = (st.books || []).map(book).filter(Boolean), bo = bossBy[si], first = order.indexOf(si) === 0;
+    var covers = bks.slice(0, 5).map(function(b){ var c = coverEl(b, false, true); c.style.width = '46px'; return c; });
+    rows.push(h('div', {class:'alb'}, h('div', {class:'albh'}, h('b', {text:st.n}), h('small', {text:st.c + (d ? ' · arrivé le ' + new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', {day:'numeric', month:'long'}) : '')})), th ? h('div', {class:'albt', text:THEMETXT[th]}) : null, covers.length ? h('div', {class:'srow albc'}, covers) : null, bo ? h('div', {class:'albb', text:'⚔ ' + bo.join(', ') + ' vaincu'}) : null));
+  });
+  openModal([h('h2', {text:'Album du voyage'}), h('p', {class:'meta', text:plural(order.length, 'escale', 'escales') + ' sur votre route'}), h('div', {class:'albgrid'}, rows), h('button', {class:'btn', onclick:closeModal, text:'Fermer'})]);
 }
 /* ---------- liseuse (lecture libre) ---------- */
 var R = {k:null, i:0, data:null}, cache = {};
