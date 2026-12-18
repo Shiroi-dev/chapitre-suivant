@@ -1374,6 +1374,8 @@ details.more[open] summary::after{content:" ▴"}
 #game::before,#game::after{z-index:-1 !important}
 #game[data-amb=sand]::before{background:radial-gradient(70% 28% at 50% 0%,#ffe6a066,#0000 70%),radial-gradient(120% 22% at 20% 100%,#c58f4a77,#0000 70%),radial-gradient(110% 18% at 85% 100%,#a9763a77,#0000 70%),repeating-linear-gradient(8deg,#0000 0 40px,#f3dca41f 40px 42px,#0000 42px 90px);background-size:auto,auto,auto,300px 300px;animation:ambdrift2 14s linear infinite;opacity:1}
 @keyframes ambdrift2{to{background-position:0 0,0 0,0 0,-300px 40px}}
+
+.dcav.bossav .bmx{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;line-height:1;background:radial-gradient(circle at 35% 28%,#ffffff55,#0000 60%),#3a1b26;border:4px solid #fff;box-shadow:0 0 0 4px #e07028,0 0 34px #ff7a3a}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
@@ -1710,6 +1712,10 @@ function collapse(g, rng, K, luck, smart) {
     });
   };
   if (!holes.length) return;
+  if (smart === 'calm') { /* fin de réaction en chaîne : on cherche un remplissage qui ne forme aucun alignement */
+    for (let a = 0; a < 16; a++) { fill(); if (!findRuns(g).length) return; if (a < 15) holes.forEach(h => { g[h[0]][h[1]] = null; }); }
+    return;
+  }
   const tries = smart === false ? 1 : 14;
   let best = null, bq = -1;
   for (let a = 0; a < tries; a++) {
@@ -3670,9 +3676,8 @@ async function bossExplode(run){
   tone(330, 1.3, 0.12, 'sawtooth'); tone(165, 1.5, 0.1, 'sine', 0.1); vib([90, 50, 140]); if (bp) { ringFx(bp.x, bp.y, '#fff2b8', 700); burst(bp.x, bp.y, '#ffd66e', 26, 240, 3); }
   bossDie(); await sleep(calm() ? 500 : 1500); gm.classList.remove('slowmo'); if (!alive()) return false;
   /* 3. l'explosion */
-  cheer('Boss terrassé !', 'il emporte le plateau avec lui', 3); vib([60, 40, 90, 40, 140]); tone(65, 0.9, 0.14, 'sawtooth'); tone(98, 0.7, 0.1, 'square', 0.1);
-  board.classList.add('evt'); if (!calm()) { shake(10); var fl = h('div', {class:'bxflash'}); bw.appendChild(fl); setTimeout(function(){ fl.remove(); }, 900); }
-  await sleep(600); if (!alive()) return false;
+  cheer('Boss terrassé !', 'il emporte le plateau avec lui', 3); board.classList.add('evt');
+  if (!(await bossCrash(run))) return false; G.busy = true;
   var keys = [], r, c; for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) if (G.g[r][c]) keys.push(r * COLS + c);
   var res = applyClear(G.g, keys); res.effects.push({k:'all'}); G.fin = false;
   if (!(await cascade(res, run, false))) return false;
@@ -3897,7 +3902,7 @@ async function cascade(res, run, quick){
   var depth = 0;
   while (res) {
     depth++; comboNote(depth); res.effects.forEach(function(f){ if (HV[f.k]) vib(HV[f.k]); }); if (G.tele) bossCount(res.cleared); if (G.duel) duelHit(res.cleared.length, depth); await showClear(res, depth, quick);
-    collapse(G.g, G.rng, G.def.K, G.dry >= 2 ? LUCK_HI : LUCK); syncBoard(true); await sleep(quick ? 210 : 260);
+    collapse(G.g, G.rng, G.def.K, depth >= 3 ? 0 : (G.dry >= 2 ? LUCK_HI : LUCK), depth >= 6 ? 'calm' : (depth >= 3 ? false : undefined)); syncBoard(true); await sleep(quick ? 210 : 260);
     if (!G.open || G.run !== run) return false;
     if (G.post.length && !(await postFx(run))) return false;
     var ak = []; for (var ay = 0; ay < ROWS; ay++) for (var ax = 0; ax < COLS; ax++) { var ac = G.g[ay][ax]; if (ac && ac.armed) { ac.armed = false; ak.push(ay * COLS + ax); } }
@@ -4539,7 +4544,7 @@ async function duelWriter(run){
       if (dp >= 2) { cheer('Combo ×' + dp, d.w.nm, 2); tone(392 + dp * 80, 0.18, 0.07, 'triangle'); } else if (sp0) cheer('Pouvoir !', d.w.nm, 2);
       if (n >= 8) shake(3 + Math.min(4, dp));
       await sleep(190);
-      collapse(d.g, d.rng, d.K, LUCK); wSync(d, true); await sleep(210); res = resolve(d.g, null);
+      collapse(d.g, d.rng, d.K, dp >= 3 ? 0 : LUCK, dp >= 6 ? 'calm' : (dp >= 3 ? false : undefined)); wSync(d, true); await sleep(210); res = resolve(d.g, null);
     }
     if (res) { collapse(d.g, d.rng, d.K, LUCK); wSync(d, true); await sleep(200); }
     if (inkN) { cheer('✒ ' + (inkN > 1 ? inkN + ' pièces tachées' : 'Une pièce tachée'), 'aucun dégât', 2); inkN = 0; }
@@ -4827,6 +4832,27 @@ async function duelCrash(side, run){
     e.animate([{transform:base, opacity:1, filter:'brightness(1.4)'}, {transform:base + ' translate(' + (dx / dist * f + dx * 0.9) + 'px,' + (dy / dist * f + dy * 0.9 + 60) + 'px) rotate(' + ((Math.random() - 0.5) * 540) + 'deg) scale(' + (0.3 + Math.random() * 0.5) + ')', opacity:0}], {duration:900 + Math.random() * 500, delay:dist * 2, easing:'cubic-bezier(.15,.7,.4,1)', fill:'forwards'}); });
   await sleep(1700); $('game').classList.remove('duelko'); return alive();
 }
+async function bossCrash(run){
+  var alive = function(){ return G.open && G.run === run; };
+  var host = board, els = G.els, W = G.cell * COLS, H = G.cell * ROWS, bmEl = $('bossbar') && $('bossbar').querySelector('.bm');
+  if (calm() || !host || !host.animate) { await sleep(700); return alive(); }
+  var cx = W / 2, cy = H / 2, sz = Math.round(Math.min(120, G.cell * 2.6)), gx = host.offsetLeft + cx, gy = host.offsetTop + cy;
+  G.busy = true; clearTimeout(G.hintT); lastMoveFx(false); $('game').classList.add('duelko');
+  var av = h('div', {class:'dcav bossav'}, h('div', {class:'bmx', text:(G.boss && G.boss.em) || '📖'})); av.style.cssText = 'left:' + (cx - sz / 2) + 'px;top:' + (cy - sz / 2) + 'px;width:' + sz + 'px;height:' + sz + 'px'; av.style.fontSize = Math.round(sz * 0.52) + 'px'; host.appendChild(av);
+  tone(110, 0.8, 0.1, 'sawtooth'); av.animate([{transform:'scale(0) rotate(-120deg)', opacity:0}, {transform:'scale(1.35) rotate(8deg)', opacity:1, offset:.6}, {transform:'scale(1)'}], {duration:650, easing:'ease-out'});
+  Object.keys(els).forEach(function(k){ var e = els[k]; if (e && e.animate) e.animate([{filter:'brightness(1)'}, {filter:'brightness(.55) saturate(.6)'}], {duration:600, fill:'forwards'}); });
+  await sleep(750); if (!alive()) return false;
+  for (var i = 1; i <= 3; i++) { av.classList.add('crk' + i); shake(2 + i * 2); tone(420 - i * 90, 0.18, 0.09, 'square'); vib([20 * i]); burst(gx, gy, '#fff2b8', 6 + i * 4, 150 + i * 40, 2); await sleep(i === 3 ? 520 : 420); if (!alive()) return false; }
+  /* il se brise */
+  av.style.visibility = 'hidden'; var mkHalf = function(left){ var hf = av.cloneNode(true); hf.style.visibility = 'visible'; hf.className = 'dcav half'; hf.style.clipPath = left ? 'polygon(0 0,58% 0,44% 38%,56% 62%,42% 100%,0 100%)' : 'polygon(58% 0,100% 0,100% 100%,42% 100%,56% 62%,44% 38%)'; host.appendChild(hf); hf.animate([{transform:'translate(0,0) rotate(0)', opacity:1}, {transform:'translate(' + (left ? -1 : 1) * (sz * 0.9) + 'px,' + (sz * 1.8) + 'px) rotate(' + (left ? -70 : 70) + 'deg)', opacity:0}], {duration:900, easing:'cubic-bezier(.5,0,.9,.6)', fill:'forwards'}); setTimeout(function(){ hf.remove(); }, 1000); };
+  mkHalf(true); mkHalf(false); av.remove();
+  var fl = h('div', {class:'dcflash'}); host.appendChild(fl); setTimeout(function(){ fl.remove(); }, 700);
+  shake(14); vib([60, 30, 90, 30, 60]); tone(65, 1.2, 0.18, 'sawtooth'); tone(98, 0.8, 0.14, 'square', 0.04); tone(49, 1.4, 0.16, 'sine', 0.1);
+  ringFx(gx, gy, '#ffffff', 520); ringFx(gx, gy, '#ffb066', 380); burst(gx, gy, '#ffd66e', 46, 460, 4); burst(gx, gy, '#ffffff', 30, 360, 3); if (typeof confetti === 'function') setTimeout(confetti, 250);
+  Object.keys(els).forEach(function(k){ var e = els[k]; if (!e || !e.animate) return; var m = /translate3d\(([-\d.]+)px,\s*([-\d.]+)px/.exec(e.style.transform || ''), tx = m ? +m[1] + G.cell / 2 : cx, ty = m ? +m[2] + G.cell / 2 : cy, dx = tx - cx, dy = ty - cy, dist = Math.sqrt(dx * dx + dy * dy) || 1, f = 150 + Math.random() * 130, base = e.style.transform || '';
+    e.animate([{transform:base, opacity:1, filter:'brightness(1.4)'}, {transform:base + ' translate(' + (dx / dist * f + dx * 0.9) + 'px,' + (dy / dist * f + dy * 0.9 + 60) + 'px) rotate(' + ((Math.random() - 0.5) * 540) + 'deg) scale(' + (0.3 + Math.random() * 0.5) + ')', opacity:0}], {duration:900 + Math.random() * 500, delay:dist * 2, easing:'cubic-bezier(.15,.7,.4,1)', fill:'forwards'}); });
+  await sleep(1700); $('game').classList.remove('duelko'); return alive();
+}
 async function duelEnd(run, won){
   var d = G.duel; G.busy = true;
   if (won) { if (!(await duelCrash('W', run))) return; G.tz = null; G.def.moves = 100; G.moves = Math.max(1, Math.round(100 * d.hp / d.hpmax)); G.sq = performance.now(); await win(run); return; }
@@ -4980,7 +5006,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797623471', dpShown = false;
+var BUILD = '1797623691', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
