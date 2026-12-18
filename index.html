@@ -1116,6 +1116,41 @@ details.more[open] summary::after{content:" ▴"}
 .ink.web.w2::after{content:"🕷";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:15px;filter:drop-shadow(0 1px 2px #000)}
 .ink.web.w1{opacity:.55;filter:saturate(.6)}
 .ink.spawn{animation:wspawn .7s ease-out}@keyframes wspawn{0%{transform:scale(.2);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:none}}
+
+/* ---- duel v2 : deux plateaux 7x5, carte rouge, intro BOUM ---- */
+.card.daily:not(.done){background:linear-gradient(160deg,#7d1620,#4a0d14);color:#fff3e6;box-shadow:inset 0 0 0 1px #ffffff22,inset 0 0 0 6px #5a0f17,inset 0 0 0 7px #ff8a6a66,0 6px 20px #7d162055}
+.card.daily:not(.done) .eyebrow{color:#ffb8a0;letter-spacing:.14em} .card.daily:not(.done) h3{color:#fff}
+.card.daily:not(.done) .dsub{color:#ffe3d3;opacity:1;font-style:italic} .card.daily .dsub2{margin:4px 0 6px;font-size:13px;color:#ffd9c8}
+.card.daily:not(.done) .btn.big{background:#ffd66e;color:#4a0d14}
+#game.duelm #boardWrap{display:flex;flex-direction:column;align-items:center;gap:7px;justify-content:center}
+#game.duelm #board{margin:0}
+.wbd{position:relative;flex:none;border-radius:14px;background:#2a0f14 conic-gradient(#ffffff0d 25%,#0000 0 50%,#ffffff0d 0 75%,#0000 0) 0 0/28.57% 40%;box-shadow:0 0 0 3px #7d1620,0 0 0 5px #e0897a;opacity:.82;transition:opacity .25s,box-shadow .25s}
+.wbd.act{opacity:1;box-shadow:0 0 0 3px #ff4a3a,0 0 26px 6px #ff4a3aa0}
+.wbd .tile{pointer-events:none}
+.wbl{position:absolute;left:8px;top:-11px;z-index:6;padding:1px 9px;border-radius:9px;font:800 11px system-ui;background:#7d1620;color:#fff3e6;letter-spacing:.04em}
+#board.dim{filter:brightness(.6)}
+#game.duelm #board::before-x{content:"Votre plateau";position:absolute;left:8px;top:-11px;z-index:6;padding:1px 9px;border-radius:9px;font:800 11px system-ui;background:#1f5a3a;color:#fff;letter-spacing:.04em}
+.duel .dturn.w{color:#ff9a8a} .duel .dturn.p{color:#bff0c8}
+.tbanner{position:absolute;left:50%;top:50%;z-index:30;transform:translate(-50%,-50%);padding:12px 24px;border-radius:16px;text-align:center;pointer-events:none;animation:tbn 1.5s both;display:flex;flex-direction:column;gap:2px;white-space:nowrap}
+.tbanner b{font:900 22px Georgia,serif;letter-spacing:.02em}.tbanner small{font:700 12px system-ui;opacity:.9}
+.tbanner.w{background:#7d1620ee;color:#fff3e6;box-shadow:0 0 0 2px #ff8a6a,0 8px 30px #000a}.tbanner.p{background:#1f5a3aee;color:#fff;box-shadow:0 0 0 2px #bff0c8,0 8px 30px #000a}
+@keyframes tbn{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+.duint{background:radial-gradient(90% 70% at 50% 40%,#6a1018,#1a0508 80%) !important}
+.duint .dboom{animation:boom .7s cubic-bezier(.2,1.6,.4,1) both}.duint .dboom b{display:block;font:900 clamp(28px,9vw,44px)/1.05 Georgia,serif;color:#fff3e6;text-shadow:0 0 24px #ff4a3a,0 4px 0 #7d1620;letter-spacing:.03em}
+@keyframes boom{0%{transform:scale(3.2);opacity:0}60%{transform:scale(.94);opacity:1}100%{transform:scale(1)}}
+.duint .dav{animation:arrup .5s .45s both}.duint .dtaunt{animation:arrup .6s .8s both;color:#ffe3d3}
+.duint .dvs2{display:flex;align-items:center;gap:12px;animation:arrup .5s 1.3s both;font:800 13px system-ui;color:#fff3e6}.duint .dvs2 .l,.duint .dvs2 .r{max-width:110px;opacity:.85}
+.duint .rules{animation-delay:1.7s !important;color:#ffd9c8}.duint small{color:#ffb8a0 !important}
+.pbl{flex:none;height:0;position:relative;z-index:6}.pbl span{position:absolute;left:8px;top:-4px;padding:1px 9px;border-radius:9px;font:800 11px system-ui;background:#1f5a3a;color:#fff;letter-spacing:.04em}
+.round.tool:disabled{background:#3a2f22;color:#e8dcc0;border-color:#6b5a40;opacity:.75}
+.round.tool small{color:inherit}
+.card.daily.done{background:linear-gradient(160deg,#24412f,#16281d) !important;color:#f8efd9 !important}
+.card.daily.done .eyebrow{color:#e0c98f !important}.card.daily.done p,.card.daily.done small,.card.daily.done .quote{color:#f2ead4 !important}
+.card.daily.done .btn.ghost{background:#ffffff1f !important;color:#fff3c4 !important;border:1.5px solid #e0bc70aa}
+.card.daily .btn.ghost,.card.daily .btn.small{color:#fff3c4}.card.daily:not(.done) .btn.small{background:#ffd66e;color:#4a0d14}
+.card.daily:not(.done) .link{color:#ffe3a0 !important}
+.card.daily.done .btn.small:not(.ghost){background:#ffd66e !important;color:#3b2a1c !important}
+.card.daily .btn.big,.card.daily:not(.done) .btn.small{color:#4a0d14 !important}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
@@ -1252,7 +1287,7 @@ details.more[open] summary::after{content:" ▴"}
 (function(){
 'use strict';
 /* Moteur du jeu d'alignement : logique pure, sans affichage. */
-const COLS = 7, ROWS = 8;
+const COLS = 7; let ROWS = 8;
 function mulberry(seed) {
   let a = seed >>> 0;
   return function () {
@@ -2148,7 +2183,7 @@ function weekCard(){
 function dailyCard(){
   var q = QUOTES[todayQuote()], w = writerOfDay();
   if (dailyDone()) return h('div', {class:'card daily done'}, h('div', {class:'eyebrow', text:'Duel gagné contre ' + w.nm}), h('div', null, h('div', {class:'quote', text:'« ' + q[0] + ' »'}), h('small', {text:q[1]})), h('p', {text:'Rangée dans votre carnet de citations. Un nouvel écrivain vous attend demain.'}), h('button', {class:'btn small', onclick:function(){ startLevel(true); }, text:'Rejouer le duel (sans récompense)'}), h('button', {class:'btn ghost small', onclick:openCarnet, text:'Ouvrir mon carnet · ' + S.quotes.length + ' sur ' + QUOTES.length}));
-  return h('div', {class:'card daily'}, h('div', {class:'eyebrow', text:'Défi du jour · duel'}), h('div', {class:'dday'}, avEl(w, true), h('div', null, h('h3', {text:'Affrontez ' + w.nm}), h('p', {class:'dsub', text:'5 coups chacun, la première barre de vie vidée perd.'}))),
+  return h('div', {class:'card daily'}, h('div', {class:'eyebrow', text:'⚔ Un auteur vous défie'}), h('div', {class:'dday'}, avEl(w, true), h('div', null, h('h3', {text:w.nm}), h('p', {class:'dsub', text:'« ' + w.taunt + ' »'}))), h('p', {class:'dsub2', text:'3 coups chacun, sa grille contre la vôtre. La première barre de vie vidée perd.'}),
     h('div', {class:'dprize'}, h('div', null, ic('i-star', ''), h('b', {text:'+2 étoiles'}), h('small', {text:'pour la maison'})), h('div', null, h('span', {class:'dpi', text:'❝'}), h('b', {text:'1 citation'}), h('small', {text:'dans votre carnet'}))),
     h('button', {class:'btn big', onclick:function(){ startLevel(true); }, text:'Relever le défi'}), h('button', {class:'link', onclick:openCarnet, text:'Voir mon carnet de citations (' + S.quotes.length + ')'}));
 }
@@ -2746,8 +2781,8 @@ function loadTeaser(run){
 }
 
 function layoutBoard(){
-  var w = $('boardWrap'), cs = Math.floor(Math.min(w.clientWidth / COLS, w.clientHeight / ROWS, 78));
-  if (cs < 10) return; G.cell = cs; board.style.setProperty('--cs', cs + 'px'); board.style.width = cs*COLS + 'px'; board.style.height = cs*ROWS + 'px'; fxSize();
+  var w = $('boardWrap'), dm = !!G.duel, cs = Math.floor(Math.min(w.clientWidth / COLS, (w.clientHeight - (dm ? 18 : 0)) / (ROWS * (dm ? 2 : 1)), 78));
+  if (cs < 10) return; G.cell = cs; board.style.setProperty('--cs', cs + 'px'); board.style.width = cs*COLS + 'px'; board.style.height = cs*ROWS + 'px'; fxSize(); if (G.duel) duelLayout();
   if (!G.g) return;
   for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) { var cell = G.g[r][c]; if (!cell) continue; var el = tileEl(cell); el.style.width = el.style.height = cs + 'px'; el.classList.add('now'); put(el, r, c); }
   void board.offsetWidth;
@@ -2837,10 +2872,10 @@ function startLevel(daily, special, replay){
   var def = levelDef(daily ? 0 : special ? Math.max(S.level, STSTART[STOPOF[special]]) : (G.replay || S.level), daily ? dayKey() : null), insp = G.replay ? 0 : Math.min(3, S.insp || 0), i, tries = 0, gift = G.gift || 0, th = (!daily && !special) ? themeOf(G.replay || S.level) : null;
   if (th && !def.obs && !def.boss) { var pos = ((def.n - 1) % PER) - STSTART[stopIdx(def.n)]; def.obs = {kind:th, n: th === 'ice' ? 4 + Math.min(2, pos) : 4 + Math.min(3, pos)}; def.moves += 2; if (th === 'ice') def.obs.h = def.n >= 40 ? 3 : 2; }
   if (th && def.obs) def.obs = th === 'ice' ? {kind:'ice', n:Math.max(3, Math.round(def.obs.n * 0.4)), h:(def.n >= 40 ? 3 : 2)} : {kind:th === 'fog' ? 'fog' : 'web', n:th === 'fog' ? Math.max(4, Math.round(def.obs.n * 0.6)) : Math.max(3, def.obs.n)};
-  G.duel = null; if (daily && !G.replay) duelSetup(def);
+  ROWS = 8; G.duel = null; if (daily && !G.replay) duelSetup(def);
   if (insp) { S.insp = 0; save(); }
   G.gift = 0; G.qShown = false; G.run++; G.def = def; G.special = special || null; G.rng = mulberry(def.seed + (special ? 7777 : 0) + (G.retry || 0)); G.set = setFor(daily); G.g = newBoard(G.rng, def.K, def.obs); G.ink = {}; G.inkEls = {}; G.inkE = {}; G.fog = {}; G.fogS = {}; G.inkS = {}; G.fogEls = {}; G.post = []; G.fin = false; G.sawSp = false; G.sawItem = null; G.itemCd = 0; G.evDone = false; G.boss = (def.boss && !daily && !special) ? bossFor(def) : null; G.ev = G.boss ? null : eventFor(def); G.evAt = G.boss ? Math.floor((def.moves + gift) * 0.75) : Math.floor((def.moves + gift) / 2); G.bossMax = 0; G.left = {}; G.insp = insp; G.sel = null; G.down = null; G.pts = 0; G.bonus = 0; G.need = 0; G.used = 0; G.shown = S.stars; G.sq = 0; G.dry = 0;
-  G.moves = G.total = def.moves + gift; evPlan(); if (G.duel) G.moves = G.total = 5;
+  G.moves = G.total = def.moves + gift; evPlan(); if (G.duel) G.moves = G.total = 3;
   for (i = 0; i < insp && tries < 100; tries++) { var cl = G.g[Math.floor(Math.random() * ROWS)][Math.floor(Math.random() * COLS)]; if (cl.sp) continue; cl.sp = ['h', 'v', 'b'][i % 3]; i++; }
   var pw = (!G.replay && S.pw && S.pw.length) ? S.pw.splice(0, 2) : []; if (pw.length) save();
   G.dropQ = pw.slice();
@@ -2910,7 +2945,7 @@ function introAnim(def, special, insp){
     t2 = setTimeout(function(){ phase2(1); }, 1450 + items.length * 90);
   });
 }
-function cleanFx(){ musicAmb('home'); G.finMul = 1; bossClear(); if (typeof COMBOEL !== 'undefined' && COMBOEL) COMBOEL.className = 'combochip'; clearTimeout(G.comboT); Array.prototype.forEach.call(document.querySelectorAll('.fmul,.finov,.combochip.on,.cheer,.qpop,.evb,.evclip'), function(e){ if (e.classList.contains('combochip')) e.className = 'combochip'; else e.remove(); }); $('moves').style.visibility = ''; G.holdTxt = null; G.cheerUntil = 0; var tb = $('teaserText') && $('teaserText').parentNode; if (tb) tb.classList.remove('spot', 'hit', 'pulse'); board.classList.remove('grand', 'hot'); }
+function cleanFx(){ musicAmb('home'); ROWS = 8;  G.finMul = 1; bossClear(); if (typeof COMBOEL !== 'undefined' && COMBOEL) COMBOEL.className = 'combochip'; clearTimeout(G.comboT); Array.prototype.forEach.call(document.querySelectorAll('.fmul,.finov,.combochip.on,.cheer,.qpop,.evb,.evclip'), function(e){ if (e.classList.contains('combochip')) e.className = 'combochip'; else e.remove(); }); $('moves').style.visibility = ''; G.holdTxt = null; G.cheerUntil = 0; var tb = $('teaserText') && $('teaserText').parentNode; if (tb) tb.classList.remove('spot', 'hit', 'pulse'); board.classList.remove('grand', 'hot'); }
 function quitGame(){ cleanFx(); G.open = false; G.busy = true; clearTimeout(G.hintT); $('game').hidden = true; renderAll(); }
 function armHint(){
   clearTimeout(G.hintT); clearHint();
@@ -3976,23 +4011,25 @@ function writerOfDay(){
 }
 function avEl(w, big){ var e = h('span', {class:'wav' + (big ? ' big' : '')}, h('b', {text:w ? w.ab : String(S.name || 'V').charAt(0).toUpperCase()})); e.style.background = w ? w.col : '#3d6b52'; return e; }
 function duelSetup(def){
-  var w = writerOfDay(), seed = hashStr('duel-' + dayKey()) + (G.retry || 0) * 7919;
+  ROWS = 5; var w = writerOfDay(), seed = hashStr('duel-' + dayKey()) + (G.retry || 0) * 7919;
   def.goals = [{t:0, need:99999}]; def.obs = null; def.moves = 18;
-  G.duel = {w:w, hpW:380, hpWmax:380, hp:380, hpmax:380, round:1, rng:mulberry(seed), g:newBoard(mulberry(seed + 1), def.K), K:def.K};
+  G.duel = {w:w, hpW:300, hpWmax:300, hp:300, hpmax:300, round:1, rng:mulberry(seed), g:newBoard(mulberry(seed + 1), def.K), K:def.K};
 }
 function duelHud(){
-  var d = G.duel, tz = document.querySelector('#game .teaser'), box = $('duel');
+  var d = G.duel, tz = document.querySelector('#game .teaser'), box = $('duel'), wb = $('wbd');
   if (!box) { box = h('div', {id:'duel', class:'duel', hidden:true}); tz.parentNode.insertBefore(box, tz); }
-  $('goals').hidden = !!d; tz.hidden = !!d; box.hidden = !d; $('moves').firstChild.textContent = d ? 'Vos coups' : 'Coups restants'; if (!d) return; $('lvlSub').textContent = 'Duel · 5 coups chacun, 6 manches';
-  clear(box); var cells = []; for (var i = 0; i < ROWS * COLS; i++) cells.push(h('i', {class:'wc'}));
-  add(box, [h('div', {class:'wmini', id:'wmini', title:'Plateau de ' + d.w.nm}, cells),
-    h('div', {class:'dinfo'},
+  $('game').classList.toggle('duelm', !!d); if (wb && !d) wb.remove(); if (!d && $('pbl')) $('pbl').remove();
+  $('goals').hidden = !!d; tz.hidden = !!d; box.hidden = !d; $('moves').firstChild.textContent = d ? 'Vos coups' : 'Coups restants'; if (!d) return; $('lvlSub').textContent = 'Duel · 3 coups chacun, 6 manches';
+  if (wb) wb.remove(); wb = h('div', {id:'wbd', class:'wbd'}, h('div', {class:'wbl', text:'Plateau de ' + d.w.nm})); $('boardWrap').insertBefore(wb, board); var pl = $('pbl'); if (pl) pl.remove(); $('boardWrap').insertBefore(h('div', {id:'pbl', class:'pbl'}, h('span', {text:'Votre plateau'})), board); d.ov = wb; d.els = {};
+  clear(box);
+  add(box, [h('div', {class:'dinfo'},
       h('div', {class:'drow', id:'drowW'}, avEl(d.w), h('div', {class:'dbar'}, h('div', {class:'dnm'}, h('b', {text:d.w.nm}), h('small', {id:'hpWt'})), h('div', {class:'hb w'}, h('u'), h('i')))),
       h('div', {class:'drow', id:'drowP'}, avEl(null), h('div', {class:'dbar'}, h('div', {class:'dnm'}, h('b', {text:S.name || 'Vous'}), h('small', {id:'hpPt'})), h('div', {class:'hb p'}, h('u'), h('i')))),
-      h('div', {class:'dturn', id:'dturn', text:'Votre tour · 5 coups'})), h('div', {class:'dsay', id:'dsay', hidden:true})]);
-  duelMini(); duelBars(true);
+      h('div', {class:'dturn p', id:'dturn', text:'Votre tour · 3 coups'})), h('div', {class:'dsay', id:'dsay', hidden:true})]);
+  duelBars(true); setTimeout(function(){ if (G.duel === d) { layoutBoard(); } }, 30);
 }
-function duelMini(hl, flash){
+function duelMini(){ return; }
+function duelMiniOld(hl, flash){
   var d = G.duel; if (!d) return; var cs = document.querySelectorAll('#wmini .wc'), r, c, cell, k;
   for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) { cell = d.g[r][c]; k = r * COLS + c; if (!cs[k]) continue; cs[k].className = 'wc' + (cell ? ' t' + cell.t + (cell.sp ? ' sp' : '') : '') + (hl && hl.indexOf(k) >= 0 ? ' hl' : '') + (flash && flash.indexOf(k) >= 0 ? ' fl' : ''); }
 }
@@ -4018,53 +4055,59 @@ function duelPick(d){
   var r = d.rng(), ix = r < 0.55 ? 0 : r < 0.85 ? 1 : 2; return sc[Math.min(ix, sc.length - 1)][1];
 }
 function wTile(cell){ var el = h('div', {class:'tile'}, h('div', {class:'face'}, ic('g0', '')), h('span', {class:'pad'}, ic('i-lock', ''))); el.style.width = el.style.height = G.cell + 'px'; tileLook(el, cell); return el; }
+function wXY(r, c){ var o = G.duel && G.duel.ov; return [(o ? o.offsetLeft : 0) + (c + 0.5) * G.cell, (o ? o.offsetTop : 0) + (r + 0.5) * G.cell]; }
 function wSync(d, falling){
   var seen = {}, fresh = [], r, c, cell, el;
   for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) { cell = d.g[r][c]; if (!cell) continue; seen[cell.id] = 1; el = d.els[cell.id]; if (!el) { el = wTile(cell); el.classList.add('now'); put(el, r - (cell.drop || ROWS), c); d.ov.appendChild(el); d.els[cell.id] = el; fresh.push(el); } }
   void d.ov.offsetWidth; fresh.forEach(function(x){ x.classList.remove('now'); });
-  for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) { cell = d.g[r][c]; if (!cell) continue; el = d.els[cell.id]; el.classList.toggle('fall', !!falling); put(el, r, c); delete cell.drop; }
+  for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) { cell = d.g[r][c]; if (!cell) continue; el = d.els[cell.id]; el.style.width = el.style.height = G.cell + 'px'; el.classList.toggle('fall', !!falling); put(el, r, c); delete cell.drop; }
   Object.keys(d.els).forEach(function(k){ if (!seen[k]) { d.els[k].remove(); delete d.els[k]; } });
 }
-function wOpen(d){
-  var ov = h('div', {class:'wboard'}, h('div', {class:'wbl', text:'Plateau de ' + d.w.nm})); ov.style.cssText = 'left:' + board.offsetLeft + 'px;top:' + board.offsetTop + 'px;width:' + board.offsetWidth + 'px;height:' + board.offsetHeight + 'px';
-  $('boardWrap').insertBefore(ov, $('fxc')); d.ov = ov; d.els = {}; wSync(d, false);
+function duelLayout(){
+  var d = G.duel, wb = $('wbd'); if (!d || !wb) return; d.ov = wb; if (!d.els) d.els = {};
+  wb.style.width = G.cell * COLS + 'px'; var pl = $('pbl'); if (pl) pl.style.width = G.cell * COLS + 'px'; wb.style.height = G.cell * ROWS + 'px'; wb.style.setProperty('--cs', G.cell + 'px'); wSync(d, false);
+}
+function turnBanner(txt, kind, sub){
+  var w = $('boardWrap'); if (!w) return; var old = w.querySelector('.tbanner'); if (old) old.remove();
+  var el = h('div', {class:'tbanner ' + (kind || 'p')}, h('b', {text:txt}), sub ? h('small', {text:sub}) : null); w.appendChild(el); setTimeout(function(){ el.remove(); }, 1500);
 }
 async function duelWriter(run){
   var d = G.duel, alive = function(){ return G.open && G.run === run; }, i;
-  $('dturn').textContent = 'Tour de ' + d.w.nm; $('drowW').classList.add('act'); $('drowP').classList.remove('act'); duelSay(pickOf(DTURN), 2400); tone(220, 0.25, 0.07, 'sawtooth');
-  wOpen(d); await sleep(650);
-  for (i = 0; i < 5; i++) {
-    if (!alive()) { d.ov.remove(); return false; }
+  $('wbd').classList.add('act'); $('board').classList.add('dim'); $('drowW').classList.add('act'); $('drowP').classList.remove('act');
+  $('dturn').textContent = 'Tour de ' + d.w.nm; $('dturn').className = 'dturn w'; turnBanner('⚔ Tour de ' + d.w.nm, 'w', '3 coups'); duelSay(pickOf(DTURN), 2400); tone(220, 0.25, 0.07, 'sawtooth');
+  await sleep(1100);
+  for (i = 0; i < 3; i++) {
+    if (!alive()) return false;
     var mv = duelPick(d); if (!mv) { shuffleBoard(d.g, d.rng); wSync(d, false); continue; }
-    $('dturn').textContent = 'Tour de ' + d.w.nm + ' · coup ' + (i + 1) + '/5';
-    var a = mv[0], b = mv[1], ea = d.els[d.g[a[0]][a[1]].id], eb = d.els[d.g[b[0]][b[1]].id]; ea.style.outline = eb.style.outline = '3px solid #fff'; ea.style.zIndex = eb.style.zIndex = 5; await sleep(200);
-    put(ea, b[0], b[1]); put(eb, a[0], a[1]); tone(520, 0.07, 0.04, 'sine'); await sleep(140); ea.style.outline = eb.style.outline = ''; ea.style.zIndex = eb.style.zIndex = '';
+    $('dturn').textContent = 'Tour de ' + d.w.nm + ' · coup ' + (i + 1) + '/3';
+    var a = mv[0], b = mv[1], ea = d.els[d.g[a[0]][a[1]].id], eb = d.els[d.g[b[0]][b[1]].id]; ea.style.outline = eb.style.outline = '3px solid #fff'; ea.style.zIndex = eb.style.zIndex = 5; await sleep(260);
+    put(ea, b[0], b[1]); put(eb, a[0], a[1]); tone(520, 0.07, 0.04, 'sine'); await sleep(170); ea.style.outline = eb.style.outline = ''; ea.style.zIndex = eb.style.zIndex = '';
     var res = playSwap(d.g, a, b), tot = 0, dp = 0; if (!res) { put(ea, a[0], a[1]); put(eb, b[0], b[1]); continue; }
     while (res && dp < 10) {
       dp++; var n = res.cleared.length; tot += n * (1 + 0.2 * (dp - 1));
-      res.cleared.forEach(function(o){ var el = d.els[o.id], p = cellXY(o.r, o.c); if (el) el.classList.add('pop'); burst(p[0], p[1], '#ffffff', 5, 170 + dp * 25); });
-      (res.spawned || []).forEach(function(sp){ var cell = d.g[sp.r][sp.c], el = cell && d.els[cell.id]; if (el) { tileLook(el, cell); el.classList.add('born'); } var p = cellXY(sp.r, sp.c); ringFx(p[0], p[1], '#ffd66e', 220); });
+      res.cleared.forEach(function(o){ var el = d.els[o.id], p = wXY(o.r, o.c); if (el) el.classList.add('pop'); burst(p[0], p[1], '#ffffff', 5, 170 + dp * 25); });
+      (res.spawned || []).forEach(function(sp){ var cell = d.g[sp.r][sp.c], el = cell && d.els[cell.id]; if (el) { tileLook(el, cell); el.classList.add('born'); } var p = wXY(sp.r, sp.c); ringFx(p[0], p[1], '#ffd66e', 220); });
       var sp0 = (res.effects || []).filter(function(f){ return f.k && f.k !== 'wave' && f.k !== 'all'; }).length;
       if (dp >= 2) { cheer('Combo ×' + dp, d.w.nm, 2); tone(392 + dp * 80, 0.18, 0.07, 'triangle'); } else if (sp0) cheer('Pouvoir !', d.w.nm, 2);
       if (n >= 8) shake(3 + Math.min(4, dp));
-      await sleep(170);
-      collapse(d.g, d.rng, d.K, LUCK); wSync(d, true); await sleep(190); res = resolve(d.g, null);
+      await sleep(190);
+      collapse(d.g, d.rng, d.K, LUCK); wSync(d, true); await sleep(210); res = resolve(d.g, null);
     }
-    duelMini(); var dmg = Math.round(tot * 0.85); d.hp = Math.max(0, d.hp - dmg); duelBars(); duelPop('P', dmg); bigDmg('−' + dmg + ' PV', dmg >= 45 ? 2 : dmg >= 20 ? 1 : 0); hudHit($('drowP')); tone(196, 0.12, 0.06, 'sawtooth'); vib([15]); if (dmg >= 14) shake(3);
+    var dmg = Math.round(tot * 0.85); d.hp = Math.max(0, d.hp - dmg); duelBars(); duelPop('P', dmg); bigDmg('−' + dmg + ' PV', dmg >= 45 ? 2 : dmg >= 20 ? 1 : 0); hudHit($('drowP')); tone(196, 0.12, 0.06, 'sawtooth'); vib([15]); if (dmg >= 14) shake(3);
     if (dmg >= 45) duelSay(pickOf(DBIG), 2200);
     await sleep(320); if (d.hp <= 0) break;
   }
-  d.ov.classList.add('out'); var ovx = d.ov; setTimeout(function(){ ovx.remove(); }, 300); d.ov = null; $('drowW').classList.remove('act'); return alive();
+  $('wbd').classList.remove('act'); $('board').classList.remove('dim'); $('drowW').classList.remove('act'); return alive();
 }
 async function duelAfter(run){
   var d = G.duel; if (d.mv >= 35 && d.hpW > 0) duelSay(pickOf(DHURT), 2200); else if (!d.lowSaid && d.hpW > 0 && d.hpW / d.hpWmax < 0.25) { d.lowSaid = true; duelSay(pickOf(DLOW), 2600); } d.mv = 0;
   if (d.hpW <= 0) { await duelEnd(run, true); return false; }
-  if (G.moves > 0) { if (!listMoves(G.g).length) { shuffleBoard(G.g, G.rng); syncBoard(false); } $('dturn').textContent = 'Votre tour · ' + G.moves + ' coup' + (G.moves > 1 ? 's' : ''); return true; }
+  if (G.moves > 0) { if (!listMoves(G.g).length) { shuffleBoard(G.g, G.rng); syncBoard(false); } $('dturn').textContent = 'Votre tour · ' + G.moves + ' coup' + (G.moves > 1 ? 's' : ''); $('dturn').className = 'dturn p'; return true; }
   if (!(await duelWriter(run))) return false;
   if (d.hp <= 0) { await duelEnd(run, false); return false; }
   d.round++;
   if (d.round > 6) { await duelEnd(run, d.hp / d.hpmax >= d.hpW / d.hpWmax); return false; }
-  G.moves = 5; renderHud(); $('drowP').classList.add('act'); $('dturn').textContent = 'Votre tour · 5 coups'; cheer('À vous !', 'manche ' + d.round + ' sur 6', 2); tone(659, 0.2, 0.06, 'triangle');
+  G.moves = 3; renderHud(); $('drowP').classList.add('act'); $('dturn').textContent = 'Votre tour · 3 coups'; $('dturn').className = 'dturn p'; turnBanner('✒ À vous de jouer', 'p', 'manche ' + d.round + ' sur 6 · 3 coups'); tone(659, 0.2, 0.06, 'triangle');
   if (!listMoves(G.g).length) { shuffleBoard(G.g, G.rng); syncBoard(false); }
   return true;
 }
@@ -4078,9 +4121,10 @@ async function duelEnd(run, won){
 }
 function duelIntro(){
   return new Promise(function(res){
-    var d = G.duel, ov = h('div', {class:'duint'}, h('small', {text:'Défi du jour · duel d’écrivains'}), h('div', {class:'dvs'}, h('div', null, avEl(null, true), h('b', {text:S.name || 'Vous'})), h('span', {class:'vs', text:'VS'}), h('div', null, avEl(d.w, true), h('b', {text:d.w.nm}))), h('p', {text:'« ' + ((G.retry || 0) > 0 ? pickOf(DREV) : d.w.taunt) + ' »'}), h('p', {class:'rules', text:'5 coups chacun · cassez un maximum de pièces pour blesser votre rival'}), h('div', {class:'iskip', text:'Touchez pour commencer'}));
-    document.body.appendChild(ov); tone(196, 0.3, 0.07, 'sawtooth'); tone(294, 0.4, 0.06, 'triangle', 0.2);
-    var done = false; function end(){ if (done) return; done = true; ov.classList.add('out'); setTimeout(function(){ ov.remove(); res(); }, 350); } ov.addEventListener('pointerdown', function(e){ e.preventDefault(); e.stopPropagation(); end(); }); setTimeout(end, 5000);
+    var d = G.duel, line = (G.retry || 0) > 0 ? pickOf(DREV) : d.w.taunt;
+    var ov = h('div', {class:'duint'}, h('small', {text:'Un auteur vous défie'}), h('div', {class:'dboom'}, h('b', {text:d.w.nm.toUpperCase()})), h('div', {class:'dav'}, avEl(d.w, true)), h('p', {class:'dtaunt', text:'« ' + line + ' »'}), h('div', {class:'dvs2'}, h('span', {class:'l', text:S.name || 'Vous'}), h('span', {class:'vs', text:'VS'}), h('span', {class:'r', text:d.w.nm})), h('p', {class:'rules', text:'3 coups chacun · 6 manches · sa grille en haut, la vôtre en bas'}), h('span', {class:'iskip', text:'Touchez pour passer'}));
+    document.body.appendChild(ov); tone(110, 0.5, 0.12, 'sawtooth'); tone(196, 0.3, 0.08, 'square', 0.05); shake(6); vib([40, 30, 80]);
+    var done = false; function end(){ if (done) return; done = true; ov.classList.add('out'); setTimeout(function(){ ov.remove(); res(); }, 350); } ov.addEventListener('pointerdown', function(e){ e.preventDefault(); e.stopPropagation(); end(); }); setTimeout(end, 4800);
   });
 }
 
