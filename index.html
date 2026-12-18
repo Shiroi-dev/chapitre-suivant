@@ -4076,14 +4076,17 @@ async function duelWriter(run){
   $('wbd').classList.add('act'); $('board').classList.add('dim'); $('drowW').classList.add('act'); $('drowP').classList.remove('act');
   $('dturn').textContent = 'Tour de ' + d.w.nm; $('dturn').className = 'dturn w'; turnBanner('⚔ Tour de ' + d.w.nm, 'w', '3 coups'); duelSay(pickOf(DTURN), 2400); tone(220, 0.25, 0.07, 'sawtooth');
   await sleep(1100);
-  for (i = 0; i < 3; i++) {
+  var played = 0, tries = 0;
+  while (played < 3 && tries < 12) {
+    tries++; i = played;
     if (!alive()) return false;
+    wSync(d, false);
     var mv = duelPick(d); if (!mv) { shuffleBoard(d.g, d.rng); wSync(d, false); continue; }
     $('dturn').textContent = 'Tour de ' + d.w.nm + ' · coup ' + (i + 1) + '/3';
-    var a = mv[0], b = mv[1], ea = d.els[d.g[a[0]][a[1]].id], eb = d.els[d.g[b[0]][b[1]].id]; ea.style.outline = eb.style.outline = '3px solid #fff'; ea.style.zIndex = eb.style.zIndex = 5; await sleep(260);
+    var a = mv[0], b = mv[1], ea = d.els[d.g[a[0]][a[1]].id], eb = d.els[d.g[b[0]][b[1]].id]; if (!ea || !eb) { wSync(d, false); continue; } ea.style.outline = eb.style.outline = '3px solid #fff'; ea.style.zIndex = eb.style.zIndex = 5; await sleep(260);
     put(ea, b[0], b[1]); put(eb, a[0], a[1]); tone(520, 0.07, 0.04, 'sine'); await sleep(170); ea.style.outline = eb.style.outline = ''; ea.style.zIndex = eb.style.zIndex = '';
-    var res = playSwap(d.g, a, b), tot = 0, dp = 0; if (!res) { put(ea, a[0], a[1]); put(eb, b[0], b[1]); continue; }
-    while (res && dp < 10) {
+    var res = playSwap(d.g, a, b), tot = 0, dp = 0; if (!res) { put(ea, a[0], a[1]); put(eb, b[0], b[1]); continue; } played++;
+    while (res && dp < 16) {
       dp++; var n = res.cleared.length; tot += n * (1 + 0.2 * (dp - 1));
       res.cleared.forEach(function(o){ var el = d.els[o.id], p = wXY(o.r, o.c); if (el) el.classList.add('pop'); burst(p[0], p[1], '#ffffff', 5, 170 + dp * 25); });
       (res.spawned || []).forEach(function(sp){ var cell = d.g[sp.r][sp.c], el = cell && d.els[cell.id]; if (el) { tileLook(el, cell); el.classList.add('born'); } var p = wXY(sp.r, sp.c); ringFx(p[0], p[1], '#ffd66e', 220); });
@@ -4097,7 +4100,8 @@ async function duelWriter(run){
     if (dmg >= 45) duelSay(pickOf(DBIG), 2200);
     await sleep(320); if (d.hp <= 0) break;
   }
-  $('wbd').classList.remove('act'); $('board').classList.remove('dim'); $('drowW').classList.remove('act'); return alive();
+  var sg = 0, rs; while (sg++ < 20 && (rs = resolve(d.g, null))) { rs.cleared.forEach(function(o){ var el = d.els[o.id]; if (el) el.classList.add('pop'); }); await sleep(180); collapse(d.g, d.rng, d.K, LUCK); wSync(d, true); await sleep(200); }
+  if (!listMoves(d.g).length) { shuffleBoard(d.g, d.rng); sg = 0; while (sg++ < 20 && (rs = resolve(d.g, null))) { collapse(d.g, d.rng, d.K, LUCK); } } wSync(d, false); $('wbd').classList.remove('act'); $('board').classList.remove('dim'); $('drowW').classList.remove('act'); return alive();
 }
 async function duelAfter(run){
   var d = G.duel; if (d.mv >= 35 && d.hpW > 0) duelSay(pickOf(DHURT), 2200); else if (!d.lowSaid && d.hpW > 0 && d.hpW / d.hpWmax < 0.25) { d.lowSaid = true; duelSay(pickOf(DLOW), 2600); } d.mv = 0;
