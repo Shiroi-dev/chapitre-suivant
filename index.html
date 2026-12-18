@@ -1228,6 +1228,17 @@ details.more[open] summary::after{content:" ▴"}
 @keyframes wpoke{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
 .wbd .wbl{background:#7d1620;font-size:11.5px;white-space:nowrap}
 #game.duelm #board{box-shadow:0 0 0 3px #3fae6a,0 0 22px 4px #3fae6a88 !important}
+
+/* défaite plus dramatique */
+#game.gameover{filter:grayscale(.85) brightness(.72);transition:filter 1.2s}
+.lslam{position:absolute;left:50%;top:42%;z-index:55;transform:translate(-50%,-50%);text-align:center;pointer-events:none;animation:lsl 2.3s both;width:100%;color:#fff3e6}
+.lslam b{display:block;font:900 34px Georgia,serif;letter-spacing:.04em;text-shadow:0 0 22px #ff3a2a,0 4px 0 #5a0f17}.lslam small{display:block;margin-top:6px;font:800 15px system-ui;color:#ffd0c0;text-shadow:0 2px 6px #000}
+@keyframes lsl{0%{opacity:0;transform:translate(-50%,-50%) scale(2.4)}14%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%) scale(.96)}}
+.goalchip.missed,#goals .missed{animation:gmiss .7s 3}@keyframes gmiss{0%,100%{box-shadow:none}50%{box-shadow:0 0 0 3px #ff5a4a,0 0 16px #ff3a2a}}
+.lprog{position:relative;height:24px;border-radius:12px;background:#00000022;overflow:hidden;margin:6px 0}.lprog i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#c9663a,#f2b632);border-radius:12px;animation:lpg 1s .2s both}.lprog span{position:relative;display:block;text-align:center;font:800 12px/24px system-ui;color:#3b2a1c}
+@keyframes lpg{0%{transform:scaleX(0);transform-origin:left}100%{transform:scaleX(1);transform-origin:left}}
+.lenc{font-style:italic}
+.lslam{background:linear-gradient(90deg,#0000,#000000d0 20%,#000000d0 80%,#0000);padding:16px 0}.lslam b{color:#fff;font-size:36px}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
@@ -3024,7 +3035,7 @@ function introAnim(def, special, insp){
     t2 = setTimeout(function(){ phase2(1); }, 1450 + items.length * 90);
   });
 }
-function cleanFx(){ lastMoveFx(false); $('game').classList.remove('slowmo'); musicAmb('home'); ROWS = 8;  G.finMul = 1; bossClear(); if (typeof COMBOEL !== 'undefined' && COMBOEL) COMBOEL.className = 'combochip'; clearTimeout(G.comboT); Array.prototype.forEach.call(document.querySelectorAll('.fmul,.finov,.combochip.on,.cheer,.qpop,.evb,.evclip'), function(e){ if (e.classList.contains('combochip')) e.className = 'combochip'; else e.remove(); }); $('moves').style.visibility = ''; G.holdTxt = null; G.cheerUntil = 0; var tb = $('teaserText') && $('teaserText').parentNode; if (tb) tb.classList.remove('spot', 'hit', 'pulse'); board.classList.remove('grand', 'hot'); }
+function cleanFx(){ lastMoveFx(false); $('game').classList.remove('gameover'); $('game').classList.remove('slowmo'); musicAmb('home'); ROWS = 8;  G.finMul = 1; bossClear(); if (typeof COMBOEL !== 'undefined' && COMBOEL) COMBOEL.className = 'combochip'; clearTimeout(G.comboT); Array.prototype.forEach.call(document.querySelectorAll('.fmul,.finov,.combochip.on,.cheer,.qpop,.evb,.evclip'), function(e){ if (e.classList.contains('combochip')) e.className = 'combochip'; else e.remove(); }); $('moves').style.visibility = ''; G.holdTxt = null; G.cheerUntil = 0; var tb = $('teaserText') && $('teaserText').parentNode; if (tb) tb.classList.remove('spot', 'hit', 'pulse'); board.classList.remove('grand', 'hot'); }
 function quitGame(){ cleanFx(); G.open = false; G.busy = true; clearTimeout(G.hintT); $('game').hidden = true; renderAll(); }
 function armHint(){
   clearTimeout(G.hintT); clearHint();
@@ -3963,10 +3974,27 @@ async function win(run){
     h('details', {class:'more'}, h('summary', null, 'Détail des gains · ', stN(total)), h('p', null, 'Vos étoiles : ', stN(S.stars)), gain, moreEx)]);
 }
 
-function lose(){ lastMoveFx(false);
-  sndLose(); S.ws = 0; G.retry = (G.retry || 0) + 1; G.busy = true; var more = Math.min(9, 3 * G.retry);
+var LOSEL = ['Chaque essai affine votre œil.', 'Le prochain sera le bon.', 'Respirez, regardez le plateau, repartez.', 'Les plus belles lectures se méritent.', 'Un peu plus de patience, et ça tombe.'];
+async function lose(){
+  lastMoveFx(false); var run = G.run, alive = function(){ return G.open && G.run === run; }; S.ws = 0; G.retry = (G.retry || 0) + 1; G.busy = true; var more = Math.min(9, 3 * G.retry);
   var missL = G.def.goals.filter(function(x){ return G.left[x.t] > 0; }).map(function(x){ return G.left[x.t] + ' ' + G.set.nm[x.t]; }), ol = obsLeft(), daily = G.def.daily; if (ol) missL.push(plural(ol, OBSN[G.def.obs.kind][0], OBSN[G.def.obs.kind][1])); var miss = missL.join(' et ');
-  openModal([h('h2', {text:'Plus de coups'}), h('p', {text:'Il manquait ' + miss + '.' + ''}),
+  var tot = 0, left = 0; G.def.goals.forEach(function(x){ tot += x.need; left += Math.max(0, G.left[x.t]); }); if (G.def.obs) { tot += G.def.obs.n || 0; left += ol; } var pct = tot ? Math.max(0, Math.min(99, Math.round(100 * (1 - left / tot)))) : 0, close = left > 0 && left <= Math.max(3, tot * 0.12);
+  /* 1. le coup de grâce du sort : on fige, on grise, on annonce */
+  var gm = $('game'), bw = $('boardWrap'); sndLose(); vib([80, 60, 160]);
+  if (!calm()) {
+    gm.classList.add('gameover'); shake(6); tone(196, 0.5, 0.1, 'sawtooth'); tone(147, 0.7, 0.1, 'sawtooth', 0.25); tone(98, 1.0, 0.12, 'sine', 0.55);
+    Array.prototype.forEach.call($('goals').children, function(ch, ci){ var gx = G.def.goals[ci]; if (gx && G.left[gx.t] > 0) { ch.classList.add('missed'); } });
+    var sl = h('div', {class:'lslam'}, h('b', {text:'PLUS DE COUPS'}), h('small', {text: close ? 'À ' + left + ' pièce' + (left > 1 ? 's' : '') + ' près…' : 'Objectif atteint à ' + pct + ' %' })); bw.appendChild(sl); setTimeout(function(){ sl.remove(); }, 2300);
+    if (G.boss) { bossReact('laugh'); var bv = BVOICE[G.boss.nm] || BVOICE['Le Gardien du chapitre']; bossSay(bv.fire ? bv.fire[Math.floor(Math.random() * bv.fire.length)] : 'Trop tard…', 2400); }
+    await sleep(900); if (!alive()) return;
+    /* 2. le plateau s'effondre */
+    var r, c, cell, el; for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) { cell = G.g[r][c]; el = cell && G.els[cell.id]; if (!el || !el.animate) continue; (function(el, r, c){ var base = el.style.transform || ''; el.animate([{transform: base, opacity: 1}, {transform: base + ' translate(' + ((Math.random() - 0.5) * 60) + 'px,' + (G.cell * (ROWS - r) + 120) + 'px) rotate(' + ((Math.random() - 0.5) * 160) + 'deg)', opacity: 0}], {duration: 700 + Math.random() * 300, delay: (ROWS - 1 - r) * 70 + Math.random() * 120, easing: 'cubic-bezier(.5,0,.9,.5)', fill: 'forwards'}); })(el, r, c); }
+    tone(110, 1.1, 0.1, 'sine'); tone(82, 1.2, 0.08, 'sine', 0.3); await sleep(1500); if (!alive()) return;
+  } else await sleep(300);
+  /* 3. la fenêtre, avec ce qui a été accompli */
+  openModal([h('h2', {text:'Plus de coups'}), h('p', {text:'Il manquait ' + miss + '.'}),
+    h('div', {class:'lprog'}, h('i', {style:'width:' + pct + '%'}), h('span', {text:'Objectif atteint à ' + pct + ' %'})),
+    h('p', {class:'meta lenc', text: close ? 'Si près ! Un coup de plus et c’était gagné.' : LOSEL[Math.floor(Math.random() * LOSEL.length)]}),
     h('button', {class:'btn', onclick:function(){ closeModal(); G.gift = more; startLevel(daily, G.special, G.replay); }, text:'Réessayer avec ' + more + ' coups de plus'}),
     h('button', {class:'btn ghost', onclick:function(){ closeModal(); G.gift = 0; startLevel(daily, G.special, G.replay); }, text:'Réessayer sans coups en plus'}),
     G.retry >= 2 && S.diff !== 'doux' && !daily ? h('div', {class:'assist'}, h('small', {text:'Un niveau coriace ? Passez en difficulté douce, les prochains seront plus faciles (modifiable dans les réglages).'}), h('button', {class:'btn', onclick:function(){ S.diff = 'doux'; save(); closeModal(); G.gift = more; startLevel(daily, G.special, G.replay); }, text:'Passer en douce et réessayer'})) : null,
@@ -4473,7 +4501,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797603198', dpShown = false;
+var BUILD = '1797603343', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
