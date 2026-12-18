@@ -1265,6 +1265,14 @@ details.more[open] summary::after{content:" ▴"}
 .ink.web.nosp::after{display:none !important}
 
 .spoff{position:absolute;z-index:60;font-size:24px;pointer-events:none;filter:drop-shadow(0 2px 3px #000)}
+
+/* projecteur des tutos */
+#modal.spotm{background:transparent !important;place-items:start center;padding-top:calc(env(safe-area-inset-top,0px) + 14px)}
+#modal.spotm.spotb{place-items:end center;padding-top:20px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}
+.spot{position:fixed;inset:0;z-index:19;pointer-events:none;animation:spin .3s ease-out}.spotsvg{position:absolute;left:0;top:0}
+@keyframes spin{from{opacity:0}to{opacity:1}}
+.spring{position:absolute;border-radius:13px;border:3px solid #ffd66e;box-shadow:0 0 16px #ffd66e,inset 0 0 12px #ffd66e66;animation:spr 1.2s ease-in-out infinite}
+@keyframes spr{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.06);opacity:.65}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
@@ -1972,8 +1980,8 @@ function sndWin(){ [523,659,784,1047].forEach(function(f,i){ tone(f, 0.35, 0.13,
 function sndLose(){ tone(330, 0.3, 0.1, 'sine'); tone(262, 0.45, 0.1, 'sine', 0.18); }
 
 /* ---------- fenêtres ---------- */
-function openModal(kids){ var sh = clear($('sheet')); add(sh, kids); $('modal').hidden = false; }
-function closeModal(){ $('modal').hidden = true; }
+function openModal(kids){ if (typeof spotOff === 'function') spotOff(); var sh = clear($('sheet')); add(sh, kids); $('modal').hidden = false; }
+function closeModal(){ $('modal').hidden = true; if (typeof spotOff === 'function') spotOff(); }
 
 /* ---------- confort ---------- */
 function applyCozy(){ document.documentElement.classList.toggle('hc', !!S.hc);
@@ -3022,10 +3030,10 @@ function startLevel(daily, special, replay, snap){
   layoutBoard(); syncBoard(true); drawInk(); drawFog(); duelHud(); if (!G.duel) loadTeaser(G.run); bossSetup(); renderHud();
   G.busy = true; var rid = G.run; (snap ? Promise.resolve() : arrivalAnim(def, special)).then(function(){ return snap ? 0 : G.duel ? duelIntro() : introAnim(def, special, insp); }).then(async function(){ if (!G.open || G.run !== rid) return; bossRebase(); var dq = G.dropQ || []; G.dropQ = []; for (var di = 0; di < dq.length; di++) { if (!G.open || G.run !== rid) return; await dropGift(dq[di], false); await sleep(160); } if (G.boss && !snap) { await bossIntro(); if (!G.open || G.run !== rid) return; } G.busy = false; armHint(); saveRun();
   if (!daily && !special && !G.replay && S.level === 1 && !S.tut.swipe) setTimeout(function(){ if (G.open) tutSwipe(); }, 900);
-  if (G.duel && !S.tut.ditem) { S.tut.ditem = 1; save(); G.busy = true; openModal([h('h2', {text:'Vos armes'}), h('p', {text:'En bas, vos objets : touchez-en un pour lancer un événement sur le plateau de l’auteur (encre, toiles, givre, brume, gravats, tempête de sable). Cela ne coûte aucun coup. Vous en gagnez en jouant de beaux coups.'}), h('button', {class:'btn', onclick:function(){ closeModal(); G.busy = false; armHint(); }, text:'À moi de jouer'})]); }
+  if (G.duel && !S.tut.ditem) { S.tut.ditem = 1; save(); G.busy = true; openModal([h('h2', {text:'Vos armes'}), h('p', {text:'En bas, vos objets : touchez-en un pour lancer un événement sur le plateau de l’auteur (encre, toiles, givre, brume, gravats, tempête de sable). Cela ne coûte aucun coup. Vous en gagnez en jouant de beaux coups.'}), h('button', {class:'btn', onclick:function(){ closeModal(); G.busy = false; armHint(); }, text:'À moi de jouer'})]); spotOn(function(){ return [].slice.call(document.querySelectorAll('#gtools .ditem:not(.empty)')).concat([$('wbd')]); }); }
   if (def.obs && !S.tut[def.obs.kind]) { S.tut[def.obs.kind] = 1; save(); G.busy = true; var ok = def.obs.kind, OI = {ink:['Nouveau : les pièces tachées d’encre', 'Certaines pièces sont tachées d’encre : la tache les suit quand vous les déplacez, mais elles tachent aussi la case qu’elles quittent. Faites disparaître la pièce tachée, puis la case tachée.'], lock:['Nouveau : les cadenas', 'Une pièce cadenassée ne peut pas être déplacée. Alignez des pièces juste à côté, ou faites-la entrer dans un alignement, pour la libérer.'], crate:['Nouveau : les caisses', 'Les caisses bloquent le passage et ne s’alignent pas. Alignez des pièces juste à côté pour les casser.'], ice:['Nouveau : les cases gelées', 'Une pièce gelée ne bouge pas. Le chiffre dit combien de pièces voisines il faut faire disparaître pour la briser.'], fog:['Nouveau : la brume', 'La brume cache la couleur d’une case. Faites disparaître une pièce à côté, ou sur la case, pour la dissiper.'], web:['Nouveau : les toiles d’araignée', 'Une toile reste sur sa case et résiste : il faut faire disparaître deux pièces posées dessus. Attention, l’araignée tisse une nouvelle toile tous les 6 coups.']};
     openModal([h('div', {class:'mini big o-' + ok}, ok === 'lock' ? ic('i-lock', '') : null), h('h2', {text:OI[ok][0]}), h('p', {text:OI[ok][1]}),
-      h('button', {class:'btn', onclick:function(){ closeModal(); G.busy = false; armHint(); }, text:'Compris'})]); }
+      h('button', {class:'btn', onclick:function(){ closeModal(); G.busy = false; armHint(); }, text:'Compris'})]); spotOn(function(){ return obsTargets(ok); }); }
   });
 }
 function introAnim(def, special, insp){
@@ -3957,10 +3965,10 @@ async function doSwap(a, b){
   if (!pmoves().length) { if ((G.sealZ || []).length && listMoves(G.g).some(function(m){ return !webAt(m[0][0], m[0][1]) && !webAt(m[1][0], m[1][1]); })) { G.sealZ = []; drawSeal(); cheer('Les chaînes se brisent', ''); } else { cheer('On mélange'); for (var shn = 0; shn < 8; shn++) { shuffleBoard(G.g, G.rng); if (pmoves().length) break; } syncBoard(false); await sleep(400); } }
   if (G.sawSp && !S.tut.sp) { S.tut.sp = 1; save();
     openModal([h('h2', {text:'Une pièce spéciale'}), h('p', {text:'Quatre pièces alignées créent une pièce rayée : faites-la entrer dans un alignement et elle vide toute une ligne. En L ou en T, une bombe. Cinq d’affilée, une étoile qui efface une couleur entière.'}),
-      h('button', {class:'btn', onclick:function(){ closeModal(); G.busy = false; armHint(); }, text:'Compris'})]); return; }
+      h('button', {class:'btn', onclick:function(){ closeModal(); G.busy = false; armHint(); }, text:'Compris'})]); spotOn('#board .tile[class*=" sp-"]'); return; }
   if (G.sawItem) { var ik = G.sawItem; G.sawItem = null; if (ITEMS[ik] && !S.tut['it' + ik]) { S.tut['it' + ik] = 1; save();
     openModal([h('div', {class:'mini big itm i-' + ik}), h('h2', {text:'Nouvelle pièce : ' + ITEMS[ik][0]}), h('p', {text: ITEMS[ik][2]}),
-      h('button', {class:'btn', onclick:function(){ closeModal(); G.busy = false; armHint(); }, text:'Compris'})]); return; } }
+      h('button', {class:'btn', onclick:function(){ closeModal(); G.busy = false; armHint(); }, text:'Compris'})]); spotOn('#board .tile.sp-' + ik + ', #board .tile.gk-' + ik); return; } }
   G.busy = false; toolsRender(); armHint(); saveRun();
 }
 function cellAt(e){ var rc = board.getBoundingClientRect(), c = Math.floor((e.clientX - rc.left) / G.cell), r = Math.floor((e.clientY - rc.top) / G.cell); return (r >= 0 && r < ROWS && c >= 0 && c < COLS) ? [r, c] : null; }
@@ -4245,10 +4253,33 @@ function evWarn(){
   if (G.evDone) { el.hidden = false; el.className = 'evwarn live'; el.textContent = e[0] + ' ' + e[1] + ' · en cours'; return; }
   el.hidden = false; el.className = 'evwarn' + (n <= 2 ? ' soon' : ''); el.textContent = pre + e[0] + ' ' + e[1] + (n === 1 ? ' au prochain coup' : ' dans ' + n + ' coups');
 }
+
+/* ---------- projecteur : met en évidence ce dont parle un tuto ---------- */
+var SPOT = null;
+function spotOff(){ if (SPOT) { SPOT.remove(); SPOT = null; } var m = $('modal'); if (m) m.classList.remove('spotm', 'spotb'); }
+function obsTargets(k){
+  var q = function(s){ return [].slice.call(document.querySelectorAll(s)); }, out = q('#goals .goal:last-child');
+  if (k === 'ink') out = out.concat(q('#board .ikb').map(function(e){ return e.parentNode; }), q('#board .ink'));
+  else if (k === 'lock') out = out.concat(q('#board .tile.locked:not(.ice)'));
+  else if (k === 'ice') out = out.concat(q('#board .tile.ice'));
+  else if (k === 'crate') out = out.concat(q('#board .tile.crate'));
+  else if (k === 'fog') out = out.concat(q('#board .fog'));
+  else if (k === 'web') out = out.concat(q('#board .ink.web'));
+  return out;
+}
+function spotOn(sel){
+  spotOff(); var els = typeof sel === 'function' ? sel() : [].slice.call(document.querySelectorAll(sel)); els = els.filter(function(e){ if (!e) return false; var r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4; }).slice(0, 12); if (!els.length) return;
+  var W = window.innerWidth, H = window.innerHeight, rs = els.map(function(e){ var r = e.getBoundingClientRect(); return {x:r.left - 4, y:r.top - 4, w:r.width + 8, h:r.height + 8}; }), mid = 'spm' + Date.now();
+  var box = h('div', {class:'spot'}), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'spotsvg'); svg.setAttribute('width', W); svg.setAttribute('height', H);
+  svg.innerHTML = '<defs><mask id="' + mid + '"><rect width="' + W + '" height="' + H + '" fill="#fff"/>' + rs.map(function(r){ return '<rect x="' + r.x + '" y="' + r.y + '" width="' + r.w + '" height="' + r.h + '" rx="13" fill="#000"/>'; }).join('') + '</mask></defs><rect width="' + W + '" height="' + H + '" fill="rgba(10,7,4,.72)" mask="url(#' + mid + ')"/>';
+  box.appendChild(svg); rs.forEach(function(r){ var ring = h('i', {class:'spring'}); ring.style.cssText = 'left:' + r.x + 'px;top:' + r.y + 'px;width:' + r.w + 'px;height:' + r.h + 'px'; box.appendChild(ring); });
+  document.body.appendChild(box); SPOT = box;
+  var cy = rs.reduce(function(s, r){ return s + r.y + r.h / 2; }, 0) / rs.length, m = $('modal'); m.classList.add('spotm'); m.classList.toggle('spotb', cy < H * 0.5);
+}
 function teleTuto(need){
   if (!G.open) return;
   var cells = []; for (var i = 0; i < 15; i++) cells.push(h('i', {class:'tt c' + (i % 4) + (i % 5 === 2 ? ' red' : '')}));
-  openModal([h('h2', {text:'Parer l’attaque'}), h('div', {class:'tgrid3'}, cells), h('p', {text:'Faites disparaître ' + need + ' pièces dans la zone rouge avant la fin du compte à rebours.'}), h('p', {class:'meta', text:'Réussi : le boss est blessé. Raté : l’attaque frappe et vous perdez un coup.'}), h('button', {class:'btn', onclick:closeModal, text:'Compris'})]);
+  openModal([h('h2', {text:'Parer l’attaque'}), h('div', {class:'tgrid3'}, cells), h('p', {text:'Faites disparaître ' + need + ' pièces dans la zone rouge avant la fin du compte à rebours.'}), h('p', {class:'meta', text:'Réussi : le boss est blessé. Raté : l’attaque frappe et vous perdez un coup.'}), h('button', {class:'btn', onclick:closeModal, text:'Compris'})]); spotOn(function(){ return [].slice.call(document.querySelectorAll('#boardWrap .bandz')).concat([$('bossbar')]); });
 }
 
 /* ---------- la phrase dévoilée, lue tranquillement ---------- */
@@ -4666,7 +4697,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797606271', dpShown = false;
+var BUILD = '1797606584', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
