@@ -1273,6 +1273,21 @@ details.more[open] summary::after{content:" ▴"}
 @keyframes spin{from{opacity:0}to{opacity:1}}
 .spring{position:absolute;border-radius:13px;border:3px solid #ffd66e;box-shadow:0 0 16px #ffd66e,inset 0 0 12px #ffd66e66;animation:spr 1.2s ease-in-out infinite}
 @keyframes spr{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.06);opacity:.65}}
+
+/* sac d'objets */
+.round.tool.bag{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;position:relative}
+.round.tool.bag span{font-size:20px}.round.tool.bag small{position:absolute;right:-3px;top:-3px;min-width:17px;height:17px;border-radius:9px;background:#ffd66e;color:#3b2a1c;font:800 10px/17px system-ui;text-align:center;box-shadow:0 1px 3px #0006}
+.round.tool.bok small{font:800 8px system-ui}
+.bglist{display:flex;flex-direction:column;gap:8px;text-align:left}
+.bgrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:#00000014;border:2px solid color-mix(in srgb,var(--dc) 55%,transparent)}
+.bgem{font-size:28px;width:38px;text-align:center}.bgtx{flex:1;display:flex;flex-direction:column;gap:1px}.bgtx b{font-size:15px}.bgtx small{font-size:11.5px;opacity:.8;line-height:1.25}
+.bgrow .btn.small{white-space:nowrap;padding:8px 10px;font-size:12px}
+.bgain{flex-direction:column;gap:6px}.bgl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.bgi{padding:4px 10px;border-radius:12px;border:2px solid var(--dc);font:800 13px system-ui;background:#0000001a}
+.bpre{position:absolute;z-index:40;pointer-events:none;border-radius:12px;background:color-mix(in srgb,var(--dc) 38%,transparent);border:3px solid var(--dc);box-shadow:0 0 14px var(--dc);animation:bpp .9s ease-in-out infinite}
+@keyframes bpp{50%{opacity:.6;transform:scale(.96)}}
+.bfx{position:absolute;z-index:60;width:48px;height:48px;font-size:42px;text-align:center;line-height:48px;pointer-events:none;animation:bfx .8s ease-out both}
+@keyframes bfx{0%{transform:translateY(-120px) scale(1.6) rotate(-40deg);opacity:0}35%{transform:none;opacity:1}60%{transform:scale(2.6);opacity:1}100%{transform:scale(3.4);opacity:0}}
+.sandstreak.bolt{background:linear-gradient(90deg,#fff0,#fff7a0 30%,#fff 50%,#fff7a0 70%,#fff0);filter:blur(1px)}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
@@ -3031,6 +3046,7 @@ function startLevel(daily, special, replay, snap){
   G.busy = true; var rid = G.run; (snap ? Promise.resolve() : arrivalAnim(def, special)).then(function(){ return snap ? 0 : G.duel ? duelIntro() : introAnim(def, special, insp); }).then(async function(){ if (!G.open || G.run !== rid) return; bossRebase(); var dq = G.dropQ || []; G.dropQ = []; for (var di = 0; di < dq.length; di++) { if (!G.open || G.run !== rid) return; await dropGift(dq[di], false); await sleep(160); } if (G.boss && !snap) { await bossIntro(); if (!G.open || G.run !== rid) return; } G.busy = false; armHint(); saveRun();
   if (!daily && !special && !G.replay && S.level === 1 && !S.tut.swipe) setTimeout(function(){ if (G.open) tutSwipe(); }, 900);
   if (G.duel && !S.tut.ditem) { S.tut.ditem = 1; save(); G.busy = true; openModal([h('h2', {text:'Vos armes'}), h('p', {text:'En bas, vos objets : touchez-en un pour lancer un événement sur le plateau de l’auteur (encre, toiles, givre, brume, gravats, tempête de sable). Cela ne coûte aucun coup. Vous en gagnez en jouant de beaux coups.'}), h('button', {class:'btn', onclick:function(){ closeModal(); G.busy = false; armHint(); }, text:'À moi de jouer'})]); spotOn(function(){ return [].slice.call(document.querySelectorAll('#gtools .ditem:not(.empty)')).concat([$('wbd')]); }); }
+  if (!G.duel && S.tut.swipe && !S.tut.bo && !(def.obs && !S.tut[def.obs.kind]) && !snap) { S.tut.bo = 1; bo(); save(); G.busy = true; openModal([h('h2', {text:'Nouveau : vos objets'}), h('p', {text:'Touchez le sac 🎒 en bas pour utiliser un objet : bombe, marteau, éclair ou plume. Vous choisissez où le poser sur votre plateau, et cela ne coûte aucun coup. Vous en gagnez en réussissant des niveaux à 3 étoiles, à chaque nouvelle escale et en battant un auteur.'}), h('p', {class:'meta', text:'Cadeau de départ : 2 bombes, 1 marteau, 1 éclair et 1 plume.'}), h('button', {class:'btn', onclick:function(){ closeModal(); G.busy = false; armHint(); }, text:'Compris'})]); spotOn('#gtools .bag'); }
   if (def.obs && !S.tut[def.obs.kind]) { S.tut[def.obs.kind] = 1; save(); G.busy = true; var ok = def.obs.kind, OI = {ink:['Nouveau : les pièces tachées d’encre', 'Certaines pièces sont tachées d’encre : la tache les suit quand vous les déplacez, mais elles tachent aussi la case qu’elles quittent. Faites disparaître la pièce tachée, puis la case tachée.'], lock:['Nouveau : les cadenas', 'Une pièce cadenassée ne peut pas être déplacée. Alignez des pièces juste à côté, ou faites-la entrer dans un alignement, pour la libérer.'], crate:['Nouveau : les caisses', 'Les caisses bloquent le passage et ne s’alignent pas. Alignez des pièces juste à côté pour les casser.'], ice:['Nouveau : les cases gelées', 'Une pièce gelée ne bouge pas. Le chiffre dit combien de pièces voisines il faut faire disparaître pour la briser.'], fog:['Nouveau : la brume', 'La brume cache la couleur d’une case. Faites disparaître une pièce à côté, ou sur la case, pour la dissiper.'], web:['Nouveau : les toiles d’araignée', 'Une toile reste sur sa case et résiste : il faut faire disparaître deux pièces posées dessus. Attention, l’araignée tisse une nouvelle toile tous les 6 coups.']};
     openModal([h('div', {class:'mini big o-' + ok}, ok === 'lock' ? ic('i-lock', '') : null), h('h2', {text:OI[ok][0]}), h('p', {text:OI[ok][1]}),
       h('button', {class:'btn', onclick:function(){ closeModal(); G.busy = false; armHint(); }, text:'Compris'})]); spotOn(function(){ return obsTargets(ok); }); }
@@ -3079,7 +3095,7 @@ function introAnim(def, special, insp){
     t2 = setTimeout(function(){ phase2(1); }, 1450 + items.length * 90);
   });
 }
-function cleanFx(){ lastMoveFx(false); $('game').classList.remove('gameover'); $('game').classList.remove('slowmo'); musicAmb('home'); ROWS = 8;  G.finMul = 1; bossClear(); if (typeof COMBOEL !== 'undefined' && COMBOEL) COMBOEL.className = 'combochip'; clearTimeout(G.comboT); Array.prototype.forEach.call(document.querySelectorAll('.fmul,.finov,.combochip.on,.cheer,.qpop,.evb,.evclip'), function(e){ if (e.classList.contains('combochip')) e.className = 'combochip'; else e.remove(); }); $('moves').style.visibility = ''; G.holdTxt = null; G.cheerUntil = 0; var tb = $('teaserText') && $('teaserText').parentNode; if (tb) tb.classList.remove('spot', 'hit', 'pulse'); board.classList.remove('grand', 'hot'); }
+function cleanFx(){ lastMoveFx(false); if (typeof boostReset === 'function') boostReset(); $('game').classList.remove('gameover'); $('game').classList.remove('slowmo'); musicAmb('home'); ROWS = 8;  G.finMul = 1; bossClear(); if (typeof COMBOEL !== 'undefined' && COMBOEL) COMBOEL.className = 'combochip'; clearTimeout(G.comboT); Array.prototype.forEach.call(document.querySelectorAll('.fmul,.finov,.combochip.on,.cheer,.qpop,.evb,.evclip'), function(e){ if (e.classList.contains('combochip')) e.className = 'combochip'; else e.remove(); }); $('moves').style.visibility = ''; G.holdTxt = null; G.cheerUntil = 0; var tb = $('teaserText') && $('teaserText').parentNode; if (tb) tb.classList.remove('spot', 'hit', 'pulse'); board.classList.remove('grand', 'hot'); }
 
 /* ---------- reprise de la partie en cours ---------- */
 function saveRun(){
@@ -4036,6 +4052,7 @@ async function win(run){
   if (daily) { var q = QUOTES[todayQuote()]; extra.push(h('div', {class:'gain keep dq'}, h('span', {class:'dqt', text: dRep ? 'Votre citation du jour' : 'Nouvelle citation dans votre carnet'}), h('blockquote', {text:'« ' + q[0] + ' »'}), h('small', {text:q[1]}), dRep ? null : h('span', {class:'dqs'}, ic('i-star', ''), ' +2 étoiles gagnées'), h('button', {class:'btn ghost small', onclick:function(){ leave(); openCarnet(); }, text:'Ouvrir mon carnet · ' + S.quotes.length + ' citations'}))); }
   if (stopNow) extra.push(h('div', {class:'gain keep stampfx'}, h('span', {class:'stamp', text:stopNow.n}), h('small', {text:'Nouvelle escale · ' + stopNow.n + ', ' + stopNow.c}), THEME[STOPS.indexOf(stopNow)] ? h('div', {class:'pwc env', text:THEMETXT[THEME[STOPS.indexOf(stopNow)]]}) : null, newBooks.length ? h('div', {style:'font-weight:800', text: plural(newBooks.length, 'livre débloqué', 'livres débloqués')}) : null, h('div', {class:'srow', style:'margin-top:2px'}, stopNow.books.map(function(x){ var c = coverEl(book(x), false, true); c.style.width = '74px'; return c; }))));
   unl.forEach(function(q){ extra.unshift(h('div', {class:'gain unlock'}, h('span', {class:'newpw', text:'Nouveau pouvoir'}), h('span', {class:'pwbox'}, powTile(q, 76)), h('span', {class:'pwname', text: ITEMS[q][0]}), h('span', {class:'pwdesc', text: ITEMS[q][1]}))); });
+  var bgn = boostGain(!daily && !sp && !G.replay ? (rating >= 3 ? 1 : 0) + (stopNow ? 2 : 0) : (daily && G.duel ? 1 : 0)); if (bgn) extra.push(bgn);
   if (sp) { var sc = coverEl(book(sp), true, true); sc.style.alignSelf = 'center'; sc.classList.add('keep'); extra.push(sc); }
   if (!daily && !sp && !G.replay && !G.duel) extra.push(chestEl(rating === 3));
   if (!daily && !sp && !G.duel && !dailyDone()) { var dw = writerOfDay(); extra.push(h('div', {class:'gain keep dnudge'}, avEl(dw, true), h('div', {style:'flex:1;text-align:left'}, h('b', {text:'⚔ ' + dw.nm + ' vous défie'}), h('small', {text:'Le défi du jour vous attend'})), h('button', {class:'btn small', onclick:function(){ closeModal(); cleanFx(); G.open = false; $('game').hidden = true; renderAll(); startLevel(true); }, text:'Relever'}))); }
@@ -4098,8 +4115,10 @@ function undoSnap(){
 function toolsRender(){
   var box = $('gtools'); if (!box) { box = h('div', {id:'gtools', class:'gtools'}); $('tip').parentNode.insertBefore(box, $('btnInfo')); }
   clear(box); if (G.duel) { duelDock(box); return; }
+  if (G.bpl) { boostBar(box); return; }
   var canU = !!UNDO && UNDO.run === G.run && G.undoLeft > 0 && !G.busy && G.open, free = S.freeDay !== dayKey() && !G.def.daily;
   add(box, h('button', {class:'round tool', 'aria-label':'Annuler le dernier coup', title:'Annuler le dernier coup', disabled: !canU, onclick:doUndo}, h('span', {text:'↶'}), h('small', {text: G.undoLeft > 0 ? '1' : '0'})));
+  add(box, h('button', {class:'round tool bag', 'aria-label':'Sac d’objets', title:'Sac d’objets', disabled: G.busy, onclick:bagOpen}, h('span', {text:'🎒'}), h('small', {text:String(boostTotal())})));
   if (free) add(box, h('button', {class:'round tool gold', 'aria-label':'Un coup offert aujourd’hui', title:'Un coup offert aujourd’hui', disabled: G.busy, onclick:doFreeMove}, h('span', {text:'+1'})));
 }
 function doUndo(){
@@ -4442,6 +4461,61 @@ async function duelWriter(run){
   if (!listMoves(d.g).length) { shuffleBoard(d.g, d.rng); sg = 0; while (sg++ < 20 && (rs = resolve(d.g, null))) { collapse(d.g, d.rng, d.K, LUCK); } } wSync(d, false); $('wbd').classList.remove('act'); $('board').classList.remove('dim'); $('drowW').classList.remove('act'); return alive();
 }
 
+
+/* ---------- objets du sac : on les pose où l'on veut sur son plateau ---------- */
+var BOOST = {
+  bomb:{nm:'Bombe', em:'💣', col:'#ff8a4a', s:'Explose une zone de 3×3 autour de la case choisie'},
+  hammer:{nm:'Marteau', em:'🔨', col:'#d7b98a', s:'Fait disparaître une case, même gelée, en toile ou en caisse'},
+  bolt:{nm:'Éclair', em:'⚡', col:'#ffd23f', s:'Efface toute la ligne de la case choisie'},
+  plus:{nm:'Plume', em:'🪶', col:'#8fdc7a', s:'Ajoute 3 coups tout de suite'}
+};
+function bo(){ if (!S.bo) { S.bo = {bomb:2, hammer:1, bolt:1, plus:1}; save(); } return S.bo; }
+function boostTotal(){ var b = bo(), n = 0; Object.keys(BOOST).forEach(function(k){ n += b[k] || 0; }); return n; }
+function boostGain(n){
+  if (!n) return null; var b = bo(), ks = Object.keys(BOOST), got = {}, i, k; for (i = 0; i < n; i++) { k = ks[Math.floor(Math.random() * ks.length)]; b[k] = Math.min(9, (b[k] || 0) + 1); got[k] = (got[k] || 0) + 1; } save();
+  return h('div', {class:'gain keep bgain'}, h('b', {text:'🎒 Objets gagnés'}), h('div', {class:'bgl'}, Object.keys(got).map(function(k){ return h('span', {class:'bgi', style:'--dc:' + BOOST[k].col, text:BOOST[k].em + ' ' + BOOST[k].nm + (got[k] > 1 ? ' ×' + got[k] : '')}); })));
+}
+function bagOpen(){
+  if (G.busy || !G.open || G.duel) return; var B = bo();
+  var rows = Object.keys(BOOST).map(function(k){ var it = BOOST[k], n = B[k] || 0; return h('div', {class:'bgrow', style:'--dc:' + it.col}, h('span', {class:'bgem', text:it.em}), h('div', {class:'bgtx'}, h('b', {text:it.nm}), h('small', {text:it.s})), h('button', {class:'btn small', disabled: n <= 0, onclick:function(){ closeModal(); boostUse(k); }, text: n > 0 ? 'Utiliser · ×' + n : '×0'})); });
+  openModal([h('h2', {text:'Vos objets'}), h('div', {class:'bglist'}, rows), h('p', {class:'meta', text:'Gagnés avec 3 étoiles, à chaque nouvelle escale et en battant un auteur. Aucun ne coûte de coup.'}), h('button', {class:'btn ghost', onclick:closeModal, text:'Fermer'})]);
+}
+function boostKeys(k, r, c){
+  var keys = [], rr, cc; if (k === 'bomb') { for (rr = r - 1; rr <= r + 1; rr++) for (cc = c - 1; cc <= c + 1; cc++) if (rr >= 0 && rr < ROWS && cc >= 0 && cc < COLS) keys.push(rr * COLS + cc); }
+  else if (k === 'bolt') { for (cc = 0; cc < COLS; cc++) keys.push(r * COLS + cc); } else keys.push(r * COLS + c); return keys;
+}
+function boostPreClear(){ [].slice.call(board.querySelectorAll('.bpre')).forEach(function(e){ e.remove(); }); }
+function boostReset(){ G.bpl = null; boostPreClear(); }
+function boostUse(k){
+  if (G.busy || !G.open || G.duel) return; var B = bo(); if (!(B[k] > 0)) return; clearTimeout(G.hintT); clearHint(); select(null);
+  if (k === 'plus') { B[k]--; save(); G.moves += 3; G.total += 3; renderHud(); bump($('moves')); sparkle($('moves'), 16, ['#9be37a', '#ffffff']); tone(784, 0.2, 0.08, 'triangle'); tone(1047, 0.25, 0.06, 'triangle', 0.1); vib([20, 30, 20]); cheer('+3 coups', 'une plume de plus', 2); if (typeof tensionCheck === 'function') tensionCheck(); toolsRender(); armHint(); saveRun(); return; }
+  G.busy = true; G.bpl = {k:k, cell:null}; $('tip').textContent = 'Touchez la case où poser : ' + BOOST[k].nm + '. Puis ✔.'; toolsRender(); tone(523, 0.1, 0.05, 'triangle');
+}
+function boostBar(box){
+  var b = G.bpl, it = BOOST[b.k];
+  add(box, [h('button', {class:'round tool', 'aria-label':'Annuler', title:'Annuler', onclick:boostCancel}, h('span', {text:'✖'})), h('button', {class:'round tool gold bok', 'aria-label':'Poser ' + it.nm, title:'Poser ' + it.nm, disabled: !b.cell, onclick:boostConfirm}, h('span', {text:'✔'}), h('small', {text:'Poser'}))]);
+}
+function boostCancel(){ if (!G.bpl) return; boostReset(); $('tip').textContent = ''; G.busy = false; toolsRender(); armHint(); }
+function boostPick(p){
+  var b = G.bpl; if (!b) return; b.cell = p; boostPreClear(); boostKeys(b.k, p[0], p[1]).forEach(function(k){ var r = Math.floor(k / COLS), c = k % COLS, e = h('div', {class:'bpre'}); e.style.cssText = 'left:' + (c * G.cell + 1) + 'px;top:' + (r * G.cell + 1) + 'px;width:' + (G.cell - 2) + 'px;height:' + (G.cell - 2) + 'px;--dc:' + BOOST[b.k].col; board.appendChild(e); });
+  tone(660, 0.06, 0.04, 'triangle'); toolsRender();
+}
+board.addEventListener('pointerdown', function(e){ if (!G.bpl) return; var p = cellAt(e); if (!p) return; e.preventDefault(); boostPick(p); });
+async function boostConfirm(){
+  var b = G.bpl; if (!b || !b.cell || !G.open) return; var k = b.k, run = G.run, r = b.cell[0], c = b.cell[1], keys = boostKeys(k, r, c), it = BOOST[k];
+  G.bpl = null; boostPreClear(); bo()[k]--; save(); $('tip').textContent = ''; toolsRender();
+  var p = cellXY(r, c), fx = h('div', {class:'bfx ' + k, text:it.em}); fx.style.cssText = 'left:' + (p[0] - 24) + 'px;top:' + (p[1] - 24) + 'px'; $('boardWrap').appendChild(fx); setTimeout(function(){ fx.remove(); }, 800);
+  if (k === 'bolt') { var st = h('div', {class:'sandstreak bolt'}); st.style.cssText = 'top:' + (r * G.cell) + 'px;height:' + G.cell + 'px'; board.appendChild(st); setTimeout(function(){ st.remove(); }, 1100); tone(1568, 0.25, 0.08, 'sawtooth'); tone(988, 0.3, 0.07, 'square', 0.05); shake(4); }
+  else if (k === 'bomb') { tone(98, 0.5, 0.14, 'sawtooth'); tone(147, 0.3, 0.1, 'square', 0.05); shake(7); ringFx(p[0], p[1], '#ffb066', 360); burst(p[0], p[1], '#ff8a4a', 18, 280, 3); }
+  else { tone(196, 0.12, 0.1, 'square'); tone(130, 0.2, 0.08, 'sawtooth', 0.06); shake(3); burst(p[0], p[1], '#d7b98a', 12, 220); }
+  vib([30, 20, 40]); await sleep(k === 'bolt' ? 380 : 300); if (!G.open || G.run !== run) return;
+  if (k === 'hammer') { var cl = G.g[r][c], kk = r * COLS + c; if (G.ink[kk] > 1) { G.ink[kk] = 1; G.webNS[kk] = 1; } if (cl && typeof cl.lock === 'number' && cl.lock > 1) cl.lock = 1; }
+  var ok = await cascade(applyClear(G.g, keys), run, true); if (!ok || !G.open || G.run !== run) return;
+  if (G.boss && G.bossKill && !G.bossOut && !goalsMet()) { if (!(await bossExplode(run))) return; }
+  if (goalsMet()) { revealTeaser(true); $('moves').classList.remove('warn', 'low'); if (!(await finale(run))) return; board.classList.remove('hot'); await win(run); return; }
+  var sh = 0; while (!pmoves().length && sh++ < 8) shuffleBoard(G.g, G.rng); syncBoard(false);
+  if (typeof tensionCheck === 'function') tensionCheck(); G.busy = false; toolsRender(); armHint(); saveRun();
+}
 /* ---------- arsenal du duel : lancer des événements sur son plateau ---------- */
 var DIT = {
   ink:{nm:'Encrier', em:'✒', col:'#7b55d6', s:'6 pièces tachées : elles ne lui rapportent rien', say:['Mon encre ! Mes plus belles lignes !', 'Vous osez tacher mon manuscrit ?']},
@@ -4697,7 +4771,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797606584', dpShown = false;
+var BUILD = '1797606855', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
