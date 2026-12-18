@@ -1243,6 +1243,26 @@ details.more[open] summary::after{content:" ▴"}
 /* reprise de partie */
 .resume{margin:0 0 10px;text-align:center}.resumebtn{display:flex;flex-direction:column;gap:2px;align-items:center;width:100%;margin-bottom:6px}.resumebtn small{font:600 12px system-ui;opacity:.85}
 .resume .meta{display:block;opacity:.75;font-size:11.5px}
+
+/* arsenal du duel */
+.round.tool.ditem{--dc:#fff;border:2px solid var(--dc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1}
+.round.tool.ditem span{font-size:19px}.round.tool.ditem small{font:800 8px system-ui;letter-spacing:.02em;opacity:.9;margin-top:1px}
+.round.tool.ditem:not(.empty):not(:disabled){box-shadow:0 0 0 2px #0003,0 0 12px var(--dc);animation:ditp 1.8s ease-in-out infinite}
+.round.tool.ditem.empty{opacity:.35;border-style:dashed;border-color:#fff6}
+.round.tool.ditem.new{animation:ditnew .9s ease-out}
+@keyframes ditp{0%,100%{transform:none}50%{transform:scale(1.07)}}@keyframes ditnew{0%{transform:scale(.2) rotate(-90deg)}60%{transform:scale(1.35)}100%{transform:none}}
+.ditfly{position:fixed;z-index:200;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;background:#1b1530;border:3px solid var(--dc);box-shadow:0 0 22px var(--dc);pointer-events:none}
+/* tempête de sable, marée, lianes */
+.sandstreak{position:absolute;left:0;right:0;z-index:30;pointer-events:none;background:linear-gradient(90deg,#f2d79a00,#f2d79aee 35%,#e5b560dd 60%,#f2d79a00);filter:blur(2px);animation:sdst 1s ease-in-out both}
+@keyframes sdst{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.tile.sandrow{filter:blur(1.4px) sepia(.5) saturate(.9);transition:filter .3s}
+#board.sandst{box-shadow:0 0 0 3px #e5b560,0 0 26px #e5b560aa}
+.evsweep.ev-sable{background:linear-gradient(90deg,#fff0 0,#f0d08acc 25%,#e5b560 50%,#f0d08acc 75%,#fff0 100%);filter:blur(4px)}
+.evsweep.ev-maree{background:linear-gradient(0deg,#e9f6f7f0 0,#7fc6d9cc 30%,#fff0 100%)}
+.evsweep.ev-lianes{background:repeating-linear-gradient(90deg,#fff0 0 22px,#5fae4acc 22px 26px),linear-gradient(180deg,#fff0,#2f6a2a88 50%,#fff0)}
+.ev-sable .evic{background:linear-gradient(#f0c878,#b8863a)}.ev-maree .evic{background:linear-gradient(#8fd6e6,#3b8aa8)}.ev-lianes .evic{background:linear-gradient(#8fdc7a,#3a7a30)}
+#board.tidal{box-shadow:0 0 0 3px #7fc6d9,0 0 24px #7fc6d9aa}
+.ink.web.nosp::after{display:none !important}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
@@ -2323,7 +2343,7 @@ function renderMap(){
       h('div', {class:'pic', style:'background:' + tr[1]}, ic('s-' + st.ic, ''), h('b', {text: i + 1}), (!last && len && Array.apply(null, Array(len)).every(function(z, q){ return (S.best[base + need + q + 1] || 0) >= 3; })) ? h('span', {class:'trophy', title:'Escale parfaite'}, ic('i-star', '')) : null),
       h('div', {class:'sbody'}, h('div', {class:'eyebrow', text:'Escale ' + (i + 1) + ' · ' + st.c}), h('h3', {text: st.n}), h('p', {text: st.d}),
         h('div', {class:'state' + (here ? ' here' : reached ? ' ok' : '')}, here ? ic('i-pin', '') : reached ? ic('i-check', '') : ic('i-lock', ''), here ? 'Vous êtes ici' : reached ? 'Escale visitée' : 'Dans ' + plural(need - local, 'niveau', 'niveaux') + (locked ? ' · ' + plural(locked, 'livre', 'livres') + ' à débloquer' : '')),
-        (function(){ var th = THEME[i], ev = {ice:'neige', fog:'brume', web:'toile'}[th], out = []; if (ev) out.push(h('div', {class:'sev'}, h('span', {text:EVN[ev][0]}), h('div', null, h('b', {text:EVN[ev][1] + ' à chaque niveau'}), h('small', {text:'Un événement frappe votre plateau pendant toute l’escale'})))); if (here && len) { var dn = Math.max(0, Math.min(len, local - need)); out.push(h('div', {class:'sprog'}, h('i', {style:'width:' + (100 * dn / len) + '%'}), h('span', {text:dn + ' / ' + len + ' niveaux de l’escale'}))); } return out.length ? h('div', {class:'sextra'}, out) : null; })(),
+        (function(){ var th = THEME[i], ev = EVSKIN[th], out = []; if (ev) out.push(h('div', {class:'sev'}, h('span', {text:EVN[ev][0]}), h('div', null, h('b', {text:EVN[ev][1] + ' à chaque niveau'}), h('small', {text:'Un événement frappe votre plateau pendant toute l’escale'})))); if (here && len) { var dn = Math.max(0, Math.min(len, local - need)); out.push(h('div', {class:'sprog'}, h('i', {style:'width:' + (100 * dn / len) + '%'}), h('span', {text:dn + ' / ' + len + ' niveaux de l’escale'}))); } return out.length ? h('div', {class:'sextra'}, out) : null; })(),
         pwChips(i),
         h('div', {class:'srow'}, st.books.map(function(k){ return bookBtn(book(k)); })),
         last ? h('p', {class:'meta', text:'Après cette escale, le voyage repart de Paris pour un nouveau tour.'}) : null)));
@@ -2901,7 +2921,7 @@ function syncBoard(falling){
 }
 function drawInk(){
   var k; for (k in G.inkEls) G.inkEls[k].remove(); G.inkEls = {};
-  for (k in G.ink) { var r = Math.floor(k / COLS), c = k % COLS, e = h('div', {class:'ink' + (G.ink[k] > 1 || (G.def.obs && G.def.obs.kind === 'web') || G.inkE[k] ? ' web w' + G.ink[k] : '') + (G.inkS && G.inkS[k] ? ' ws-' + G.inkS[k] : '') + (G.inkE[k] ? ' ev' : '') + (!G.inkE[k] && G.def.obs && (G.def.obs.kind === 'web' || G.def.obs.kind === 'ink') && !G.boss && !G.duel ? ' prio' : '')}); e.style.cssText = 'left:' + (c * G.cell) + 'px;top:' + (r * G.cell) + 'px;width:' + G.cell + 'px;height:' + G.cell + 'px'; board.insertBefore(e, board.firstChild); G.inkEls[k] = e; }
+  for (k in G.ink) { var r = Math.floor(k / COLS), c = k % COLS, e = h('div', {class:'ink' + (G.ink[k] > 1 || (G.def.obs && G.def.obs.kind === 'web') || G.inkE[k] ? ' web w' + G.ink[k] : '') + (G.inkS && G.inkS[k] ? ' ws-' + G.inkS[k] : '') + (G.inkE[k] ? ' ev' : '') + (G.webNS && G.webNS[k] ? ' nosp' : '') + (!G.inkE[k] && G.def.obs && (G.def.obs.kind === 'web' || G.def.obs.kind === 'ink') && !G.boss && !G.duel ? ' prio' : '')}); e.style.cssText = 'left:' + (c * G.cell) + 'px;top:' + (r * G.cell) + 'px;width:' + G.cell + 'px;height:' + G.cell + 'px'; board.insertBefore(e, board.firstChild); G.inkEls[k] = e; }
 }
 function drawFog(){
   var k; for (k in G.fogEls) G.fogEls[k].remove(); G.fogEls = {};
@@ -2976,7 +2996,7 @@ function startLevel(daily, special, replay, snap){
   if (snap) { def = snap.def; insp = 0; } else if (!daily) { S.cur = null; }
   ROWS = 8; G.duel = null; if (daily && !G.replay) duelSetup(def);
   if (insp) { S.insp = 0; save(); }
-  G.gift = 0; G.qShown = false; G.run++; G.def = def; G.special = special || null; G.rng = mulberry(def.seed + (special ? 7777 : 0) + (G.retry || 0)); G.set = setFor(daily); G.g = newBoard(G.rng, def.K, def.obs); G.ink = {}; G.inkEls = {}; G.inkE = {}; G.fog = {}; G.fogS = {}; G.inkS = {}; G.fogEls = {}; G.post = []; G.fin = false; G.sawSp = false; G.sawItem = null; G.itemCd = 0; G.evDone = false; G.boss = (def.boss && !daily && !special) ? bossFor(def) : null; G.ev = G.boss ? null : eventFor(def); G.evAt = G.boss ? Math.floor((def.moves + gift) * 0.75) : Math.floor((def.moves + gift) / 2); G.bossMax = 0; G.left = {}; G.insp = insp; G.sel = null; G.down = null; G.pts = 0; G.bonus = 0; G.need = 0; G.used = 0; G.shown = S.stars; G.sq = 0; G.dry = 0;
+  G.gift = 0; G.qShown = false; G.run++; G.def = def; G.special = special || null; G.rng = mulberry(def.seed + (special ? 7777 : 0) + (G.retry || 0)); G.set = setFor(daily); G.g = newBoard(G.rng, def.K, def.obs); G.ink = {}; G.webNS = {}; G.inkEls = {}; G.inkE = {}; G.fog = {}; G.fogS = {}; G.inkS = {}; G.fogEls = {}; G.post = []; G.fin = false; G.sawSp = false; G.sawItem = null; G.itemCd = 0; G.evDone = false; G.boss = (def.boss && !daily && !special) ? bossFor(def) : null; G.ev = G.boss ? null : eventFor(def); G.evAt = G.boss ? Math.floor((def.moves + gift) * 0.75) : Math.floor((def.moves + gift) / 2); G.bossMax = 0; G.left = {}; G.insp = insp; G.sel = null; G.down = null; G.pts = 0; G.bonus = 0; G.need = 0; G.used = 0; G.shown = S.stars; G.sq = 0; G.dry = 0;
   G.moves = G.total = def.moves + gift; evPlan(); if (G.duel) G.moves = G.total = 3;
   for (i = 0; i < insp && tries < 100; tries++) { var cl = G.g[Math.floor(Math.random() * ROWS)][Math.floor(Math.random() * COLS)]; if (cl.sp) continue; cl.sp = ['h', 'v', 'b'][i % 3]; i++; }
   var pw = (!snap && !G.replay && S.pw && S.pw.length) ? S.pw.splice(0, 2) : []; if (pw.length) save();
@@ -3000,6 +3020,7 @@ function startLevel(daily, special, replay, snap){
   layoutBoard(); syncBoard(true); drawInk(); drawFog(); duelHud(); if (!G.duel) loadTeaser(G.run); bossSetup(); renderHud();
   G.busy = true; var rid = G.run; (snap ? Promise.resolve() : arrivalAnim(def, special)).then(function(){ return snap ? 0 : G.duel ? duelIntro() : introAnim(def, special, insp); }).then(async function(){ if (!G.open || G.run !== rid) return; bossRebase(); var dq = G.dropQ || []; G.dropQ = []; for (var di = 0; di < dq.length; di++) { if (!G.open || G.run !== rid) return; await dropGift(dq[di], false); await sleep(160); } if (G.boss && !snap) { await bossIntro(); if (!G.open || G.run !== rid) return; } G.busy = false; armHint(); saveRun();
   if (!daily && !special && !G.replay && S.level === 1 && !S.tut.swipe) setTimeout(function(){ if (G.open) tutSwipe(); }, 900);
+  if (G.duel && !S.tut.ditem) { S.tut.ditem = 1; save(); G.busy = true; openModal([h('h2', {text:'Vos armes'}), h('p', {text:'En bas, vos objets : touchez-en un pour lancer un événement sur le plateau de l’auteur (encre, toiles, givre, brume, gravats, tempête de sable). Cela ne coûte aucun coup. Vous en gagnez en jouant de beaux coups.'}), h('button', {class:'btn', onclick:function(){ closeModal(); G.busy = false; armHint(); }, text:'À moi de jouer'})]); }
   if (def.obs && !S.tut[def.obs.kind]) { S.tut[def.obs.kind] = 1; save(); G.busy = true; var ok = def.obs.kind, OI = {ink:['Nouveau : les pièces tachées d’encre', 'Certaines pièces sont tachées d’encre : la tache les suit quand vous les déplacez, mais elles tachent aussi la case qu’elles quittent. Faites disparaître la pièce tachée, puis la case tachée.'], lock:['Nouveau : les cadenas', 'Une pièce cadenassée ne peut pas être déplacée. Alignez des pièces juste à côté, ou faites-la entrer dans un alignement, pour la libérer.'], crate:['Nouveau : les caisses', 'Les caisses bloquent le passage et ne s’alignent pas. Alignez des pièces juste à côté pour les casser.'], ice:['Nouveau : les cases gelées', 'Une pièce gelée ne bouge pas. Le chiffre dit combien de pièces voisines il faut faire disparaître pour la briser.'], fog:['Nouveau : la brume', 'La brume cache la couleur d’une case. Faites disparaître une pièce à côté, ou sur la case, pour la dissiper.'], web:['Nouveau : les toiles d’araignée', 'Une toile reste sur sa case et résiste : il faut faire disparaître deux pièces posées dessus. Attention, l’araignée tisse une nouvelle toile tous les 6 coups.']};
     openModal([h('div', {class:'mini big o-' + ok}, ok === 'lock' ? ic('i-lock', '') : null), h('h2', {text:OI[ok][0]}), h('p', {text:OI[ok][1]}),
       h('button', {class:'btn', onclick:function(){ closeModal(); G.busy = false; armHint(); }, text:'Compris'})]); }
@@ -3053,10 +3074,10 @@ function cleanFx(){ lastMoveFx(false); $('game').classList.remove('gameover'); $
 /* ---------- reprise de la partie en cours ---------- */
 function saveRun(){
   if (!G.open || !G.def || G.def.daily || G.duel || G.fin || !G.g) return;
-  try { S.cur = {v:1, def:G.def, sp:G.special, rp:G.replay, rt:G.retry || 0, g:G.g, ink:G.ink, inkE:G.inkE, fog:G.fog, left:G.left, mv:G.moves, tt:G.total, us:G.used, pts:G.pts, bo:G.bonus, sh:G.shown, dry:G.dry, evD:G.evDone, ev2:G.ev2, evAt:G.evAt, evT:G.evTwice, ul:G.undoLeft, t:Date.now()}; save(); } catch (e) {}
+  try { S.cur = {v:1, def:G.def, sp:G.special, rp:G.replay, rt:G.retry || 0, g:G.g, ink:G.ink, inkE:G.inkE, wns:G.webNS, fog:G.fog, left:G.left, mv:G.moves, tt:G.total, us:G.used, pts:G.pts, bo:G.bonus, sh:G.shown, dry:G.dry, evD:G.evDone, ev2:G.ev2, evAt:G.evAt, evT:G.evTwice, ul:G.undoLeft, t:Date.now()}; save(); } catch (e) {}
 }
 function applySnap(c){
-  G.g = c.g; G.ink = c.ink || {}; G.inkE = c.inkE || {}; G.fog = c.fog || {}; G.left = c.left; G.moves = c.mv; G.total = c.tt; G.used = c.us; G.pts = c.pts; G.bonus = c.bo; G.shown = c.sh; G.dry = c.dry; G.evDone = !!c.evD; G.ev2 = !!c.ev2; G.evAt = c.evAt; G.evTwice = !!c.evT; G.retry = c.rt || 0;
+  G.g = c.g; G.ink = c.ink || {}; G.inkE = c.inkE || {}; G.webNS = c.wns || {}; G.fog = c.fog || {}; G.left = c.left; G.moves = c.mv; G.total = c.tt; G.used = c.us; G.pts = c.pts; G.bonus = c.bo; G.shown = c.sh; G.dry = c.dry; G.evDone = !!c.evD; G.ev2 = !!c.ev2; G.evAt = c.evAt; G.evTwice = !!c.evT; G.retry = c.rt || 0;
   var mx = 0; G.g.forEach(function(row){ row.forEach(function(cl){ if (cl && cl.id > mx) mx = cl.id; }); }); if (cellSeq <= mx) cellSeq = mx + 1;
 }
 function runValid(c){ return !!(c && c.v === 1 && c.def && c.def.goals && c.g && c.g.length === 8 && c.left && c.mv > 0); }
@@ -3084,7 +3105,7 @@ function beam(k, r, c){
   board.appendChild(b); setTimeout(function(){ b.remove(); }, 400);
 }
 var CHEERS = ['', '', 'Joli !', 'Superbe !', 'Magnifique !', 'Incroyable !', 'Fabuleux !', 'Légendaire !'];
-var EVICO = {tornade:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M8 12h32M12 20h26M16 28h18M21 36h10M25 43h4"/></svg>', pluie:'<svg viewBox="0 0 48 48" fill="currentColor"><path d="M24 4 34 20 24 30 14 20z"/><path d="M10 30l5 8-5 8-5-8zM38 30l5 8-5 8-5-8z" opacity=".85"/></svg>', vent:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M6 18h24a6 6 0 1 0-6-6M6 26h32a6 6 0 1 1-6 6M6 34h14"/></svg>', cadeau:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9C10.5 4.5 5.5 4.2 5.2 7S8.5 10 12 9zm0 0c1.5-4.5 6.5-4.8 6.8-2S15.5 10 12 9z"/><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M12 10v10"/></svg>', neige:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M24 4v40M6.7 14l34.6 20M6.7 34l34.6-20M18 7l6 5 6-5M18 41l6-5 6 5M7 21l7 2-2 7M41 27l-7-2 2-7"/></svg>', brume:'<svg viewBox="0 0 48 48" fill="currentColor"><path d="M14 30a8 8 0 0 1 1.5-15.8A11 11 0 0 1 36.6 17 7 7 0 0 1 35 31H14z" opacity=".95"/><rect x="8" y="35" width="32" height="3.4" rx="1.7"/><rect x="13" y="41" width="24" height="3.4" rx="1.7"/></svg>', toile:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M24 4v40M5 14l38 20M5 34l38-20M24 12l9 6v11l-9 7-9-7V18zM24 20l4.5 3v5.5L24 32l-4.5-3.5V23z"/></svg>'};
+var EVICO = {sable:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16h22a6 6 0 1 0-6-6M6 26h30a6 6 0 1 1-6 6M6 36h14"/><circle cx="40" cy="12" r="1.5"/><circle cx="42" cy="22" r="1.5"/></svg>', maree:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 28c5-8 9-8 14 0s9 8 14 0 9-8 12-3M4 38c5-8 9-8 14 0s9 8 14 0 9-8 12-3"/></svg>', lianes:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 44V30c0-8 12-6 12-14S18 6 18 6M30 44V28c0-6 8-6 8-12"/><path d="M14 36c6 0 8-4 8-4M30 34c-5 0-7-3-7-3"/></svg>', tornade:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M8 12h32M12 20h26M16 28h18M21 36h10M25 43h4"/></svg>', pluie:'<svg viewBox="0 0 48 48" fill="currentColor"><path d="M24 4 34 20 24 30 14 20z"/><path d="M10 30l5 8-5 8-5-8zM38 30l5 8-5 8-5-8z" opacity=".85"/></svg>', vent:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M6 18h24a6 6 0 1 0-6-6M6 26h32a6 6 0 1 1-6 6M6 34h14"/></svg>', cadeau:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9C10.5 4.5 5.5 4.2 5.2 7S8.5 10 12 9zm0 0c1.5-4.5 6.5-4.8 6.8-2S15.5 10 12 9z"/><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M12 10v10"/></svg>', neige:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M24 4v40M6.7 14l34.6 20M6.7 34l34.6-20M18 7l6 5 6-5M18 41l6-5 6 5M7 21l7 2-2 7M41 27l-7-2 2-7"/></svg>', brume:'<svg viewBox="0 0 48 48" fill="currentColor"><path d="M14 30a8 8 0 0 1 1.5-15.8A11 11 0 0 1 36.6 17 7 7 0 0 1 35 31H14z" opacity=".95"/><rect x="8" y="35" width="32" height="3.4" rx="1.7"/><rect x="13" y="41" width="24" height="3.4" rx="1.7"/></svg>', toile:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M24 4v40M5 14l38 20M5 34l38-20M24 12l9 6v11l-9 7-9-7V18zM24 20l4.5 3v5.5L24 32l-4.5-3.5V23z"/></svg>'};
 function evBanner(kind, title, sub){
   var wrap = $('boardWrap'), clip = h('div', {class:'evclip'}), sw = h('div', {class:'evsweep ev-' + kind}), ic0 = h('div', {class:'evic'}), bn = h('div', {class:'evban ev-' + kind}, ic0, h('div', {class:'evtx'}, h('b', {text:title}), h('small', {text:sub})));
   clip.style.cssText = 'left:' + board.offsetLeft + 'px;top:' + board.offsetTop + 'px;width:' + board.offsetWidth + 'px;height:' + board.offsetHeight + 'px'; clip.appendChild(sw);
@@ -3412,9 +3433,9 @@ function inkContagion(){
 }
 function webSpread(){
   if (!G.def.obs || G.def.obs.kind !== 'web' || G.used % 6 !== 0 || goalsMet()) return;
-  var keys = Object.keys(G.ink).filter(function(k){ return !G.inkE[k]; }); if (!keys.length || keys.length >= G.def.obs.n + 2) return;
+  var all = Object.keys(G.ink).filter(function(k){ return !G.inkE[k]; }), keys = all.filter(function(k){ return !G.webNS[k]; }); if (!keys.length || all.length >= G.def.obs.n + 2) return;
   var src = +keys[Math.floor(Math.random() * keys.length)], r = Math.floor(src / COLS), c = src % COLS, ns = [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(function(q){ return q[0] >= 0 && q[0] < ROWS && q[1] >= 0 && q[1] < COLS && !G.ink[q[0] * COLS + q[1]]; });
-  if (!ns.length) return; var q = ns[Math.floor(Math.random() * ns.length)], nk = q[0] * COLS + q[1]; G.ink[nk] = 2; drawInk(); renderHud();
+  if (!ns.length) return; var q = ns[Math.floor(Math.random() * ns.length)], nk = q[0] * COLS + q[1]; G.ink[nk] = 2; G.webNS[nk] = 1; drawInk(); renderHud();
   var el = G.inkEls[nk]; if (el) el.classList.add('spawn'); var p = cellXY(q[0], q[1]); ringFx(p[0], p[1], '#ffffff', 240); burst(p[0], p[1], '#e9e4f2', 10, 200, 2); tone(247, 0.35, 0.06, 'sine'); cheer('L’araignée tisse', 'une toile s’étend', 2);
 }
 function webAt(r, c){ var k = r * COLS + c, v = G.ink && G.ink[k]; return !!v && (v > 1 || !!G.inkE[k] || !!(G.def.obs && G.def.obs.kind === 'web')); }
@@ -3568,7 +3589,7 @@ function windSteal(evP){
   setTimeout(function(){ if (G.open) { cheer('💨 Le vent emporte ' + n + (n > 1 ? ' objets' : ' objet'), names.join(' · '), 3); bigDmg('💨 −' + n + ' objet' + (n > 1 ? 's' : ''), 1); } }, 300);
   return n;
 }
-function eventFor(def){ if (S.ev === false || def.daily || def.boss) return null; var th = themeOf(def.n); return th ? (def.n % 6 === 0 ? 'tornade' : {ice:'neige', fog:'brume', web:'toile'}[th]) : null; }
+function eventFor(def){ if (S.ev === false || def.daily || def.boss) return null; var th = themeOf(def.n); return th ? (def.n % 6 === 0 ? 'tornade' : (EVSKIN[THEME[stopIdx(def.n)]] || null)) : null; }
 async function runEvent(run){
   G.evDone = true; evWarn(); var ev = G.ev, tries, spots = [], SWT = 1250;
   function when(r){ return Math.max(60, Math.min(SWT - 80, SWT * (((r + 0.5) / ROWS) + 0.6) / 2.2)); }
@@ -3589,6 +3610,26 @@ async function runEvent(run){
     for (tries = 0; tries < 200 && spots.length < nWeb; tries++) { var wk = Math.floor(Math.random() * ROWS * COLS); if (!G.ink[wk] && spots.indexOf(wk) < 0) spots.push(wk); }
     spots.forEach(function(wk, i4){ setTimeout(function(){ if (!G.open || G.run !== run) return; G.ink[wk] = 2; G.inkE[wk] = 1; drawInk(); tone(247 + i4 * 30, 0.35, 0.06, 'sine'); evReveal([wk], '#c9c2dd'); }, when(Math.floor(wk / COLS))); });
     await sleep(SWT + 200);
+  }
+  else if (ev === 'sable') {
+    var evPS = Math.min(5, Math.floor((G.def.n || 1) / 10)), nRS = G.def.n >= 40 ? 3 : 2;
+    evBanner('sable', 'Tempête de sable', nRS + ' lignes glissent, des zones s’aveuglent');
+    await sleep(600); if (!G.open || G.run !== run) return false;
+    if (!(await stormPlayer(nRS, 2, run))) return false;
+    board.classList.remove('evt'); var rsS = resolve(G.g, null); if (rsS) await cascade(rsS, run, false); return G.open && G.run === run;
+  }
+  else if (ev === 'maree') {
+    var evPM = Math.min(5, Math.floor((G.def.n || 1) / 10)), nSalt = Math.min(13, 8 + evPM), poolM = [], rM, cM, qM;
+    evBanner('maree', 'Marée de sel', nSalt + ' cases du bas se figent'); board.classList.add('tidal');
+    for (rM = Math.max(0, ROWS - 3); rM < ROWS; rM++) for (cM = 0; cM < COLS; cM++) { qM = G.g[rM][cM]; if (qM && !qM.sp && !qM.x && !qM.lock && qM.t >= 0) poolM.push([rM, cM, qM]); }
+    poolM.sort(function(){ return Math.random() - 0.5; }); spots = poolM.slice(0, nSalt);
+    spots.forEach(function(s, iM){ setTimeout(function(){ var cell = s[2]; if (!G.open || G.run !== run || G.g[s[0]][s[1]] !== cell) return; cell.lock = G.def.n >= 40 ? 3 : 2; cell.ev = true; var el = G.els[cell.id]; if (el) { tileLook(el, cell); el.classList.add('born'); } var q = cellXY(s[0], s[1]); ringFx(q[0], q[1], '#f4f1e6', 300); burst(q[0], q[1], '#ffffff', 10, 200); tone(330 + iM * 45, 0.22, 0.06, 'triangle'); }, 300 + (ROWS - 1 - s[0]) * 230 + iM * 25); });
+    await sleep(1800); board.classList.remove('tidal');
+  }
+  else if (ev === 'lianes') {
+    var nColL = G.def.n >= 40 ? 3 : 2, colsL = [0, 1, 2, 3, 4, 5, 6].sort(function(){ return Math.random() - 0.5; }).slice(0, nColL), cntL = 0;
+    colsL.forEach(function(cl, ci){ for (var rl = ROWS - 1; rl >= Math.max(0, ROWS - 4); rl--) { var kl = rl * COLS + cl; if (G.ink[kl]) continue; cntL++; (function(kl, rl, ci){ setTimeout(function(){ if (!G.open || G.run !== run) return; G.ink[kl] = 2; G.inkE[kl] = 1; drawInk(); tone(262 + (ROWS - rl) * 40, 0.3, 0.06, 'sine'); evReveal([kl], '#8fdc7a'); }, 350 + ci * 140 + (ROWS - 1 - rl) * 190); })(kl, rl, ci); } });
+    evBanner('lianes', 'Les lianes poussent', nColL + ' colonnes s’enchevêtrent'); await sleep(1900);
   }
   else if (ev === 'tornade') {
     var evP = Math.min(5, Math.floor((G.def.n || 1) / 10)), nDeb = 5 + evP; evBanner('tornade', 'Tornade', 'Le vent emporte vos objets, ' + nDeb + ' débris tombent');
@@ -3704,7 +3745,7 @@ async function showClearOne(res, depth, quick, cont){
     if (o.sp === 'p') { burst(p[0], p[1], '#e6f6ff', 30, 340, 3); burst(p[0], p[1], '#ffffff', 14, 260, 2); ringFx(p[0], p[1], '#bfe4ff', 380); tone(1568, 0.3, 0.07, 'triangle'); tone(2093, 0.25, 0.05, 'sine', 0.05); vib([30, 20, 60]); }
     if (o.ink) { burst(p[0], p[1], '#5a3aa8', 12, 220, 2); ringFx(p[0], p[1], '#7b55d6', 200); tone(300, 0.12, 0.06, 'sine'); if (G.def.obs && G.def.obs.kind === 'ink') flyTo(brc.left + (o.c + 0.5) * G.cell, brc.top + (o.r + 0.5) * G.cell, $('goals').lastChild, '#3a2466'); }
     if (G.ink[ikey] > 1) { G.ink[ikey]--; var we = G.inkEls[ikey]; if (we) { we.classList.remove('w2'); we.classList.add('w1'); } burst(p[0], p[1], '#e9e4f2', 8, 190); tone(330, 0.1, 0.06, 'triangle'); }
-    else if (G.ink[ikey]) { var wasE = G.inkE[ikey]; if (wasE || (G.def.obs && G.def.obs.kind === 'web')) cntInc('webs'); delete G.ink[ikey]; delete G.inkE[ikey]; var ie = G.inkEls[ikey]; if (ie) { ie.classList.add('gone'); (function(ie){ setTimeout(function(){ ie.remove(); }, 300); })(ie); delete G.inkEls[ikey]; } burst(p[0], p[1], '#3a2466', 8, 190); if (!wasE && !G.duel && !G.boss) flyTo(brc.left + (o.c + 0.5) * G.cell, brc.top + (o.r + 0.5) * G.cell, $('goals').lastChild, '#3a2466'); }
+    else if (G.ink[ikey]) { var wasE = G.inkE[ikey], hadSp = !wasE && !G.webNS[ikey] && G.def.obs && G.def.obs.kind === 'web' && !G.duel && !G.boss; if (wasE || (G.def.obs && G.def.obs.kind === 'web')) cntInc('webs'); delete G.ink[ikey]; delete G.inkE[ikey]; delete G.webNS[ikey]; if (hadSp && !Object.keys(G.ink).some(function(q){ return !G.inkE[q] && !G.webNS[q]; })) setTimeout(function(){ cheer('Plus d’araignée', 'les toiles ne s’étendent plus', 2); }, 350); var ie = G.inkEls[ikey]; if (ie) { ie.classList.add('gone'); (function(ie){ setTimeout(function(){ ie.remove(); }, 300); })(ie); delete G.inkEls[ikey]; } burst(p[0], p[1], '#3a2466', 8, 190); if (!wasE && !G.duel && !G.boss) flyTo(brc.left + (o.c + 0.5) * G.cell, brc.top + (o.r + 0.5) * G.cell, $('goals').lastChild, '#3a2466'); }
     [[o.r, o.c], [o.r - 1, o.c], [o.r + 1, o.c], [o.r, o.c - 1], [o.r, o.c + 1]].forEach(function(q){ if (q[0] >= 0 && q[0] < ROWS && q[1] >= 0 && q[1] < COLS) clearFog(q[0], q[1], true); });
     if (o.x || o.lock) flyTo(brc.left + (o.c + 0.5) * G.cell, brc.top + (o.r + 0.5) * G.cell, $('goals').lastChild, o.x ? '#a5754a' : '#c9ced6');
     burst(p[0], p[1], col, per, 150 + depth * 30); if (depth >= 3 || special) burst(p[0], p[1], '#fff6d6', 1, 220, 2);
@@ -4039,7 +4080,7 @@ function undoSnap(){
 }
 function toolsRender(){
   var box = $('gtools'); if (!box) { box = h('div', {id:'gtools', class:'gtools'}); $('tip').parentNode.insertBefore(box, $('btnInfo')); }
-  clear(box); if (G.duel) return;
+  clear(box); if (G.duel) { duelDock(box); return; }
   var canU = !!UNDO && UNDO.run === G.run && G.undoLeft > 0 && !G.busy && G.open, free = S.freeDay !== dayKey() && !G.def.daily;
   add(box, h('button', {class:'round tool', 'aria-label':'Annuler le dernier coup', title:'Annuler le dernier coup', disabled: !canU, onclick:doUndo}, h('span', {text:'↶'}), h('small', {text: G.undoLeft > 0 ? '1' : '0'})));
   if (free) add(box, h('button', {class:'round tool gold', 'aria-label':'Un coup offert aujourd’hui', title:'Un coup offert aujourd’hui', disabled: G.busy, onclick:doFreeMove}, h('span', {text:'+1'})));
@@ -4181,7 +4222,8 @@ function openCarnet(){
 }
 
 /* ---------- événements : prévenus, et plus fréquents ---------- */
-var EVN = {neige:['❄','Chute de neige'], brume:['🌫','Brume'], toile:['🕸','Toiles'], tornade:['🌪','Tornade']};
+var EVN = {neige:['❄','Chute de neige'], brume:['🌫','Brume'], toile:['🕸','Toiles'], tornade:['🌪','Tornade'], sable:['🏜','Tempête de sable'], maree:['🌊','Marée de sel'], lianes:['🌿','Lianes']};
+var EVSKIN = {ice:'neige', fog:'brume', web:'toile', sand:'sable', tide:'maree', vine:'lianes'};
 function evPlan(){
   G.ev2 = false; G.evTwice = false; if (!G.ev) return;
   G.evAt = Math.floor(G.total * 0.62); G.evTwice = G.total >= 14;
@@ -4250,14 +4292,14 @@ function avEl(w, big){ var e = h('span', {class:'wav' + (big ? ' big' : '')}, h(
 function duelSetup(def){
   ROWS = 5; var w = writerOfDay(), seed = hashStr('duel-' + dayKey()) + (G.retry || 0) * 7919;
   def.goals = [{t:0, need:99999}]; def.obs = null; def.moves = 18;
-  G.duel = {w:w, hpW:300, hpWmax:300, hp:300, hpmax:300, round:1, rng:mulberry(seed), g:newBoard(mulberry(seed + 1), def.K), K:def.K};
+  G.duel = {inv:[DKEYS[Math.floor(Math.random() * DKEYS.length)]], web:{}, fog:{}, w:w, hpW:300, hpWmax:300, hp:300, hpmax:300, round:1, rng:mulberry(seed), g:newBoard(mulberry(seed + 1), def.K), K:def.K};
 }
 function duelHud(){
   var d = G.duel, tz = document.querySelector('#game .teaser'), box = $('duel'), wb = $('wbd');
   if (!box) { box = h('div', {id:'duel', class:'duel', hidden:true}); tz.parentNode.insertBefore(box, tz); }
   $('game').classList.toggle('duelm', !!d); if (wb && !d) wb.remove(); if (!d && $('pbl')) $('pbl').remove();
   $('goals').hidden = !!d; tz.hidden = !!d; box.hidden = !d; $('moves').firstChild.textContent = d ? 'Vos coups' : 'Coups restants'; if (!d) return; $('lvlSub').textContent = 'Duel · 3 coups chacun, 6 manches';
-  if (wb) wb.remove(); wb = h('div', {id:'wbd', class:'wbd'}, h('div', {class:'wbl', text:'🔒 Plateau de ' + d.w.nm + ' · lecture seule'}), h('div', {class:'wro'})); wb.addEventListener('pointerdown', function(ev){ ev.preventDefault(); ev.stopPropagation(); if (G.duel !== d) return; sndNo(); vib([25, 40, 25]); wb.classList.remove('poke'); void wb.offsetWidth; wb.classList.add('poke'); cheer('Pas touche !', 'jouez sur votre plateau, en bas', 2); }); $('boardWrap').insertBefore(wb, board); var pl = $('pbl'); if (pl) pl.remove(); $('boardWrap').insertBefore(h('div', {id:'pbl', class:'pbl'}, h('span', {text:'Votre plateau'})), board); d.ov = wb; d.els = {};
+  if (wb) wb.remove(); wb = h('div', {id:'wbd', class:'wbd'}, h('div', {class:'wbl', text:'🔒 Plateau de ' + d.w.nm + ' · lecture seule'}), h('div', {class:'wro'})); wb.addEventListener('pointerdown', function(ev){ ev.preventDefault(); ev.stopPropagation(); if (G.duel !== d) return; sndNo(); vib([25, 40, 25]); wb.classList.remove('poke'); void wb.offsetWidth; wb.classList.add('poke'); cheer('Pas touche !', 'jouez sur votre plateau, en bas', 2); }); $('boardWrap').insertBefore(wb, board); var pl = $('pbl'); if (pl) pl.remove(); $('boardWrap').insertBefore(h('div', {id:'pbl', class:'pbl'}, h('span', {text:'Votre plateau'})), board); d.ov = wb; d.els = {}; d.webEls = {}; d.fogEls = {}; $('tip').textContent = 'Vos objets : touchez-en un pour piéger son plateau.';
   clear(box);
   add(box, [h('div', {class:'dinfo'},
       h('div', {class:'drow', id:'drowW'}, avEl(d.w), h('div', {class:'dbar'}, h('div', {class:'dnm'}, h('b', {text:d.w.nm}), h('small', {id:'hpWt'})), h('div', {class:'hb w'}, h('u'), h('i')))),
@@ -4285,14 +4327,29 @@ function duelPop(side, dmg){
   var p = h('span', {class:'dpop', text:'−' + dmg}); row.appendChild(p); setTimeout(function(){ p.remove(); }, 900);
 }
 function duelHit(n, depth){
-  var d = G.duel; if (!d || !n) return; var dmg = Math.round(n * (1 + 0.2 * (depth - 1))); d.hpW = Math.max(0, d.hpW - dmg); d.mv = (d.mv || 0) + dmg; duelBars(); duelPop('W', dmg);
+  var d = G.duel; if (!d || !n) return; var dmg = Math.round(n * (1 + 0.2 * (depth - 1)) * 1.15); d.hpW = Math.max(0, d.hpW - dmg); d.mv = (d.mv || 0) + dmg; duelBars(); duelPop('W', dmg);
 }
 function duelPick(d){
-  var mv = listMoves(d.g); if (!mv.length) return null;
+  var wf = function(m){ return !(d.web && (d.web[m[0][0] * COLS + m[0][1]] || d.web[m[1][0] * COLS + m[1][1]])); };
+  var mv = listMoves(d.g).filter(wf);
+  if (!mv.length && d.web && Object.keys(d.web).length) { var wk = +Object.keys(d.web)[0], wr = Math.floor(wk / COLS), wc = wk % COLS; wTear(d, [{r:wr, c:wc}, {r:wr, c:wc}]); mv = listMoves(d.g).filter(wf); }
+  if (!mv.length) return null;
   var sc = mv.map(function(m, i){
     var cp = JSON.parse(JSON.stringify(d.g)), rr = mulberry(777 + i), res = playSwap(cp, m[0], m[1]), tot = 0, dp = 0; while (res && dp < 8) { dp++; tot += res.cleared.length * (1 + 0.2 * (dp - 1)); collapse(cp, rr, d.K, LUCK); res = resolve(cp, null); } return [tot, m];
   }).sort(function(a, b){ return b[0] - a[0]; });
-  var r = d.rng(), ix = r < 0.55 ? 0 : r < 0.85 ? 1 : 2; return sc[Math.min(ix, sc.length - 1)][1];
+  if (d.fog && Object.keys(d.fog).length) sc = sc.filter(function(x, i){ var m = x[1]; return i === sc.length - 1 || !((d.fog[m[0][0] * COLS + m[0][1]] || d.fog[m[1][0] * COLS + m[1][1]]) && Math.random() < 0.6); });
+  var r = d.rng(), ix = r < 0.4 ? 0 : r < 0.75 ? 1 : 2; return sc[Math.min(ix, sc.length - 1)][1];
+}
+function wDraw(d){
+  var k, r, c, e; Object.keys(d.webEls || {}).forEach(function(q){ d.webEls[q].remove(); }); Object.keys(d.fogEls || {}).forEach(function(q){ d.fogEls[q].remove(); }); d.webEls = {}; d.fogEls = {};
+  Object.keys(d.web || {}).forEach(function(k){ r = Math.floor(k / COLS); c = k % COLS; e = h('div', {class:'ink web w' + d.web[k] + ' ev'}); e.style.cssText = 'left:' + (c * G.cell) + 'px;top:' + (r * G.cell) + 'px;width:' + G.cell + 'px;height:' + G.cell + 'px'; d.ov.appendChild(e); d.webEls[k] = e; });
+  Object.keys(d.fog || {}).forEach(function(k){ r = Math.floor(k / COLS); c = k % COLS; e = h('div', {class:'fog'}); e.style.cssText = 'left:' + (c * G.cell + 2) + 'px;top:' + (r * G.cell + 2) + 'px;width:' + (G.cell - 4) + 'px;height:' + (G.cell - 4) + 'px'; d.ov.appendChild(e); d.fogEls[k] = e; });
+}
+function wTear(d, cl){
+  cl.forEach(function(o){ if (o.id === -1) return; var k = o.r * COLS + o.c, e, f;
+    if (d.web && d.web[k]) { d.web[k]--; e = d.webEls && d.webEls[k]; if (d.web[k] <= 0) { delete d.web[k]; if (e) { e.classList.add('gone'); setTimeout(function(){ e.remove(); }, 300); delete d.webEls[k]; } var p = wXY(o.r, o.c); burst(p[0], p[1], '#e9e4f2', 8, 190); } else if (e) e.classList.replace('w2', 'w1'); }
+    if (d.fog && d.fog[k]) { delete d.fog[k]; f = d.fogEls && d.fogEls[k]; if (f) { f.classList.add('gone'); setTimeout(function(){ f.remove(); }, 320); delete d.fogEls[k]; } }
+  });
 }
 function wTile(cell){ var el = h('div', {class:'tile'}, h('div', {class:'face'}, ic('g0', '')), h('span', {class:'pad'}, ic('i-lock', ''))); el.style.width = el.style.height = G.cell + 'px'; tileLook(el, cell); return el; }
 function wXY(r, c){ var o = G.duel && G.duel.ov; return [(o ? o.offsetLeft : 0) + (c + 0.5) * G.cell, (o ? o.offsetTop : 0) + (r + 0.5) * G.cell]; }
@@ -4305,14 +4362,14 @@ function wSync(d, falling){
 }
 function duelLayout(){
   var d = G.duel, wb = $('wbd'); if (!d || !wb) return; d.ov = wb; if (!d.els) d.els = {};
-  wb.style.width = G.cell * COLS + 'px'; var pl = $('pbl'); if (pl) pl.style.width = G.cell * COLS + 'px'; wb.style.height = G.cell * ROWS + 'px'; wb.style.setProperty('--cs', G.cell + 'px'); wSync(d, false);
+  wb.style.width = G.cell * COLS + 'px'; var pl = $('pbl'); if (pl) pl.style.width = G.cell * COLS + 'px'; wb.style.height = G.cell * ROWS + 'px'; wb.style.setProperty('--cs', G.cell + 'px'); wSync(d, false); wDraw(d);
 }
 function turnBanner(txt, kind, sub){
   var w = $('boardWrap'); if (!w) return; var old = w.querySelector('.tbanner'); if (old) old.remove();
   var el = h('div', {class:'tbanner ' + (kind || 'p')}, h('b', {text:txt}), sub ? h('small', {text:sub}) : null); w.appendChild(el); setTimeout(function(){ el.remove(); }, 1500);
 }
 async function duelWriter(run){
-  var d = G.duel, alive = function(){ return G.open && G.run === run; }, i;
+  var d = G.duel, alive = function(){ return G.open && G.run === run; }, i, inkN = 0;
   $('wbd').classList.add('act'); $('board').classList.add('dim'); $('drowW').classList.add('act'); $('drowP').classList.remove('act');
   $('dturn').textContent = 'Tour de ' + d.w.nm; $('dturn').className = 'dturn w'; turnBanner('⚔ Tour de ' + d.w.nm, 'w', want + ' coups'); duelSay(pickOf(DTURN), 2400); tone(220, 0.25, 0.07, 'sawtooth');
   await sleep(1100);
@@ -4327,7 +4384,7 @@ async function duelWriter(run){
     put(ea, b[0], b[1]); put(eb, a[0], a[1]); tone(520, 0.07, 0.04, 'sine'); await sleep(170); ea.style.outline = eb.style.outline = ''; ea.style.zIndex = eb.style.zIndex = '';
     var res = playSwap(d.g, a, b), tot = 0, dp = 0; if (!res) { put(ea, a[0], a[1]); put(eb, b[0], b[1]); continue; } played++;
     while (res && dp < 16) {
-      dp++; var n = res.cleared.length; tot += n * (1 + 0.2 * (dp - 1));
+      dp++; var n = res.cleared.length, nn = res.cleared.filter(function(o){ return !o.ink; }).length; inkN += n - nn; tot += nn * (1 + 0.2 * (dp - 1)); wTear(d, res.cleared);
       res.cleared.forEach(function(o){ var el = d.els[o.id], p = wXY(o.r, o.c); if (el) el.classList.add('pop'); burst(p[0], p[1], '#ffffff', 5, 170 + dp * 25); });
       (res.spawned || []).forEach(function(sp){ var cell = d.g[sp.r][sp.c], el = cell && d.els[cell.id]; if (el) { tileLook(el, cell); el.classList.add('born'); } var p = wXY(sp.r, sp.c); ringFx(p[0], p[1], '#ffd66e', 220); });
       var sp0 = (res.effects || []).filter(function(f){ return f.k && f.k !== 'wave' && f.k !== 'all'; }).length;
@@ -4336,22 +4393,91 @@ async function duelWriter(run){
       await sleep(190);
       collapse(d.g, d.rng, d.K, LUCK); wSync(d, true); await sleep(210); res = resolve(d.g, null);
     }
-    var dmg = Math.round(tot * 0.85); d.hp = Math.max(0, d.hp - dmg); duelBars(); duelPop('P', dmg); bigDmg('−' + dmg + ' PV', dmg >= 45 ? 2 : dmg >= 20 ? 1 : 0); hudHit($('drowP')); tone(196, 0.12, 0.06, 'sawtooth'); vib([15]); if (dmg >= 14) shake(3);
+    if (inkN) { cheer('✒ ' + (inkN > 1 ? inkN + ' pièces tachées' : 'Une pièce tachée'), 'aucun dégât', 2); inkN = 0; }
+    var dmg = Math.round(tot * 0.7); d.hp = Math.max(0, d.hp - dmg); duelBars(); duelPop('P', dmg); bigDmg('−' + dmg + ' PV', dmg >= 45 ? 2 : dmg >= 20 ? 1 : 0); hudHit($('drowP')); tone(196, 0.12, 0.06, 'sawtooth'); vib([15]); if (dmg >= 14) shake(3);
     if (dmg >= 45) duelSay(pickOf(DBIG), 2200);
     await sleep(320); if (d.hp <= 0) break;
   }
-  var sg = 0, rs; while (sg++ < 20 && (rs = resolve(d.g, null))) { rs.cleared.forEach(function(o){ var el = d.els[o.id]; if (el) el.classList.add('pop'); }); await sleep(180); collapse(d.g, d.rng, d.K, LUCK); wSync(d, true); await sleep(200); }
+  var sg = 0, rs; while (sg++ < 20 && (rs = resolve(d.g, null))) { wTear(d, rs.cleared); rs.cleared.forEach(function(o){ var el = d.els[o.id]; if (el) el.classList.add('pop'); }); await sleep(180); collapse(d.g, d.rng, d.K, LUCK); wSync(d, true); await sleep(200); }
   if (!listMoves(d.g).length) { shuffleBoard(d.g, d.rng); sg = 0; while (sg++ < 20 && (rs = resolve(d.g, null))) { collapse(d.g, d.rng, d.K, LUCK); } } wSync(d, false); $('wbd').classList.remove('act'); $('board').classList.remove('dim'); $('drowW').classList.remove('act'); return alive();
+}
+
+/* ---------- arsenal du duel : lancer des événements sur son plateau ---------- */
+var DIT = {
+  ink:{nm:'Encrier', em:'✒', col:'#7b55d6', s:'6 pièces tachées : elles ne lui rapportent rien', say:['Mon encre ! Mes plus belles lignes !', 'Vous osez tacher mon manuscrit ?']},
+  web:{nm:'Toiles', em:'🕸', col:'#c9c2dd', s:'5 pièces prises au piège', say:['Ces toiles… je suis englué !', 'Qui a lâché les araignées ?']},
+  frost:{nm:'Givre', em:'❄', col:'#8fd3ff', s:'6 pièces gelées', say:['Brrr… mes pièces !', 'Quel froid de loup !']},
+  fog:{nm:'Brume', em:'🌫', col:'#dfe8ee', s:'il n’y voit plus clair', say:['Je n’y vois plus rien !', 'Où sont mes pièces ?']},
+  debris:{nm:'Gravats', em:'🧱', col:'#d7b98a', s:'4 caisses encombrent son plateau', say:['Des gravats ?! Chez moi ?!', 'Quel désordre…']},
+  sand:{nm:'Sable', em:'🏜', col:'#e5b560', s:'lignes décalées, zones aveuglées', say:['Du sable partout !', 'Mes lignes ! Elles glissent !']}
+};
+var DKEYS = Object.keys(DIT);
+function duelDock(box){
+  var d = G.duel; if (!d) return;
+  for (var i = 0; i < 3; i++) { var k = d.inv[i]; if (k) { var it = DIT[k]; add(box, h('button', {class:'round tool ditem', style:'--dc:' + it.col, 'aria-label':it.nm + ' : ' + it.s, title:it.nm + ' : ' + it.s, disabled: G.busy || !(G.moves > 0), onclick:(function(i){ return function(){ duelUse(i); }; })(i)}, h('span', {text:it.em}), h('small', {text:it.nm}))); } else add(box, h('div', {class:'round tool ditem empty'}, h('span', {text:'·'}))); }
+}
+function duelGrant(){
+  var d = G.duel; if (!d || d.inv.length >= 3) return; var k, tr = 0; do { k = DKEYS[Math.floor(Math.random() * DKEYS.length)]; } while (tr++ < 6 && d.inv.indexOf(k) >= 0);
+  d.inv.push(k); toolsRender(); cheer('Nouvel objet : ' + DIT[k].em + ' ' + DIT[k].nm, 'touchez-le pour piéger son plateau', 2); tone(880, 0.15, 0.06, 'triangle'); tone(1175, 0.2, 0.05, 'triangle', 0.1); vib([20, 30, 20]);
+  var b = document.querySelectorAll('#gtools .ditem:not(.empty)'); if (b.length) { var last = b[d.inv.length - 1]; if (last) { last.classList.add('new'); setTimeout(function(){ last.classList.remove('new'); }, 1200); } }
+}
+function wPick(d, n, pred){ var pool = [], r, c, cl; for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) { cl = d.g[r][c]; if (cl && pred(cl, r, c)) pool.push([r, c, cl]); } pool.sort(function(){ return Math.random() - 0.5; }); return pool.slice(0, n); }
+async function duelUse(idx){
+  var d = G.duel; if (!d || G.busy || !(G.moves > 0) || !G.open || d.hpW <= 0) return; var k = d.inv[idx]; if (!k) return; var it = DIT[k], run = G.run, alive = function(){ return G.open && G.run === run; };
+  G.busy = true; clearTimeout(G.hintT); clearHint(); select(null); var btn = document.querySelectorAll('#gtools .ditem')[idx], from = btn ? btn.getBoundingClientRect() : null; d.inv.splice(idx, 1); toolsRender();
+  turnBanner('✦ ' + it.nm.toUpperCase() + ' !', 'p', it.s); tone(523, 0.12, 0.07, 'triangle'); tone(784, 0.2, 0.06, 'triangle', 0.08);
+  var wr = $('wbd').getBoundingClientRect(), fl = h('div', {class:'ditfly', text:it.em}); fl.style.cssText = 'left:' + ((from ? from.left + from.width / 2 : wr.left + wr.width / 2) - 22) + 'px;top:' + ((from ? from.top + from.height / 2 : wr.top + wr.height) - 22) + 'px;--dc:' + it.col; document.body.appendChild(fl);
+  if (fl.animate) { var dx = wr.left + wr.width / 2 - (from ? from.left + from.width / 2 : wr.left + wr.width / 2), dy = wr.top + wr.height / 2 - (from ? from.top + from.height / 2 : wr.top + wr.height); var an = fl.animate([{transform:'translate(0,0) scale(1)'}, {transform:'translate(' + dx * 0.5 + 'px,' + (dy * 0.5 - 40) + 'px) scale(1.7) rotate(160deg)', offset:.5}, {transform:'translate(' + dx + 'px,' + dy + 'px) scale(2.2) rotate(360deg)'}], {duration:620, easing:'ease-in'}); await an.finished.catch(function(){}); }
+  fl.remove(); if (!alive()) return; shake(4); vib([20, 20, 40]);
+  var q, i;
+  if (k === 'ink') { q = wPick(d, 6, function(cl){ return !cl.sp && !cl.x && !cl.lock && !cl.gift && cl.t >= 0 && !cl.ink; }); q.forEach(function(s, i){ setTimeout(function(){ if (!alive()) return; s[2].ink = 1; var el = d.els[s[2].id]; if (el) { tileLook(el, s[2]); el.classList.add('born'); } var p = wXY(s[0], s[1]); ringFx(p[0], p[1], '#7b55d6', 260); burst(p[0], p[1], '#3a2466', 12, 220, 3); tone(180 + i * 25, 0.2, 0.06, 'sine'); }, i * 110); }); await sleep(q.length * 110 + 450); }
+  else if (k === 'frost') { q = wPick(d, 6, function(cl){ return !cl.sp && !cl.x && !cl.lock && !cl.gift && cl.t >= 0 && !cl.ink; }); q.forEach(function(s, i){ setTimeout(function(){ if (!alive()) return; s[2].lock = 2; s[2].ev = true; var el = d.els[s[2].id]; if (el) { tileLook(el, s[2]); el.classList.add('born'); } var p = wXY(s[0], s[1]); ringFx(p[0], p[1], '#bfefff', 300); burst(p[0], p[1], '#dff6ff', 10, 220); tone(1568 + i * 150, 0.18, 0.05, 'triangle'); }, i * 110); }); await sleep(q.length * 110 + 450); }
+  else if (k === 'debris') { q = wPick(d, 4, function(cl){ return !cl.sp && !cl.x && !cl.lock && !cl.gift && cl.t >= 0 && !cl.ink; }); q.forEach(function(s, i){ setTimeout(function(){ if (!alive()) return; s[2].t = -2; s[2].x = true; var el = d.els[s[2].id]; if (el) { tileLook(el, s[2]); el.classList.add('born'); } var p = wXY(s[0], s[1]); ringFx(p[0], p[1], '#d7b98a', 240); burst(p[0], p[1], '#a5754a', 12, 240); tone(150 + i * 25, 0.2, 0.07, 'square'); }, i * 140); }); await sleep(q.length * 140 + 450); }
+  else if (k === 'web') { q = wPick(d, 5, function(cl, r, c){ return !d.web[r * COLS + c]; }); q.forEach(function(s, i){ setTimeout(function(){ if (!alive()) return; d.web[s[0] * COLS + s[1]] = 2; wDraw(d); var e = d.webEls[s[0] * COLS + s[1]]; if (e) e.classList.add('spawn'); var p = wXY(s[0], s[1]); ringFx(p[0], p[1], '#ffffff', 240); tone(247 + i * 30, 0.3, 0.06, 'sine'); }, i * 120); }); await sleep(q.length * 120 + 450); }
+  else if (k === 'fog') { q = wPick(d, 9, function(cl, r, c){ return !d.fog[r * COLS + c]; }); q.forEach(function(s, i){ setTimeout(function(){ if (!alive()) return; d.fog[s[0] * COLS + s[1]] = 'e'; wDraw(d); var p = wXY(s[0], s[1]); ringFx(p[0], p[1], '#dfe8ee', 240); tone(196 + i * 35, 0.3, 0.05, 'sine'); }, i * 90); }); await sleep(q.length * 90 + 450); }
+  else if (k === 'sand') {
+    var info = sandShift(d.g, 2, function(r, c){ return !!d.web[r * COLS + c]; });
+    if (info) { info.rows.forEach(function(r){ var st = h('div', {class:'sandstreak'}); st.style.cssText = 'top:' + (r * G.cell) + 'px;height:' + G.cell + 'px'; d.ov.appendChild(st); setTimeout(function(){ st.remove(); }, 1100); for (var c = 0; c < COLS; c++) { var el = d.els[d.g[r][c].id]; if (el) { el.classList.add('sandrow'); (function(el){ setTimeout(function(){ el.classList.remove('sandrow'); }, 900); })(el); } } }); tone(180, 0.9, 0.06, 'sawtooth'); await sleep(250); if (!alive()) return; wSync(d, false); await sleep(850); if (!alive()) return; }
+    var fk = fogZones(d.fog, 1); wDraw(d); fk.forEach(function(kk, i){ var p = wXY(Math.floor(kk / COLS), kk % COLS); ringFx(p[0], p[1], '#e5c07a', 220); }); tone(220, 0.5, 0.06, 'sine'); await sleep(500);
+    var sg = 0, rs; while (sg++ < 10 && (rs = resolve(d.g, null))) { collapse(d.g, d.rng, d.K, LUCK); } wSync(d, true);
+  }
+  if (!alive()) return; duelSay(it.say[Math.floor(Math.random() * it.say.length)], 2400); await sleep(500); if (!alive()) return;
+  G.busy = false; toolsRender(); armHint();
+}
+/* tempête de sable : décale des lignes entières et aveugle des zones */
+function rotRow(arr, k){ var n = arr.length, o = new Array(n), i; for (i = 0; i < n; i++) o[(((i + k) % n) + n) % n] = arr[i]; return o; }
+function sandShift(g, nRows, fixedAt){
+  var cand = [], r, c, cl;
+  for (r = 0; r < ROWS; r++) { var ok = true; for (c = 0; c < COLS; c++) { cl = g[r][c]; if (!cl || cl.lock || cl.x || cl.t < 0 || fixedAt(r, c)) { ok = false; break; } } if (ok) cand.push(r); }
+  cand.sort(function(){ return Math.random() - 0.5; }); var rows = cand.slice(0, nRows); if (!rows.length) return null;
+  var ks = [3, -3, 4, -4, 2, -2, 5, -5, 1, -1], k = 3, i, good = false;
+  for (i = 0; i < ks.length && !good; i++) { var test = JSON.parse(JSON.stringify(g)); rows.forEach(function(rr, ri){ test[rr] = rotRow(test[rr], ri % 2 ? -ks[i] : ks[i]); }); if (!findRuns(test).length) { k = ks[i]; good = true; } }
+  rows.forEach(function(rr, ri){ g[rr] = rotRow(g[rr], ri % 2 ? -k : k); });
+  return {rows:rows, k:Math.abs(k)};
+}
+function fogZones(map, nZ){
+  var keys = [], z, rr, cc, r0, c0, kk; for (z = 0; z < nZ; z++) { r0 = Math.floor(Math.random() * (ROWS - 1)); c0 = Math.floor(Math.random() * (COLS - 2)); for (rr = r0; rr < r0 + 2; rr++) for (cc = c0; cc < c0 + 3; cc++) { kk = rr * COLS + cc; if (!map[kk]) { map[kk] = 'e'; keys.push(kk); } } } return keys;
+}
+async function stormPlayer(nRows, nZones, run){
+  var alive = function(){ return G.open && G.run === run; };
+  var info = sandShift(G.g, nRows, function(r, c){ return webAt(r, c); });
+  board.classList.add('sandst'); tone(160, 1.0, 0.07, 'sawtooth'); tone(240, 0.9, 0.04, 'sawtooth', 0.2);
+  if (info) { info.rows.forEach(function(r){ var st = h('div', {class:'sandstreak'}); st.style.cssText = 'top:' + (r * G.cell) + 'px;height:' + G.cell + 'px'; board.appendChild(st); setTimeout(function(){ st.remove(); }, 1100); for (var c = 0; c < COLS; c++) { var el = G.els[G.g[r][c].id]; if (el) { el.classList.add('sandrow'); (function(el){ setTimeout(function(){ el.classList.remove('sandrow'); }, 900); })(el); } } });
+    await sleep(250); if (!alive()) return false; syncBoard(false); shake(3); await sleep(900); if (!alive()) return false; }
+  var fk = fogZones(G.fog, nZones); drawFog(); fk.forEach(function(k, i){ setTimeout(function(){ evReveal([k], '#e5c07a'); }, i * 60); }); tone(220, 0.6, 0.06, 'sine'); await sleep(600 + Math.min(600, fk.length * 40));
+  board.classList.remove('sandst'); return alive();
 }
 var DEVT = [
   {k:'ink', nm:'ENCRE', say:['Un peu d’encre sur votre copie.', 'Je tache, vous essuyez.', 'Ma plume déborde !']},
   {k:'web', nm:'TOILES', say:['Prenez garde aux toiles.', 'Restez donc un peu.', 'Pièces prises au piège.']},
   {k:'frost', nm:'GIVRE', say:['Un vent glacé sur vos pièces.', 'Rien ne bouge plus.']},
   {k:'fog', nm:'BRUME', say:['Voyez-vous encore clair ?', 'La brume tombe sur vos lignes.']},
-  {k:'debris', nm:'DÉBRIS', say:['Des gravats pour la peine.', 'Voilà de quoi vous encombrer.']}
+  {k:'debris', nm:'DÉBRIS', say:['Des gravats pour la peine.', 'Voilà de quoi vous encombrer.']},
+  {k:'sand', nm:'TEMPÊTE DE SABLE', say:['Le sable efface les lignes.', 'Tout glisse, tout se perd.']}
 ];
 async function duelEvent(run){
-  var d = G.duel, alive = function(){ return G.open && G.run === run; }, ev = DEVT[Math.floor(d.rng() * DEVT.length)], n = 3 + Math.min(4, d.round), spots = [], t, r, c, cell;
+  var d = G.duel, alive = function(){ return G.open && G.run === run; }, ev = DEVT[Math.floor(d.rng() * DEVT.length)], n = 3 + Math.min(3, d.round - 1), spots = [], t, r, c, cell;
+  if (ev.k === 'sand') { turnBanner('⚔ ' + d.w.nm + ' lance : ' + ev.nm, 'w', '2 lignes glissent · des zones s’aveuglent'); duelSay(ev.say[Math.floor(Math.random() * ev.say.length)], 2400); tone(147, 0.4, 0.09, 'sawtooth'); shake(4); await sleep(800); if (!alive()) return false; return await stormPlayer(2, 1, run); }
   for (t = 0; t < 300 && spots.length < n; t++) { r = Math.floor(Math.random() * ROWS); c = Math.floor(Math.random() * COLS); cell = G.g[r][c]; var k = r * COLS + c; if (!cell || spots.some(function(s){ return s[0] === r && s[1] === c; })) continue;
     if (ev.k === 'web' ? !G.ink[k] : ev.k === 'fog' ? !G.fog[k] : ev.k === 'ink' ? (!cell.ink && !cell.sp && !cell.x && !cell.lock && cell.t >= 0) : (!cell.sp && !cell.x && !cell.lock && !cell.gift && cell.t >= 0 && !cell.ink)) spots.push([r, c, cell, k]); }
   if (!spots.length) return alive();
@@ -4366,13 +4492,13 @@ async function duelEvent(run){
   await sleep(spots.length * 130 + 500); return alive();
 }
 async function duelAfter(run){
-  var d = G.duel; if (d.mv >= 50 && d.hpW > 0) { d.stun = true; turnBanner('💫 ' + d.w.nm + ' est sonné !', 'p', 'il perdra un coup'); } if (d.mv >= 35 && d.hpW > 0) duelSay(pickOf(DHURT), 2200); else if (!d.lowSaid && d.hpW > 0 && d.hpW / d.hpWmax < 0.25) { d.lowSaid = true; duelSay(pickOf(DLOW), 2600); } d.mv = 0;
+  var d = G.duel; if (d.mv >= 50 && d.hpW > 0) { d.stun = true; turnBanner('💫 ' + d.w.nm + ' est sonné !', 'p', 'il perdra un coup'); } if (d.mv >= 35 && d.hpW > 0) duelSay(pickOf(DHURT), 2200); else if (!d.lowSaid && d.hpW > 0 && d.hpW / d.hpWmax < 0.25) { d.lowSaid = true; duelSay(pickOf(DLOW), 2600); } if (d.mv >= 16 && d.hpW > 0) duelGrant(); d.mv = 0;
   if (d.hpW <= 0) { await duelEnd(run, true); return false; }
   if (G.moves > 0) { if (!pmoves().length) { var sh0 = 0; while (!pmoves().length && sh0++ < 8) shuffleBoard(G.g, G.rng); syncBoard(false); } $('dturn').textContent = 'Votre tour · ' + G.moves + ' coup' + (G.moves > 1 ? 's' : ''); $('dturn').className = 'dturn p'; return true; }
   if (!(await duelWriter(run))) return false;
   if (d.hp <= 0) { await duelEnd(run, false); return false; }
   if (d.hp > 0 && !(await duelEvent(run))) return false;
-  d.round++;
+  d.round++; if ((d.round === 3 || d.round === 5) && d.inv.length < 2) duelGrant();
   if (d.round > 6) { await duelEnd(run, d.hp / d.hpmax >= d.hpW / d.hpWmax); return false; }
   G.moves = 3; renderHud(); $('drowP').classList.add('act'); $('dturn').textContent = 'Votre tour · 3 coups'; $('dturn').className = 'dturn p'; turnBanner('✒ À vous de jouer', 'p', 'manche ' + d.round + ' sur 6 · 3 coups'); tone(659, 0.2, 0.06, 'triangle');
   var sh = 0; while (!pmoves().length && sh++ < 8) shuffleBoard(G.g, G.rng); syncBoard(false);
@@ -4389,7 +4515,7 @@ async function duelEnd(run, won){
 function duelIntro(){
   return new Promise(function(res){
     var d = G.duel, line = (G.retry || 0) > 0 ? pickOf(DREV) : d.w.taunt;
-    var ov = h('div', {class:'duint'}, h('small', {text:'Un auteur vous défie'}), h('div', {class:'dboom'}, h('b', {text:d.w.nm.toUpperCase()})), h('div', {class:'dav'}, avEl(d.w, true)), h('p', {class:'dtaunt', text:'« ' + line + ' »'}), h('div', {class:'dvs2'}, h('span', {class:'l', text:S.name || 'Vous'}), h('span', {class:'vs', text:'VS'}), h('span', {class:'r', text:d.w.nm})), h('p', {class:'rules', text:'3 coups chacun · 6 manches · sa grille en haut, la vôtre en bas'}), h('span', {class:'iskip', text:'Touchez pour passer'}));
+    var ov = h('div', {class:'duint'}, h('small', {text:'Un auteur vous défie'}), h('div', {class:'dboom'}, h('b', {text:d.w.nm.toUpperCase()})), h('div', {class:'dav'}, avEl(d.w, true)), h('p', {class:'dtaunt', text:'« ' + line + ' »'}), h('div', {class:'dvs2'}, h('span', {class:'l', text:S.name || 'Vous'}), h('span', {class:'vs', text:'VS'}), h('span', {class:'r', text:d.w.nm})), h('p', {class:'rules', text:'3 coups chacun · 6 manches · gagnez des objets pour piéger son plateau'}), h('span', {class:'iskip', text:'Touchez pour passer'}));
     document.body.appendChild(ov); setTimeout(function(){ if (!ov.parentNode) return; var f = h('div', {class:'dclash'}); ov.appendChild(f); shake(8); tone(98, 0.3, 0.14, 'square'); tone(196, 0.2, 0.1, 'sawtooth', 0.02); vib([30, 30, 70]); setTimeout(function(){ f.remove(); }, 520); }, 1300); tone(110, 0.5, 0.12, 'sawtooth'); tone(196, 0.3, 0.08, 'square', 0.05); shake(6); vib([40, 30, 80]);
     var done = false; function end(){ if (done) return; done = true; ov.classList.add('out'); setTimeout(function(){ ov.remove(); res(); }, 350); } ov.addEventListener('pointerdown', function(e){ e.preventDefault(); e.stopPropagation(); end(); }); setTimeout(end, 4800);
   });
@@ -4531,7 +4657,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797603817', dpShown = false;
+var BUILD = '1797605052', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
