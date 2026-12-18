@@ -1263,6 +1263,8 @@ details.more[open] summary::after{content:" ▴"}
 .ev-sable .evic{background:linear-gradient(#f0c878,#b8863a)}.ev-maree .evic{background:linear-gradient(#8fd6e6,#3b8aa8)}.ev-lianes .evic{background:linear-gradient(#8fdc7a,#3a7a30)}
 #board.tidal{box-shadow:0 0 0 3px #7fc6d9,0 0 24px #7fc6d9aa}
 .ink.web.nosp::after{display:none !important}
+
+.spoff{position:absolute;z-index:60;font-size:24px;pointer-events:none;filter:drop-shadow(0 2px 3px #000)}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
@@ -3431,6 +3433,13 @@ function inkContagion(){
   Object.keys(G.ink).forEach(function(k){ if (G.ink[k] !== 1 || G.inkE[k]) return; var r = Math.floor(k / COLS), c = k % COLS, cell = G.g[r][c]; if (!cell || cell.ink || cell.sp || cell.x || cell.lock || cell.t < 0) return; cell.ink = 1; cell.inkSp = 0; var el = G.els[cell.id]; if (el) { tileLook(el, cell); el.classList.add('born'); } n++; var q = cellXY(r, c); ringFx(q[0], q[1], '#7b55d6', 240); });
   if (n) { tone(150, 0.3, 0.07, 'sine'); cheer('L’encre colle', 'elle gagne ' + n + ' pièce' + (n > 1 ? 's' : ''), 2); }
 }
+function spiderOff(p){
+  var sp = h('div', {class:'spoff', text:'🕷'}); sp.style.left = (p[0] - 12) + 'px'; sp.style.top = (p[1] - 12) + 'px'; $('boardWrap').appendChild(sp);
+  var dx = (Math.random() < 0.5 ? -1 : 1) * (70 + Math.random() * 60); if (sp.animate) sp.animate([{transform:'translate(0,0) scale(1) rotate(0)', opacity:1}, {transform:'translate(' + dx * 0.5 + 'px,-46px) scale(1.5) rotate(200deg)', opacity:1, offset:.45}, {transform:'translate(' + dx + 'px,90px) scale(.6) rotate(420deg)', opacity:0}], {duration:900, easing:'ease-in'}); setTimeout(function(){ sp.remove(); }, 950);
+  tone(660, 0.1, 0.05, 'square'); tone(440, 0.15, 0.05, 'square', 0.08);
+  var left = Object.keys(G.ink).filter(function(q){ return !G.inkE[q] && !G.webNS[q]; }).length;
+  cheer(left ? 'L’araignée s’enfuit' : 'Plus aucune araignée', left ? 'cette toile ne s’étendra plus' : 'les toiles ne s’étendent plus', 2);
+}
 function webSpread(){
   if (!G.def.obs || G.def.obs.kind !== 'web' || G.used % 6 !== 0 || goalsMet()) return;
   var all = Object.keys(G.ink).filter(function(k){ return !G.inkE[k]; }), keys = all.filter(function(k){ return !G.webNS[k]; }); if (!keys.length || all.length >= G.def.obs.n + 2) return;
@@ -3744,8 +3753,8 @@ async function showClearOne(res, depth, quick, cont){
     var p = cellXY(o.r, o.c), col = o.x ? '#a5754a' : o.t >= 0 ? TCOL[o.t] : '#ffd66e', ikey = o.r * COLS + o.c; sx += p[0]; sy += p[1];
     if (o.sp === 'p') { burst(p[0], p[1], '#e6f6ff', 30, 340, 3); burst(p[0], p[1], '#ffffff', 14, 260, 2); ringFx(p[0], p[1], '#bfe4ff', 380); tone(1568, 0.3, 0.07, 'triangle'); tone(2093, 0.25, 0.05, 'sine', 0.05); vib([30, 20, 60]); }
     if (o.ink) { burst(p[0], p[1], '#5a3aa8', 12, 220, 2); ringFx(p[0], p[1], '#7b55d6', 200); tone(300, 0.12, 0.06, 'sine'); if (G.def.obs && G.def.obs.kind === 'ink') flyTo(brc.left + (o.c + 0.5) * G.cell, brc.top + (o.r + 0.5) * G.cell, $('goals').lastChild, '#3a2466'); }
-    if (G.ink[ikey] > 1) { G.ink[ikey]--; var we = G.inkEls[ikey]; if (we) { we.classList.remove('w2'); we.classList.add('w1'); } burst(p[0], p[1], '#e9e4f2', 8, 190); tone(330, 0.1, 0.06, 'triangle'); }
-    else if (G.ink[ikey]) { var wasE = G.inkE[ikey], hadSp = !wasE && !G.webNS[ikey] && G.def.obs && G.def.obs.kind === 'web' && !G.duel && !G.boss; if (wasE || (G.def.obs && G.def.obs.kind === 'web')) cntInc('webs'); delete G.ink[ikey]; delete G.inkE[ikey]; delete G.webNS[ikey]; if (hadSp && !Object.keys(G.ink).some(function(q){ return !G.inkE[q] && !G.webNS[q]; })) setTimeout(function(){ cheer('Plus d’araignée', 'les toiles ne s’étendent plus', 2); }, 350); var ie = G.inkEls[ikey]; if (ie) { ie.classList.add('gone'); (function(ie){ setTimeout(function(){ ie.remove(); }, 300); })(ie); delete G.inkEls[ikey]; } burst(p[0], p[1], '#3a2466', 8, 190); if (!wasE && !G.duel && !G.boss) flyTo(brc.left + (o.c + 0.5) * G.cell, brc.top + (o.r + 0.5) * G.cell, $('goals').lastChild, '#3a2466'); }
+    if (G.ink[ikey] > 1) { G.ink[ikey]--; var we = G.inkEls[ikey]; if (we) { we.classList.remove('w2'); we.classList.add('w1'); } burst(p[0], p[1], '#e9e4f2', 8, 190); tone(330, 0.1, 0.06, 'triangle'); if (G.def.obs && G.def.obs.kind === 'web' && !G.inkE[ikey] && !G.webNS[ikey] && !G.duel && !G.boss) { G.webNS[ikey] = 1; spiderOff(p); } }
+    else if (G.ink[ikey]) { var wasE = G.inkE[ikey], hadSp = !wasE && !G.webNS[ikey] && G.def.obs && G.def.obs.kind === 'web' && !G.duel && !G.boss; if (wasE || (G.def.obs && G.def.obs.kind === 'web')) cntInc('webs'); delete G.ink[ikey]; delete G.inkE[ikey]; delete G.webNS[ikey]; var ie = G.inkEls[ikey]; if (ie) { ie.classList.add('gone'); (function(ie){ setTimeout(function(){ ie.remove(); }, 300); })(ie); delete G.inkEls[ikey]; } burst(p[0], p[1], '#3a2466', 8, 190); if (!wasE && !G.duel && !G.boss) flyTo(brc.left + (o.c + 0.5) * G.cell, brc.top + (o.r + 0.5) * G.cell, $('goals').lastChild, '#3a2466'); }
     [[o.r, o.c], [o.r - 1, o.c], [o.r + 1, o.c], [o.r, o.c - 1], [o.r, o.c + 1]].forEach(function(q){ if (q[0] >= 0 && q[0] < ROWS && q[1] >= 0 && q[1] < COLS) clearFog(q[0], q[1], true); });
     if (o.x || o.lock) flyTo(brc.left + (o.c + 0.5) * G.cell, brc.top + (o.r + 0.5) * G.cell, $('goals').lastChild, o.x ? '#a5754a' : '#c9ced6');
     burst(p[0], p[1], col, per, 150 + depth * 30); if (depth >= 3 || special) burst(p[0], p[1], '#fff6d6', 1, 220, 2);
@@ -4657,7 +4666,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797605052', dpShown = false;
+var BUILD = '1797605386', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
