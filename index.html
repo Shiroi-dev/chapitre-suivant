@@ -1239,6 +1239,10 @@ details.more[open] summary::after{content:" ▴"}
 @keyframes lpg{0%{transform:scaleX(0);transform-origin:left}100%{transform:scaleX(1);transform-origin:left}}
 .lenc{font-style:italic}
 .lslam{background:linear-gradient(90deg,#0000,#000000d0 20%,#000000d0 80%,#0000);padding:16px 0}.lslam b{color:#fff;font-size:36px}
+
+/* reprise de partie */
+.resume{margin:0 0 10px;text-align:center}.resumebtn{display:flex;flex-direction:column;gap:2px;align-items:center;width:100%;margin-bottom:6px}.resumebtn small{font:600 12px system-ui;opacity:.85}
+.resume .meta{display:block;opacity:.75;font-size:11.5px}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
@@ -2232,7 +2236,14 @@ function playCard(){
   var ns = nextStop(), nb = ns.st.books.filter(function(k){ return !isOpen(k); }).length, bk = S.book ? book(S.book) : null;
   return h('div', {class:'card play'}, h('div', {class:'eyebrow', text: bk ? 'Le jeu de votre livre' : 'Le voyage'}), h('h3', {text:'Niveau ' + S.level + (S.level % 5 === 0 ? ' · boss' : '')}),
     h('p', {text: (bk ? 'Chaque partie dévoile une phrase de « ' + bk.t + ' ». ' : '') + (S.insp ? 'Votre lecture vous offre ' + plural(Math.min(3, S.insp), 'pièce spéciale', 'pièces spéciales') + '. ' : '') + 'Prochaine escale : ' + ns.st.n + ', dans ' + plural(ns.left, 'niveau', 'niveaux') + (nb ? ' (' + plural(nb, 'livre', 'livres') + ' à débloquer).' : '.')}),
-    h('div', {class:'row'}, h('button', {class:'btn big', onclick:function(){ startLevel(false); }, text: S.level > 1 ? 'Reprendre · niveau ' + S.level : 'Jouer'}), h('button', {class:'btn ghost', onclick:function(){ goTab('map'); }, text:'Voir la carte'})));
+    runBlock(),
+    h('div', {class:'row'}, h('button', {class:'btn big' + (runOk() ? ' ghost' : ''), onclick:function(){ startLevel(false); }, text: runOk() ? (S.level > 1 ? 'Nouvelle partie · niveau ' + S.level : 'Nouvelle partie') : S.level > 1 ? 'Reprendre · niveau ' + S.level : 'Jouer'}), h('button', {class:'btn ghost', onclick:function(){ goTab('map'); }, text:'Voir la carte'})));
+}
+function runOk(){ return typeof runValid === 'function' && runValid(S.cur); }
+function runBlock(){
+  if (!runOk()) return null; var c = S.cur, nm = c.sp ? 'Défi du livre' : 'Niveau ' + c.def.n + (c.def.boss ? ' · boss' : '') + (c.rp ? ' · rejeu' : '');
+  return h('div', {class:'resume'}, h('button', {class:'btn big resumebtn', onclick:function(){ resumeRun(); }}, h('span', {text:'▶ Reprendre la partie en cours'}), h('small', {text: nm + ' · ' + plural(c.mv, 'coup restant', 'coups restants')})),
+    h('small', {class:'meta', text:'Lancer une nouvelle partie remplace celle-ci (le défi du jour, lui, la garde).'}));
 }
 function recordsCard(){ if (!Object.keys(S.best || {}).length) return null; return h('button', {class:'btn ghost small recbtn', onclick:function(){ openRecords(false); }, text:'Mes records et niveaux à parfaire'}); }
 function openRecords(onlyLeft){
@@ -2952,7 +2963,7 @@ function starMoment(reason, n){
 }
 function goalDone(i){ var chip = $('goals').children[i]; if (!chip) return; bump(chip); sparkle(chip, 12, ['#ffd66e', '#ffffff', '#7be0a8']); tone(988, 0.2, 0.09, 'triangle'); tone(1319, 0.3, 0.09, 'triangle', 0.09); }
 function wave(){ if (calm()) return; for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) { var cell = G.g[r][c], el = cell && G.els[cell.id]; if (el && el.firstChild.animate) el.firstChild.animate([{transform:'translateY(0) scale(1)'}, {transform:'translateY(-34%) scale(1.08)'}, {transform:'translateY(0) scale(1)'}], {duration: 380, delay: (c + r) * 38, easing: 'ease-out'}); } }
-function startLevel(daily, special, replay){
+function startLevel(daily, special, replay, snap){
   cleanFx(); G.finMul = 1;
   setTimeout(function(){ var gm = $('game'); gm.dataset.skin = G.def && !G.def.daily ? skinOf(G.def.n) : ''; gm.dataset.amb = G.def && !G.def.daily ? ambOf(G.def.n) : 'land'; gm.dataset.calm = calm() ? '1' : ''; G.ambK = gm.dataset.amb; musicAmb(gm.dataset.amb); }, 0);
 
@@ -2962,12 +2973,13 @@ function startLevel(daily, special, replay){
   var def = levelDef(daily ? 0 : special ? Math.max(S.level, STSTART[STOPOF[special]]) : (G.replay || S.level), daily ? dayKey() : null), insp = G.replay ? 0 : Math.min(3, S.insp || 0), i, tries = 0, gift = G.gift || 0, th = (!daily && !special) ? themeOf(G.replay || S.level) : null;
   if (th && !def.obs && !def.boss) { var pos = ((def.n - 1) % PER) - STSTART[stopIdx(def.n)]; def.obs = {kind:th, n: th === 'ice' ? 4 + Math.min(2, pos) : 4 + Math.min(3, pos)}; def.moves += 2; if (th === 'ice') def.obs.h = def.n >= 40 ? 3 : 2; }
   if (th && def.obs) def.obs = th === 'ice' ? {kind:'ice', n:Math.max(3, Math.round(def.obs.n * 0.4)), h:(def.n >= 40 ? 3 : 2)} : {kind:th === 'fog' ? 'fog' : 'web', n:th === 'fog' ? Math.max(4, Math.round(def.obs.n * 0.6)) : Math.max(3, def.obs.n)};
+  if (snap) { def = snap.def; insp = 0; } else if (!daily) { S.cur = null; }
   ROWS = 8; G.duel = null; if (daily && !G.replay) duelSetup(def);
   if (insp) { S.insp = 0; save(); }
   G.gift = 0; G.qShown = false; G.run++; G.def = def; G.special = special || null; G.rng = mulberry(def.seed + (special ? 7777 : 0) + (G.retry || 0)); G.set = setFor(daily); G.g = newBoard(G.rng, def.K, def.obs); G.ink = {}; G.inkEls = {}; G.inkE = {}; G.fog = {}; G.fogS = {}; G.inkS = {}; G.fogEls = {}; G.post = []; G.fin = false; G.sawSp = false; G.sawItem = null; G.itemCd = 0; G.evDone = false; G.boss = (def.boss && !daily && !special) ? bossFor(def) : null; G.ev = G.boss ? null : eventFor(def); G.evAt = G.boss ? Math.floor((def.moves + gift) * 0.75) : Math.floor((def.moves + gift) / 2); G.bossMax = 0; G.left = {}; G.insp = insp; G.sel = null; G.down = null; G.pts = 0; G.bonus = 0; G.need = 0; G.used = 0; G.shown = S.stars; G.sq = 0; G.dry = 0;
   G.moves = G.total = def.moves + gift; evPlan(); if (G.duel) G.moves = G.total = 3;
   for (i = 0; i < insp && tries < 100; tries++) { var cl = G.g[Math.floor(Math.random() * ROWS)][Math.floor(Math.random() * COLS)]; if (cl.sp) continue; cl.sp = ['h', 'v', 'b'][i % 3]; i++; }
-  var pw = (!G.replay && S.pw && S.pw.length) ? S.pw.splice(0, 2) : []; if (pw.length) save();
+  var pw = (!snap && !G.replay && S.pw && S.pw.length) ? S.pw.splice(0, 2) : []; if (pw.length) save();
   G.dropQ = pw.slice();
   G.pw = pw.length;
   def.goals.forEach(function(x){ G.left[x.t] = x.need; G.need += x.need; });
@@ -2979,13 +2991,14 @@ function startLevel(daily, special, replay){
   if (def.obs && def.obs.kind === 'ink') { var lf0 = def.obs.n, tr0 = 0; while (lf0 > 0 && tr0++ < 400) { var rr0 = Math.floor(G.rng() * ROWS), cc0 = Math.floor(G.rng() * COLS), c0 = G.g[rr0][cc0]; if (c0 && !c0.ink && !c0.sp && !c0.x && !c0.lock) { c0.ink = 1; lf0--; } } }
   if (def.obs && def.obs.kind === 'web') { var left = def.obs.n; while (left > 0) { var ik = Math.floor(G.rng() * ROWS * COLS); if (!G.ink[ik]) { G.ink[ik] = def.obs.kind === 'web' ? 2 : 1; left--; } } }
   if (def.obs && def.obs.kind === 'fog') { var lf = def.obs.n; while (lf > 0) { var fk = Math.floor(G.rng() * ROWS * COLS); if (!G.fog[fk]) { G.fog[fk] = 'o'; lf--; } } }
+  if (snap) applySnap(snap);
   var gl = clear($('goals'));
   def.goals.forEach(function(x){ add(gl, h('div', {class:'goal'}, h('div', {class:'mini t' + x.t}, ic(G.set.ic[x.t], '')), h('span', {class:'n', text:x.need}), ic('i-check', 'ok'))); });
   if (def.obs) add(gl, h('div', {class:'goal'}, h('div', {class:'mini o-' + def.obs.kind}, def.obs.kind === 'lock' ? ic('i-lock', '') : null), h('span', {class:'n', text:def.obs.n}), ic('i-check', 'ok')));
   $('tip').textContent = G.pw ? plural(G.pw, 'cadeau tombe', 'cadeaux tombent') + ' du ciel : jouez sur leur case.' : insp ? 'Votre lecture vous offre ' + plural(insp, 'pièce spéciale', 'pièces spéciales') + '.' : gift ? 'Nouvel essai : ' + gift + ' coups offerts.' : 'Remplissez l’objectif avant d’être à court de coups.';
-  $('game').hidden = false; G.open = true; G.undoLeft = 1; UNDO = null; $('game').classList.remove('tense'); toolsRender();
+  $('game').hidden = false; G.open = true; G.undoLeft = snap ? snap.ul : 1; UNDO = null; if (snap) $('tip').textContent = 'Partie reprise là où vous l’aviez laissée.'; $('game').classList.remove('tense'); toolsRender();
   layoutBoard(); syncBoard(true); drawInk(); drawFog(); duelHud(); if (!G.duel) loadTeaser(G.run); bossSetup(); renderHud();
-  G.busy = true; var rid = G.run; arrivalAnim(def, special).then(function(){ return G.duel ? duelIntro() : introAnim(def, special, insp); }).then(async function(){ if (!G.open || G.run !== rid) return; bossRebase(); var dq = G.dropQ || []; G.dropQ = []; for (var di = 0; di < dq.length; di++) { if (!G.open || G.run !== rid) return; await dropGift(dq[di], false); await sleep(160); } if (G.boss) { await bossIntro(); if (!G.open || G.run !== rid) return; } G.busy = false; armHint();
+  G.busy = true; var rid = G.run; (snap ? Promise.resolve() : arrivalAnim(def, special)).then(function(){ return snap ? 0 : G.duel ? duelIntro() : introAnim(def, special, insp); }).then(async function(){ if (!G.open || G.run !== rid) return; bossRebase(); var dq = G.dropQ || []; G.dropQ = []; for (var di = 0; di < dq.length; di++) { if (!G.open || G.run !== rid) return; await dropGift(dq[di], false); await sleep(160); } if (G.boss && !snap) { await bossIntro(); if (!G.open || G.run !== rid) return; } G.busy = false; armHint(); saveRun();
   if (!daily && !special && !G.replay && S.level === 1 && !S.tut.swipe) setTimeout(function(){ if (G.open) tutSwipe(); }, 900);
   if (def.obs && !S.tut[def.obs.kind]) { S.tut[def.obs.kind] = 1; save(); G.busy = true; var ok = def.obs.kind, OI = {ink:['Nouveau : les pièces tachées d’encre', 'Certaines pièces sont tachées d’encre : la tache les suit quand vous les déplacez, mais elles tachent aussi la case qu’elles quittent. Faites disparaître la pièce tachée, puis la case tachée.'], lock:['Nouveau : les cadenas', 'Une pièce cadenassée ne peut pas être déplacée. Alignez des pièces juste à côté, ou faites-la entrer dans un alignement, pour la libérer.'], crate:['Nouveau : les caisses', 'Les caisses bloquent le passage et ne s’alignent pas. Alignez des pièces juste à côté pour les casser.'], ice:['Nouveau : les cases gelées', 'Une pièce gelée ne bouge pas. Le chiffre dit combien de pièces voisines il faut faire disparaître pour la briser.'], fog:['Nouveau : la brume', 'La brume cache la couleur d’une case. Faites disparaître une pièce à côté, ou sur la case, pour la dissiper.'], web:['Nouveau : les toiles d’araignée', 'Une toile reste sur sa case et résiste : il faut faire disparaître deux pièces posées dessus. Attention, l’araignée tisse une nouvelle toile tous les 6 coups.']};
     openModal([h('div', {class:'mini big o-' + ok}, ok === 'lock' ? ic('i-lock', '') : null), h('h2', {text:OI[ok][0]}), h('p', {text:OI[ok][1]}),
@@ -3036,6 +3049,21 @@ function introAnim(def, special, insp){
   });
 }
 function cleanFx(){ lastMoveFx(false); $('game').classList.remove('gameover'); $('game').classList.remove('slowmo'); musicAmb('home'); ROWS = 8;  G.finMul = 1; bossClear(); if (typeof COMBOEL !== 'undefined' && COMBOEL) COMBOEL.className = 'combochip'; clearTimeout(G.comboT); Array.prototype.forEach.call(document.querySelectorAll('.fmul,.finov,.combochip.on,.cheer,.qpop,.evb,.evclip'), function(e){ if (e.classList.contains('combochip')) e.className = 'combochip'; else e.remove(); }); $('moves').style.visibility = ''; G.holdTxt = null; G.cheerUntil = 0; var tb = $('teaserText') && $('teaserText').parentNode; if (tb) tb.classList.remove('spot', 'hit', 'pulse'); board.classList.remove('grand', 'hot'); }
+
+/* ---------- reprise de la partie en cours ---------- */
+function saveRun(){
+  if (!G.open || !G.def || G.def.daily || G.duel || G.fin || !G.g) return;
+  try { S.cur = {v:1, def:G.def, sp:G.special, rp:G.replay, rt:G.retry || 0, g:G.g, ink:G.ink, inkE:G.inkE, fog:G.fog, left:G.left, mv:G.moves, tt:G.total, us:G.used, pts:G.pts, bo:G.bonus, sh:G.shown, dry:G.dry, evD:G.evDone, ev2:G.ev2, evAt:G.evAt, evT:G.evTwice, ul:G.undoLeft, t:Date.now()}; save(); } catch (e) {}
+}
+function applySnap(c){
+  G.g = c.g; G.ink = c.ink || {}; G.inkE = c.inkE || {}; G.fog = c.fog || {}; G.left = c.left; G.moves = c.mv; G.total = c.tt; G.used = c.us; G.pts = c.pts; G.bonus = c.bo; G.shown = c.sh; G.dry = c.dry; G.evDone = !!c.evD; G.ev2 = !!c.ev2; G.evAt = c.evAt; G.evTwice = !!c.evT; G.retry = c.rt || 0;
+  var mx = 0; G.g.forEach(function(row){ row.forEach(function(cl){ if (cl && cl.id > mx) mx = cl.id; }); }); if (cellSeq <= mx) cellSeq = mx + 1;
+}
+function runValid(c){ return !!(c && c.v === 1 && c.def && c.def.goals && c.g && c.g.length === 8 && c.left && c.mv > 0); }
+function resumeRun(){
+  var c = S.cur; if (!runValid(c)) { S.cur = null; save(); return false; }
+  startLevel(false, c.sp, c.rp, c); return true;
+}
 function quitGame(){ cleanFx(); G.open = false; G.busy = true; clearTimeout(G.hintT); $('game').hidden = true; renderAll(); }
 function armHint(){
   clearTimeout(G.hintT); clearHint();
@@ -3883,7 +3911,7 @@ async function doSwap(a, b){
   if (G.sawItem) { var ik = G.sawItem; G.sawItem = null; if (ITEMS[ik] && !S.tut['it' + ik]) { S.tut['it' + ik] = 1; save();
     openModal([h('div', {class:'mini big itm i-' + ik}), h('h2', {text:'Nouvelle pièce : ' + ITEMS[ik][0]}), h('p', {text: ITEMS[ik][2]}),
       h('button', {class:'btn', onclick:function(){ closeModal(); G.busy = false; armHint(); }, text:'Compris'})]); return; } }
-  G.busy = false; toolsRender(); armHint();
+  G.busy = false; toolsRender(); armHint(); saveRun();
 }
 function cellAt(e){ var rc = board.getBoundingClientRect(), c = Math.floor((e.clientX - rc.left) / G.cell), r = Math.floor((e.clientY - rc.top) / G.cell); return (r >= 0 && r < ROWS && c >= 0 && c < COLS) ? [r, c] : null; }
 board.addEventListener('pointerdown', function(e){ if (G.busy) return; var p = cellAt(e); if (!p) return; e.preventDefault(); try { board.setPointerCapture(e.pointerId); } catch(x){} G.down = {p:p, x:e.clientX, y:e.clientY, moved:false}; clearHint(); var pc = G.g[p[0]][p[1]]; if (pc && G.els[pc.id]) { G.els[pc.id].classList.add('press'); G.press = G.els[pc.id]; } tone(760, 0.04, 0.03, 'sine'); });
@@ -3918,6 +3946,7 @@ board.addEventListener('pointercancel', function(){ unpress(); G.down = null; })
 
 function starsRow(n){ var row = h('div', {class:'stars', role:'img', 'aria-label': plural(n, 'étoile', 'étoiles') + ' sur 3'}); for (var i = 1; i <= 3; i++) row.appendChild(ic('i-star', i <= n ? 'on' : '')); return row; }
 async function win(run){
+  if (!G.def.daily && !G.duel) { S.cur = null; }
   pageTurn(); $('game').classList.remove('tense');
   var daily = G.def.daily, today = dayKey(), streak = 0, lines = [], z = G.tz, k = S.book, stopNow = null, newBooks = [], sp = G.special, lvN = G.def.n, mapLvl = !daily && !sp, rating = Math.max(1, G.bonus), prev = mapLvl ? (S.best[lvN] || (G.replay || lvN < S.level ? 1 : 0)) : 0, starGain = Math.max(0, rating - prev), perfGain = (rating === 3 && prev < 3) ? 3 : 0, total = starGain + perfGain, replay = G.replay, endPts = G.pts, nextAt = STEPS[Math.min(3, G.bonus) + 1];
   if (mapLvl) S.best[lvN] = Math.max(S.best[lvN] || 0, rating);
@@ -3976,6 +4005,7 @@ async function win(run){
 
 var LOSEL = ['Chaque essai affine votre œil.', 'Le prochain sera le bon.', 'Respirez, regardez le plateau, repartez.', 'Les plus belles lectures se méritent.', 'Un peu plus de patience, et ça tombe.'];
 async function lose(){
+  if (!G.def.daily && !G.duel) { S.cur = null; save(); }
   lastMoveFx(false); var run = G.run, alive = function(){ return G.open && G.run === run; }; S.ws = 0; G.retry = (G.retry || 0) + 1; G.busy = true; var more = Math.min(9, 3 * G.retry);
   var missL = G.def.goals.filter(function(x){ return G.left[x.t] > 0; }).map(function(x){ return G.left[x.t] + ' ' + G.set.nm[x.t]; }), ol = obsLeft(), daily = G.def.daily; if (ol) missL.push(plural(ol, OBSN[G.def.obs.kind][0], OBSN[G.def.obs.kind][1])); var miss = missL.join(' et ');
   var tot = 0, left = 0; G.def.goals.forEach(function(x){ tot += x.need; left += Math.max(0, G.left[x.t]); }); if (G.def.obs) { tot += G.def.obs.n || 0; left += ol; } var pct = tot ? Math.max(0, Math.min(99, Math.round(100 * (1 - left / tot)))) : 0, close = left > 0 && left <= Math.max(3, tot * 0.12);
@@ -4501,7 +4531,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797603343', dpShown = false;
+var BUILD = '1797603817', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
@@ -4515,6 +4545,7 @@ function showUpdate(){
   if ($('updbar')) return; var b = h('button', {id:'updbar', class:'updbar', onclick:doUpdate}, h('b', {text:'✨ Nouvelle version disponible'}), h('small', {text:'Touchez pour mettre à jour'})); document.body.appendChild(b); tone(880, 0.15, 0.06, 'triangle'); tone(1175, 0.2, 0.06, 'triangle', 0.1);
 }
 function doUpdate(){
+  try { if (G.open && !G.busy) saveRun(); if (runOk() && G.open && !G.def.daily && !G.duel) S.autoRes = Date.now(); } catch (e) {}
   save(); var go = function(){ location.reload(); };
   try { navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){ return r.unregister(); })); }).then(function(){ return window.caches ? caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); }) : 0; }).then(go, go); } catch (e) { go(); }
 }
@@ -4522,7 +4553,7 @@ setInterval(checkUpdate, 180000); document.addEventListener('visibilitychange', 
 function startApp(){ setTimeout(checkUpdate, 3000);
   try { if ('serviceWorker' in navigator && /github\.io$/.test(location.hostname)) navigator.serviceWorker.register('sw.js'); } catch(e){}
   save(); applyCozy(); renderAll();
-  function afterIntro(){ if (!S.bday) openWelcome(); else if (S.tastes === null && !S.book) openTastes(true); else setTimeout(dailyPrompt, 700); }
+  function afterIntro(){ if (!S.bday) openWelcome(); else if (S.tastes === null && !S.book) openTastes(true); else if (S.autoRes && Date.now() - S.autoRes < 120000 && runOk()) { S.autoRes = 0; save(); setTimeout(resumeRun, 200); } else { S.autoRes = 0; setTimeout(dailyPrompt, 700); } }
   if (S.introDay !== dayKey()) { S.introDay = dayKey(); save(); playIntro(afterIntro); } else afterIntro();
   if (!lsOk && !idbOk) setTimeout(function(){ openModal([h('h2', {text:'Sauvegarde impossible ici'}), h('p', {text:'Ce navigateur ne garde pas la progression entre deux ouvertures. Ouvrez le jeu directement dans Safari (pas dans une autre appli), ou ajoutez-le à l’écran d’accueil. En attendant, notez le code de sauvegarde dans Réglages.'}), h('button', {class:'btn', onclick:closeModal, text:'Compris'})]); }, 1200);
 }
