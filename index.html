@@ -2845,7 +2845,7 @@ function renderAll(){ renderHome(); renderLib(); renderFav(); renderMap(); rende
 var G = {def:null, g:null, rng:null, left:{}, moves:0, busy:true, els:{}, cell:40, sel:null, down:null, hintT:0, open:false, pts:0, bonus:0, need:1, run:0, tz:null, insp:0, used:0, shown:0, sq:0, moves:0, total:0, dry:0, gift:0, depth:0};
 var board = $('board'), STEPS = [0, 1200, 2800, 4600], MAXBONUS = 3, LUCK = 0.15, LUCK_HI = 0.5;
 /* escales de longueurs variables : plus on avance, plus elles sont longues */
-var LENS = [3,3,3,3,4,3,3,3,3,3,4,3,4,4,4,4,5,5,5,4,4,5,5,4,5,5,6,6], STSTART = [0], PER;
+var LENS = [5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5], STSTART = [0], PER;
 LENS.forEach(function(n){ STSTART.push(STSTART[STSTART.length - 1] + n); }); PER = STSTART[STSTART.length - 1];
 if (LENS.length !== STOPS.length - 1) throw new Error('LENS');
 function stopIdxLocal(local){ var i = 0; while (i < LENS.length - 1 && STSTART[i + 1] <= local) i++; return i; }
@@ -3107,7 +3107,7 @@ function startLevel(daily, special, replay, snap){
   if (snap) { def = snap.def; insp = 0; } else if (!daily) { S.cur = null; }
   ROWS = 8; G.duel = null; if (daily && !G.replay) duelSetup(def);
   if (insp) { S.insp = 0; save(); }
-  G.sand = []; G.gift = 0; G.qShown = false; G.run++; G.def = def; G.special = special || null; G.rng = mulberry(def.seed + (special ? 7777 : 0) + (G.retry || 0)); G.set = setFor(daily); G.g = newBoard(G.rng, def.K, def.obs); G.ink = {}; G.webNS = {}; G.inkEls = {}; G.inkE = {}; G.fog = {}; G.fogS = {}; G.inkS = {}; G.fogEls = {}; G.post = []; G.fin = false; G.sawSp = false; G.sawItem = null; G.itemCd = 0; G.evDone = false; G.boss = (def.boss && !daily && !special) ? bossFor(def) : null; G.ev = G.boss ? null : eventFor(def); G.evAt = G.boss ? Math.floor((def.moves + gift) * 0.75) : Math.floor((def.moves + gift) / 2); G.bossMax = 0; G.left = {}; G.insp = insp; G.sel = null; G.down = null; G.pts = 0; G.bonus = 0; G.need = 0; G.used = 0; G.shown = S.stars; G.sq = 0; G.dry = 0;
+  G.sand = []; G.gift = 0; G.qShown = false; G.run++; G.def = def; G.special = special || null; G.rng = mulberry(def.seed + (special ? 7777 : 0) + (G.retry || 0)); G.set = setFor(daily); G.g = newBoard(G.rng, def.K, def.obs); G.ink = {}; G.webNS = {}; G.inkEls = {}; G.inkE = {}; G.fog = {}; G.fogS = {}; G.inkS = {}; G.fogEls = {}; G.post = []; G.fin = false; G.sawSp = false; G.sawItem = null; G.itemCd = 0; G.evDone = false; G.boss = (def.boss && !daily && !special) ? bossFor(def) : null; G.ev = eventFor(def); G.evAt = G.boss ? Math.floor((def.moves + gift) * 0.6) : Math.floor((def.moves + gift) / 2); G.bossMax = 0; G.left = {}; G.insp = insp; G.sel = null; G.down = null; G.pts = 0; G.bonus = 0; G.need = 0; G.used = 0; G.shown = S.stars; G.sq = 0; G.dry = 0;
   G.moves = G.total = def.moves + gift; evPlan(); if (G.duel) G.moves = G.total = 3;
   for (i = 0; i < insp && tries < 100; tries++) { var cl = G.g[Math.floor(Math.random() * ROWS)][Math.floor(Math.random() * COLS)]; if (cl.sp) continue; cl.sp = ['h', 'v', 'b'][i % 3]; i++; }
   var pw = (!snap && !G.replay && S.pw && S.pw.length) ? S.pw.splice(0, 2) : []; if (pw.length) save();
@@ -3709,7 +3709,7 @@ function windSteal(evP){
   setTimeout(function(){ if (G.open) { cheer('💨 Le vent emporte ' + n + (n > 1 ? ' objets' : ' objet'), names.join(' · '), 3); bigDmg('💨 −' + n + ' objet' + (n > 1 ? 's' : ''), 1); } }, 300);
   return n;
 }
-function eventFor(def){ if (S.ev === false || def.daily || def.boss) return null; var th = themeOf(def.n); return th ? (def.n % 6 === 0 ? 'tornade' : (EVSKIN[THEME[stopIdx(def.n)]] || null)) : null; }
+function eventFor(def){ if (S.ev === false || def.daily) return null; var th = themeOf(def.n); return th ? (def.n % 6 === 0 ? 'tornade' : (EVSKIN[THEME[stopIdx(def.n)]] || null)) : null; }
 async function runEvent(run){
   G.evDone = true; evWarn(); var ev = G.ev, tries, spots = [], SWT = 1250;
   function when(r){ return Math.max(60, Math.min(SWT - 80, SWT * (((r + 0.5) / ROWS) + 0.6) / 2.2)); }
@@ -4056,7 +4056,7 @@ async function doSwap(a, b){
   if (G.depth >= 4 && !G.itemCd && !goalsMet() && openGifts().length) { var og = openGifts(), gk = og[Math.floor(Math.random() * og.length)]; G.itemCd = 6; await dropGift(gk, true); }
   if (G.boss && G.bossKill && !G.bossOut && !goalsMet()) { if (!(await bossExplode(run))) return; }
   if (G.boss && !G.bossOut && !goalsMet() && G.moves > 0) { if (!(await bossTurn(run))) return; if (!G.ph2 && G.bossRem - (G.bossThr || 0) <= 0.6 * (G.bossMax - (G.bossThr || 0)) && G.bossRem > (G.bossThr || 0) && !goalsMet() && G.moves > 0) { if (!(await bossPhase2(run))) return; } board.classList.remove('hot'); }
-  else if (G.ev && !G.evDone && !goalsMet() && G.moves > 0 && G.moves <= G.evAt) { if (!(await runEvent(run))) return; evAfter(); evWarn(); board.classList.remove('hot'); }
+  if (G.ev && !G.evDone && !goalsMet() && G.moves > 0 && G.moves <= G.evAt) { if (!(await runEvent(run))) return; evAfter(); evWarn(); board.classList.remove('hot'); }
   if (G.duel) { if (!(await duelAfter(run))) return; G.busy = false; toolsRender(); armHint(); return; }
   if (goalsMet()) {
     revealTeaser(true); $('moves').classList.remove('warn', 'low');
@@ -4980,7 +4980,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797623017', dpShown = false;
+var BUILD = '1797623471', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
