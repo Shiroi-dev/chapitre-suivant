@@ -3082,7 +3082,7 @@ function startLevel(daily, special, replay, snap){
   def.goals.forEach(function(x){ add(gl, h('div', {class:'goal'}, h('div', {class:'mini t' + x.t}, ic(G.set.ic[x.t], '')), h('span', {class:'n', text:x.need}), ic('i-check', 'ok'))); });
   if (def.obs) add(gl, h('div', {class:'goal'}, h('div', {class:'mini o-' + def.obs.kind}, def.obs.kind === 'lock' ? ic('i-lock', '') : null), h('span', {class:'n', text:def.obs.n}), ic('i-check', 'ok')));
   $('tip').textContent = G.pw ? plural(G.pw, 'cadeau tombe', 'cadeaux tombent') + ' du ciel : jouez sur leur case.' : insp ? 'Votre lecture vous offre ' + plural(insp, 'pièce spéciale', 'pièces spéciales') + '.' : gift ? 'Nouvel essai : ' + gift + ' coups offerts.' : 'Remplissez l’objectif avant d’être à court de coups.';
-  $('game').hidden = false; G.open = true; G.undoLeft = snap ? snap.ul : 1; UNDO = null; if (snap) $('tip').textContent = 'Partie reprise là où vous l’aviez laissée.'; $('game').classList.remove('tense'); toolsRender();
+  $('game').hidden = false; G.open = true; G.undoLeft = snap ? snap.ul : 1; G.plumeUsed = false; UNDO = null; if (snap) $('tip').textContent = 'Partie reprise là où vous l’aviez laissée.'; $('game').classList.remove('tense'); toolsRender();
   layoutBoard(); syncBoard(true); drawInk(); drawFog(); duelHud(); if (!G.duel) loadTeaser(G.run); bossSetup(); renderHud();
   G.busy = true; var rid = G.run; (snap ? Promise.resolve() : arrivalAnim(def, special)).then(function(){ return snap ? 0 : G.duel ? duelIntro() : introAnim(def, special, insp); }).then(async function(){ if (!G.open || G.run !== rid) return; bossRebase(); var dq = G.dropQ || []; G.dropQ = []; for (var di = 0; di < dq.length; di++) { if (!G.open || G.run !== rid) return; await dropGift(dq[di], false); await sleep(160); } if (G.boss && !snap) { await bossIntro(); if (!G.open || G.run !== rid) return; } G.busy = false; armHint(); saveRun();
   if (!daily && !special && !G.replay && S.level === 1 && !S.tut.swipe) setTimeout(function(){ if (G.open) tutSwipe(); }, 900);
@@ -4400,7 +4400,7 @@ function duelHud(){
   if (!box) { box = h('div', {id:'duel', class:'duel', hidden:true}); tz.parentNode.insertBefore(box, tz); }
   $('game').classList.toggle('duelm', !!d); if (wb && !d) wb.remove(); if (!d && $('pbl')) $('pbl').remove();
   $('goals').hidden = !!d; tz.hidden = !!d; box.hidden = !d; $('moves').firstChild.textContent = d ? 'Vos coups' : 'Coups restants'; if (!d) return; $('lvlSub').textContent = 'Duel · 3 coups chacun, 6 manches';
-  if (wb) wb.remove(); wb = h('div', {id:'wbd', class:'wbd'}, h('div', {class:'wbl', text:'🔒 Plateau de ' + d.w.nm + ' · lecture seule'}), h('div', {class:'wro'})); wb.addEventListener('pointerdown', function(ev){ ev.preventDefault(); ev.stopPropagation(); if (G.duel !== d) return; sndNo(); vib([25, 40, 25]); wb.classList.remove('poke'); void wb.offsetWidth; wb.classList.add('poke'); cheer('Pas touche !', 'jouez sur votre plateau, en bas', 2); }); $('boardWrap').insertBefore(wb, board); var pl = $('pbl'); if (pl) pl.remove(); $('boardWrap').insertBefore(h('div', {id:'pbl', class:'pbl'}, h('span', {text:'Votre plateau'})), board); d.ov = wb; d.els = {}; d.webEls = {}; d.fogEls = {}; $('tip').textContent = 'Vos objets : touchez-en un pour piéger son plateau.';
+  if (wb) wb.remove(); wb = h('div', {id:'wbd', class:'wbd'}, h('div', {class:'wbl', text:'🔒 Plateau de ' + d.w.nm + ' · lecture seule'}), h('div', {class:'wro'})); wb.addEventListener('pointerdown', function(ev){ ev.preventDefault(); ev.stopPropagation(); if (G.duel !== d) return; sndNo(); vib([25, 40, 25]); wb.classList.remove('poke'); void wb.offsetWidth; wb.classList.add('poke'); cheer('Pas touche !', 'jouez sur votre plateau, en bas', 2); }); $('boardWrap').insertBefore(wb, board); var pl = $('pbl'); if (pl) pl.remove(); $('boardWrap').insertBefore(h('div', {id:'pbl', class:'pbl'}, h('span', {text:'Votre plateau'})), board); d.ov = wb; d.els = {}; d.webEls = {}; d.fogEls = {}; $('tip').textContent = 'Vos objets : un seul par tour, pour piéger son plateau.';
   clear(box);
   add(box, [h('div', {class:'dinfo'},
       h('div', {class:'drow', id:'drowW'}, avEl(d.w), h('div', {class:'dbar'}, h('div', {class:'dnm'}, h('b', {text:d.w.nm}), h('small', {id:'hpWt'})), h('div', {class:'hb w'}, h('u'), h('i')))),
@@ -4508,10 +4508,10 @@ async function duelWriter(run){
 
 /* ---------- objets du sac : on les pose où l'on veut sur son plateau ---------- */
 var BOOST = {
-  bomb:{nm:'Bombe', em:'💣', col:'#ff8a4a', s:'Explose une zone de 3×3 autour de la case choisie'},
-  hammer:{nm:'Marteau', em:'🔨', col:'#d7b98a', s:'Fait disparaître une case, même gelée, en toile ou en caisse'},
-  bolt:{nm:'Éclair', em:'⚡', col:'#ffd23f', s:'Efface toute la ligne de la case choisie'},
-  plus:{nm:'Plume', em:'🪶', col:'#8fdc7a', s:'Ajoute 3 coups tout de suite'}
+  bomb:{nm:'Bombe', em:'💣', col:'#ff8a4a', s:'Explose une zone de 3×3 · coûte 1 coup'},
+  hammer:{nm:'Marteau', em:'🔨', col:'#d7b98a', s:'Détruit une case, même gelée ou en toile · coûte 1 coup'},
+  bolt:{nm:'Éclair', em:'⚡', col:'#ffd23f', s:'Efface toute la ligne choisie · coûte 1 coup'},
+  plus:{nm:'Plume', em:'🪶', col:'#8fdc7a', s:'+3 coups · une seule fois par niveau'}
 };
 function bo(){ if (!S.bo) { S.bo = {bomb:2, hammer:1, bolt:1, plus:1}; save(); } return S.bo; }
 function boostTotal(){ var b = bo(), n = 0; Object.keys(BOOST).forEach(function(k){ n += b[k] || 0; }); return n; }
@@ -4542,7 +4542,7 @@ function boostGain(n){
 function bagOpen(){
   if (G.busy || !G.open || G.duel) return; var B = bo();
   var rows = Object.keys(BOOST).map(function(k){ var it = BOOST[k], n = B[k] || 0; return h('div', {class:'bgrow', style:'--dc:' + it.col}, h('span', {class:'bgem', text:it.em}), h('div', {class:'bgtx'}, h('b', {text:it.nm}), h('small', {text:it.s})), h('button', {class:'btn small', disabled: n <= 0, onclick:function(){ closeModal(); boostUse(k); }, text: n > 0 ? 'Utiliser · ×' + n : '×0'})); });
-  openModal([h('h2', {text:'Vos objets'}), h('div', {class:'bglist'}, rows), h('p', {class:'meta', text:'Gagnés avec 3 étoiles, à chaque nouvelle escale et en battant un auteur. Aucun ne coûte de coup.'}), h('button', {class:'btn ghost', onclick:closeModal, text:'Fermer'})]);
+  openModal([h('h2', {text:'Vos objets'}), h('div', {class:'bglist'}, rows), h('p', {class:'meta', text:'Gagnés avec 3 étoiles, à chaque nouvelle escale et en battant un auteur. Bombe, marteau et éclair coûtent 1 coup ; une plume par niveau.'}), h('button', {class:'btn ghost', onclick:closeModal, text:'Fermer'})]);
 }
 function boostKeys(k, r, c){
   var keys = [], rr, cc; if (k === 'bomb') { for (rr = r - 1; rr <= r + 1; rr++) for (cc = c - 1; cc <= c + 1; cc++) if (rr >= 0 && rr < ROWS && cc >= 0 && cc < COLS) keys.push(rr * COLS + cc); }
@@ -4552,8 +4552,10 @@ function boostPreClear(){ [].slice.call(board.querySelectorAll('.bpre')).forEach
 function boostReset(){ G.bpl = null; boostPreClear(); }
 function boostUse(k){
   if (G.busy || !G.open || G.duel) return; var B = bo(); if (!(B[k] > 0)) return; clearTimeout(G.hintT); clearHint(); select(null);
-  if (k === 'plus') { B[k]--; save(); G.moves += 3; G.total += 3; renderHud(); bump($('moves')); sparkle($('moves'), 16, ['#9be37a', '#ffffff']); tone(784, 0.2, 0.08, 'triangle'); tone(1047, 0.25, 0.06, 'triangle', 0.1); vib([20, 30, 20]); cheer('+3 coups', 'une plume de plus', 2); if (typeof tensionCheck === 'function') tensionCheck(); toolsRender(); armHint(); saveRun(); return; }
-  G.busy = true; G.bpl = {k:k, cell:null}; $('tip').textContent = 'Touchez la case où poser : ' + BOOST[k].nm + '. Puis ✔.'; toolsRender(); tone(523, 0.1, 0.05, 'triangle');
+  if (k === 'plus' && G.plumeUsed) { cheer('Une plume par niveau', 'déjà utilisée', 2); tone(262, 0.15, 0.05, 'triangle'); return; }
+  if (k !== 'plus' && !(G.moves > 0)) return;
+  if (k === 'plus') { G.plumeUsed = true; B[k]--; save(); G.moves += 3; G.total += 3; renderHud(); bump($('moves')); sparkle($('moves'), 16, ['#9be37a', '#ffffff']); tone(784, 0.2, 0.08, 'triangle'); tone(1047, 0.25, 0.06, 'triangle', 0.1); vib([20, 30, 20]); cheer('+3 coups', 'une plume de plus', 2); if (typeof tensionCheck === 'function') tensionCheck(); toolsRender(); armHint(); saveRun(); return; }
+  G.busy = true; G.bpl = {k:k, cell:null}; $('tip').textContent = 'Touchez la case où poser : ' + BOOST[k].nm + ' (coûte 1 coup). Puis ✔.'; toolsRender(); tone(523, 0.1, 0.05, 'triangle');
 }
 function boostBar(box){
   var b = G.bpl, it = BOOST[b.k];
@@ -4567,7 +4569,7 @@ function boostPick(p){
 board.addEventListener('pointerdown', function(e){ if (!G.bpl) return; var p = cellAt(e); if (!p) return; e.preventDefault(); boostPick(p); });
 async function boostConfirm(){
   var b = G.bpl; if (!b || !b.cell || !G.open) return; var k = b.k, run = G.run, r = b.cell[0], c = b.cell[1], keys = boostKeys(k, r, c), it = BOOST[k];
-  G.bpl = null; boostPreClear(); bo()[k]--; save(); $('tip').textContent = ''; toolsRender();
+  G.bpl = null; boostPreClear(); bo()[k]--; save(); $('tip').textContent = ''; G.used++; G.moves--; renderHud(); bump($('moves')); hudHit($('moves'), '−1 coup'); toolsRender();
   var p = cellXY(r, c), fx = h('div', {class:'bfx ' + k, text:it.em}); fx.style.cssText = 'left:' + (p[0] - 24) + 'px;top:' + (p[1] - 24) + 'px'; $('boardWrap').appendChild(fx); setTimeout(function(){ fx.remove(); }, 800);
   if (k === 'bolt') { var st = h('div', {class:'sandstreak bolt'}); st.style.cssText = 'top:' + (r * G.cell) + 'px;height:' + G.cell + 'px'; board.appendChild(st); setTimeout(function(){ st.remove(); }, 1100); tone(1568, 0.25, 0.08, 'sawtooth'); tone(988, 0.3, 0.07, 'square', 0.05); shake(4); }
   else if (k === 'bomb') { tone(98, 0.5, 0.14, 'sawtooth'); tone(147, 0.3, 0.1, 'square', 0.05); shake(7); ringFx(p[0], p[1], '#ffb066', 360); burst(p[0], p[1], '#ff8a4a', 18, 280, 3); }
@@ -4577,6 +4579,7 @@ async function boostConfirm(){
   var ok = await cascade(applyClear(G.g, keys), run, true); if (!ok || !G.open || G.run !== run) return;
   if (G.boss && G.bossKill && !G.bossOut && !goalsMet()) { if (!(await bossExplode(run))) return; }
   if (goalsMet()) { revealTeaser(true); $('moves').classList.remove('warn', 'low'); if (!(await finale(run))) return; board.classList.remove('hot'); await win(run); return; }
+  if (G.moves <= 0) { $('game').classList.remove('tense'); await sleep(300); lose(); return; }
   var sh = 0; while (!pmoves().length && sh++ < 8) shuffleBoard(G.g, G.rng); syncBoard(false);
   if (typeof tensionCheck === 'function') tensionCheck(); G.busy = false; toolsRender(); armHint(); saveRun();
 }
@@ -4602,7 +4605,7 @@ var DSVG = {
 function ditIco(k, cls){ var s = document.createElement('span'); s.className = 'dico' + (cls ? ' ' + cls : ''); s.innerHTML = DSVG[k]; return s; }
 function duelDock(box){
   var d = G.duel; if (!d) return; d.cnt = d.cnt || {};
-  for (var i = 0; i < 3; i++) { var k = d.inv[i]; if (k) { var it = DIT[k], n = d.cnt[k] || 1, b = h('button', {class:'round tool ditem' + (d.pend === i ? ' pend' : ''), style:'--dc:' + it.col, 'aria-label':it.nm + ' : ' + it.s, title:it.nm + ' : ' + it.s, disabled: G.busy || !(G.moves > 0), onclick:(function(i){ return function(){ duelUse(i); }; })(i)}, ditIco(k), h('small', {text:it.nm})); if (n > 1) b.appendChild(h('i', {class:'dcnt', text:'×' + n})); add(box, b); } else add(box, h('div', {class:'round tool ditem empty'}, h('span', {text:'·'}))); }
+  for (var i = 0; i < 3; i++) { var k = d.inv[i]; if (k) { var it = DIT[k], n = d.cnt[k] || 1, b = h('button', {class:'round tool ditem' + (d.pend === i ? ' pend' : ''), style:'--dc:' + it.col, 'aria-label':it.nm + ' : ' + it.s, title:it.nm + ' : ' + it.s, disabled: G.busy || d.used || !(G.moves > 0), onclick:(function(i){ return function(){ duelUse(i); }; })(i)}, ditIco(k), h('small', {text:it.nm})); if (n > 1) b.appendChild(h('i', {class:'dcnt', text:'×' + n})); add(box, b); } else add(box, h('div', {class:'round tool ditem empty'}, h('span', {text:'·'}))); }
 }
 function duelGrant(){
   var d = G.duel; if (!d) return; d.cnt = d.cnt || {};
@@ -4624,7 +4627,7 @@ function duelGrant(){
 }
 function wPick(d, n, pred){ var pool = [], r, c, cl; for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) { cl = d.g[r][c]; if (cl && pred(cl, r, c)) pool.push([r, c, cl]); } pool.sort(function(){ return Math.random() - 0.5; }); return pool.slice(0, n); }
 async function duelUse(idx){
-  var d = G.duel; if (!d || G.busy || !(G.moves > 0) || !G.open || d.hpW <= 0) return; var k = d.inv[idx]; if (!k) return; var it = DIT[k], run = G.run, alive = function(){ return G.open && G.run === run; };
+  var d = G.duel; if (!d || G.busy || d.used || !(G.moves > 0) || !G.open || d.hpW <= 0) return; d.used = true; var k = d.inv[idx]; if (!k) return; var it = DIT[k], run = G.run, alive = function(){ return G.open && G.run === run; };
   G.busy = true; clearTimeout(G.hintT); clearHint(); select(null); var btn = document.querySelectorAll('#gtools .ditem')[idx], from = btn ? btn.getBoundingClientRect() : null; d.cnt = d.cnt || {}; d.cnt[k] = (d.cnt[k] || 1) - 1; if (d.cnt[k] <= 0) { d.inv.splice(idx, 1); delete d.cnt[k]; } toolsRender();
   turnBanner('✦ ' + it.nm.toUpperCase() + ' !', 'p', it.s); tone(523, 0.12, 0.07, 'triangle'); tone(784, 0.2, 0.06, 'triangle', 0.08);
   var wr = $('wbd').getBoundingClientRect(), fl = h('div', {class:'ditfly'}); fl.innerHTML = DSVG[k]; fl.style.cssText = 'left:' + ((from ? from.left + from.width / 2 : wr.left + wr.width / 2) - 22) + 'px;top:' + ((from ? from.top + from.height / 2 : wr.top + wr.height) - 22) + 'px;--dc:' + it.col; document.body.appendChild(fl);
@@ -4639,7 +4642,7 @@ async function duelUse(idx){
   else if (k === 'sand') {
     var info = sandShift(d.g, 2, function(r, c){ return !!d.web[r * COLS + c]; });
     if (info) { info.rows.forEach(function(r){ var st = h('div', {class:'sandstreak'}); st.style.cssText = 'top:' + (r * G.cell) + 'px;height:' + G.cell + 'px'; d.ov.appendChild(st); setTimeout(function(){ st.remove(); }, 1100); for (var c = 0; c < COLS; c++) { var el = d.els[d.g[r][c].id]; if (el) { el.classList.add('sandrow'); (function(el){ setTimeout(function(){ el.classList.remove('sandrow'); }, 900); })(el); } } }); tone(180, 0.9, 0.06, 'sawtooth'); await sleep(250); if (!alive()) return; wSync(d, false); await sleep(850); if (!alive()) return; }
-    var fk = fogZones(d.fog, 1); wDraw(d); fk.forEach(function(kk, i){ var p = wXY(Math.floor(kk / COLS), kk % COLS); ringFx(p[0], p[1], '#e5c07a', 220); }); tone(220, 0.5, 0.06, 'sine'); await sleep(500);
+    var fk = info ? fogRows(d.fog, info.rows) : fogZones(d.fog, 1); wDraw(d); fk.forEach(function(kk, i){ var p = wXY(Math.floor(kk / COLS), kk % COLS); ringFx(p[0], p[1], '#e5c07a', 220); }); tone(220, 0.5, 0.06, 'sine'); await sleep(500);
     var sg = 0, rs; while (sg++ < 10 && (rs = resolve(d.g, null))) { collapse(d.g, d.rng, d.K, LUCK); } wSync(d, true);
   }
   if (!alive()) return; duelSay(it.say[Math.floor(Math.random() * it.say.length)], 2400); await sleep(500); if (!alive()) return;
@@ -4656,6 +4659,9 @@ function sandShift(g, nRows, fixedAt){
   rows.forEach(function(rr, ri){ g[rr] = rotRow(g[rr], ri % 2 ? -k : k); });
   return {rows:rows, k:Math.abs(k)};
 }
+function fogRows(map, rows){
+  var keys = [], c, kk; rows.forEach(function(r){ for (c = 0; c < COLS; c++) { kk = r * COLS + c; if (!map[kk]) { map[kk] = 'e'; keys.push(kk); } } }); return keys;
+}
 function fogZones(map, nZ){
   var keys = [], z, rr, cc, r0, c0, kk; for (z = 0; z < nZ; z++) { r0 = Math.floor(Math.random() * (ROWS - 1)); c0 = Math.floor(Math.random() * (COLS - 2)); for (rr = r0; rr < r0 + 2; rr++) for (cc = c0; cc < c0 + 3; cc++) { kk = rr * COLS + cc; if (!map[kk]) { map[kk] = 'e'; keys.push(kk); } } } return keys;
 }
@@ -4665,7 +4671,7 @@ async function stormPlayer(nRows, nZones, run){
   board.classList.add('sandst'); tone(160, 1.0, 0.07, 'sawtooth'); tone(240, 0.9, 0.04, 'sawtooth', 0.2);
   if (info) { info.rows.forEach(function(r){ var st = h('div', {class:'sandstreak'}); st.style.cssText = 'top:' + (r * G.cell) + 'px;height:' + G.cell + 'px'; board.appendChild(st); setTimeout(function(){ st.remove(); }, 1100); for (var c = 0; c < COLS; c++) { var el = G.els[G.g[r][c].id]; if (el) { el.classList.add('sandrow'); (function(el){ setTimeout(function(){ el.classList.remove('sandrow'); }, 900); })(el); } } });
     await sleep(250); if (!alive()) return false; syncBoard(false); shake(3); await sleep(900); if (!alive()) return false; }
-  var fk = fogZones(G.fog, nZones); drawFog(); fk.forEach(function(k, i){ setTimeout(function(){ evReveal([k], '#e5c07a'); }, i * 60); }); tone(220, 0.6, 0.06, 'sine'); await sleep(600 + Math.min(600, fk.length * 40));
+  var fk = info ? fogRows(G.fog, info.rows) : fogZones(G.fog, nZones); drawFog(); fk.forEach(function(k, i){ setTimeout(function(){ evReveal([k], '#e5c07a'); }, i * 60); }); tone(220, 0.6, 0.06, 'sine'); await sleep(600 + Math.min(600, fk.length * 40));
   board.classList.remove('sandst'); return alive();
 }
 var DEVT = [
@@ -4678,7 +4684,7 @@ var DEVT = [
 ];
 async function duelEvent(run){
   var d = G.duel, alive = function(){ return G.open && G.run === run; }, ev = DEVT[Math.floor(d.rng() * DEVT.length)], n = 3 + Math.min(3, d.round - 1), spots = [], t, r, c, cell;
-  if (ev.k === 'sand') { turnBanner('⚔ ' + d.w.nm + ' lance : ' + ev.nm, 'w', '2 lignes glissent · des zones s’aveuglent'); duelSay(ev.say[Math.floor(Math.random() * ev.say.length)], 2400); tone(147, 0.4, 0.09, 'sawtooth'); shake(4); await sleep(800); if (!alive()) return false; return await stormPlayer(2, 1, run); }
+  if (ev.k === 'sand') { turnBanner('⚔ ' + d.w.nm + ' lance : ' + ev.nm, 'w', '2 lignes glissent et s’aveuglent'); duelSay(ev.say[Math.floor(Math.random() * ev.say.length)], 2400); tone(147, 0.4, 0.09, 'sawtooth'); shake(4); await sleep(800); if (!alive()) return false; return await stormPlayer(2, 1, run); }
   for (t = 0; t < 300 && spots.length < n; t++) { r = Math.floor(Math.random() * ROWS); c = Math.floor(Math.random() * COLS); cell = G.g[r][c]; var k = r * COLS + c; if (!cell || spots.some(function(s){ return s[0] === r && s[1] === c; })) continue;
     if (ev.k === 'web' ? !G.ink[k] : ev.k === 'fog' ? !G.fog[k] : ev.k === 'ink' ? (!cell.ink && !cell.sp && !cell.x && !cell.lock && cell.t >= 0) : (!cell.sp && !cell.x && !cell.lock && !cell.gift && cell.t >= 0 && !cell.ink)) spots.push([r, c, cell, k]); }
   if (!spots.length) return alive();
@@ -4701,7 +4707,7 @@ async function duelAfter(run){
   if (d.hp > 0 && !(await duelEvent(run))) return false;
   d.round++; if ((d.round === 3 || d.round === 5) && d.inv.length < 2) duelGrant();
   if (d.round > 6) { await duelEnd(run, d.hp / d.hpmax >= d.hpW / d.hpWmax); return false; }
-  G.moves = 3; renderHud(); $('drowP').classList.add('act'); $('dturn').textContent = 'Votre tour · 3 coups'; $('dturn').className = 'dturn p'; turnBanner('✒ À vous de jouer', 'p', 'manche ' + d.round + ' sur 6 · 3 coups'); tone(659, 0.2, 0.06, 'triangle');
+  G.moves = 3; d.used = false; renderHud(); $('drowP').classList.add('act'); $('dturn').textContent = 'Votre tour · 3 coups'; $('dturn').className = 'dturn p'; turnBanner('✒ À vous de jouer', 'p', 'manche ' + d.round + ' sur 6 · 3 coups'); tone(659, 0.2, 0.06, 'triangle');
   var sh = 0; while (!pmoves().length && sh++ < 8) shuffleBoard(G.g, G.rng); syncBoard(false);
   return true;
 }
@@ -4881,7 +4887,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797608912', dpShown = false;
+var BUILD = '1797609303', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
