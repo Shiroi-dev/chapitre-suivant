@@ -1300,6 +1300,17 @@ details.more[open] summary::after{content:" ▴"}
 .dcflash{position:absolute;inset:-12px;z-index:75;background:radial-gradient(circle,#fff 0,#fff8 35%,#fff0 70%);pointer-events:none;animation:dcfl .7s ease-out both}
 @keyframes dcfl{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
 #game.duelko{filter:contrast(1.08)}
+
+/* intro de duel : logos face à face, VS centré */
+.duint .dvs3{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:100%;max-width:380px;gap:6px;margin:6px 0}
+.duint .dside{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.duint .dside span{font:800 13px system-ui;color:#fff3e6;opacity:.9;max-width:120px;line-height:1.15}
+.duint .dside .wav{width:92px;height:92px;font-size:34px;border:4px solid #fff3e6;box-shadow:0 0 26px #ff4a3a88}.duint .dside .wav b{font-size:38px}
+.duint .dside.l{animation:dvl .7s .3s both}.duint .dside.r{animation:dvr .7s .3s both}
+.duint .vsbig b{display:block;font:900 clamp(54px,17vw,76px)/1 Georgia,serif;color:#ff5a3a;text-shadow:0 0 26px #ff3a2a,0 5px 0 #5a0f17;animation:vsimp .55s .85s cubic-bezier(.2,1.8,.4,1) both}
+@keyframes vsimp{0%{transform:scale(4);opacity:0}60%{transform:scale(.9);opacity:1}100%{transform:scale(1)}}
+.duint .dtaunt{animation-delay:1.3s !important}.duint .rules{animation-delay:1.8s !important}
+.duint .dvs3{align-items:start}.duint .vsbig{height:92px;display:flex;align-items:center;justify-content:center;padding:0 4px}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
@@ -4665,7 +4676,7 @@ async function duelEnd(run, won){
 function duelIntro(){
   return new Promise(function(res){
     var d = G.duel, line = (G.retry || 0) > 0 ? pickOf(DREV) : d.w.taunt;
-    var ov = h('div', {class:'duint'}, h('small', {text:'Un auteur vous défie'}), h('div', {class:'dboom'}, h('b', {text:d.w.nm.toUpperCase()})), h('div', {class:'dav'}, avEl(d.w, true)), h('p', {class:'dtaunt', text:'« ' + line + ' »'}), h('div', {class:'dvs2'}, h('span', {class:'l', text:S.name || 'Vous'}), h('span', {class:'vs', text:'VS'}), h('span', {class:'r', text:d.w.nm})), h('p', {class:'rules', text:'3 coups chacun · 6 manches · gagnez des objets pour piéger son plateau'}), h('span', {class:'iskip', text:'Touchez pour passer'}));
+    var ov = h('div', {class:'duint'}, h('small', {text:'Un auteur vous défie'}), h('div', {class:'dboom'}, h('b', {text:d.w.nm.toUpperCase()})), h('div', {class:'dvs3'}, h('div', {class:'dside l'}, avEl(null, true), h('span', {text:S.name || 'Vous'})), h('div', {class:'vsbig'}, h('b', {text:'VS'})), h('div', {class:'dside r'}, avEl(d.w, true), h('span', {text:d.w.nm}))), h('p', {class:'dtaunt', text:'« ' + line + ' »'}), h('p', {class:'rules', text:'3 coups chacun · 6 manches · gagnez des objets pour piéger son plateau'}), h('span', {class:'iskip', text:'Touchez pour passer'}));
     document.body.appendChild(ov); setTimeout(function(){ if (!ov.parentNode) return; var f = h('div', {class:'dclash'}); ov.appendChild(f); shake(8); tone(98, 0.3, 0.14, 'square'); tone(196, 0.2, 0.1, 'sawtooth', 0.02); vib([30, 30, 70]); setTimeout(function(){ f.remove(); }, 520); }, 1300); tone(110, 0.5, 0.12, 'sawtooth'); tone(196, 0.3, 0.08, 'square', 0.05); shake(6); vib([40, 30, 80]);
     var done = false; function end(){ if (done) return; done = true; ov.classList.add('out'); setTimeout(function(){ ov.remove(); res(); }, 350); } ov.addEventListener('pointerdown', function(e){ e.preventDefault(); e.stopPropagation(); end(); }); setTimeout(end, 4800);
   });
@@ -4807,7 +4818,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797607256', dpShown = false;
+var BUILD = '1797607634', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
