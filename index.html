@@ -1456,6 +1456,13 @@ details.more[open] summary::after{content:" ▴"}
 .rbar .ttl::after{content:" ▾";font-size:12px;opacity:.7}
 .pstrip .pchip{width:auto;flex:0 0 auto;margin:0}
 .rbar .ttl::after{content:none}
+
+.softnote{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:70;padding:6px 14px;border-radius:999px;background:#2b2418cc;color:#f5ead0;font:600 12.5px system-ui;pointer-events:none;animation:arrup .5s both;transition:opacity .5s}
+.softnote.out{opacity:0}
+.here{margin-top:2px;padding:3px 11px;border-radius:999px;border:1px solid #d9b865;background:#fff6dc;color:#6a4a08;font:700 11.5px system-ui;width:auto}
+#pageIn{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#pageIn mark.gm.bms{background:linear-gradient(transparent 8%,#f7b79599 8%,#f7b795cc 92%,transparent 92%);animation:none}
+.sentq{margin:0;padding:10px 14px;border-left:3px solid #e0a52a;background:#fff6dc;border-radius:10px;text-align:left;font:italic 600 16px/1.45 Georgia,serif;color:#4a3a1c}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
@@ -1584,7 +1591,7 @@ details.more[open] summary::after{content:" ▴"}
   <div id="page"><div class="in" id="pageIn"></div></div>
   <div class="rfoot">
     <button class="round" id="rPrev" aria-label="Page précédente"><svg class="ic"><use href="#i-prev"/></svg></button>
-    <div class="pg"><b id="rPg">Page 1</b><span id="rPg2"></span></div>
+    <div class="pg"><b id="rPg">Page 1</b><span id="rPg2"></span><button class="here" id="rHere" hidden>Le jeu repart d’ici</button></div>
     <button class="round" id="rNext" aria-label="Page suivante"><svg class="ic"><use href="#i-next"/></svg></button>
     <button class="btn small" id="rPlay" hidden>Débloquer la suite</button>
   </div>
@@ -5083,26 +5090,65 @@ function updateStrip(){
 function gamePos(k){
   var c = S.book === k && S.rd && S.rd[k], d = R.data; if (!c || !d || isDone(k)) return null;
   var rec = d[Math.min(d.length - 1, c.p)], ss = sentsOf(rec); if (!ss.length) return null;
-  return {p: Math.min(d.length - 1, c.p), text: ss[Math.min(c.s, ss.length - 1)]};
+  var s = Math.min(c.s, ss.length - 1); return {p: Math.min(d.length - 1, c.p), s: s, text: ss[s]};
 }
-function markGameSentence(box, text){
-  var norm = function(s){ return s.replace(/[\u00a0\u202f]/g, ' '); }, key = norm(text).replace(/…$/, '').slice(0, 40), ps = box.querySelectorAll('p:not(.sep)'), i;
+function nrm(s){ return s.replace(/[\u00a0\u202f]/g, ' '); }
+function markSent(box, text, cls, para, scroll){
+  var key = nrm(text).replace(/…$/, '').slice(0, 40), ps = box.querySelectorAll('p:not(.sep)'), i;
   for (i = 0; i < ps.length; i++) {
-    var full = norm(ps[i].textContent), at = full.indexOf(key); if (at < 0) continue;
-    var end = Math.min(full.length, at + norm(text).replace(/…$/, '').length);
-    ps[i].classList.add('gnow'); var pos = 0, nodes = [], w = document.createTreeWalker(ps[i], NodeFilter.SHOW_TEXT), n;
+    var full = nrm(ps[i].textContent), at = full.indexOf(key); if (at < 0) continue;
+    var end = Math.min(full.length, at + nrm(text).replace(/…$/, '').length);
+    if (para) ps[i].classList.add(para); var pos = 0, nodes = [], w = document.createTreeWalker(ps[i], NodeFilter.SHOW_TEXT), n;
     while ((n = w.nextNode())) nodes.push(n);
     nodes.forEach(function(t){ var len = t.nodeValue.length, a = Math.max(at, pos) - pos, z = Math.min(end, pos + len) - pos; pos += len; if (z <= a || z <= 0) return;
-      var mid = a > 0 ? t.splitText(a) : t; if (z - a < mid.nodeValue.length) mid.splitText(z - a); var m = document.createElement('mark'); m.className = 'gm'; mid.parentNode.replaceChild(m, mid); m.appendChild(mid); });
-    var first = ps[i].querySelector('mark.gm'); if (first) setTimeout(function(){ try { first.scrollIntoView({block:'center', behavior:'smooth'}); } catch(e){} }, 120);
+      var mid = a > 0 ? t.splitText(a) : t; if (z - a < mid.nodeValue.length) mid.splitText(z - a); var m = document.createElement('mark'); m.className = cls; mid.parentNode.replaceChild(m, mid); m.appendChild(mid); });
+    var first = ps[i].querySelector('mark.' + cls.split(' ')[0]); if (first && scroll) setTimeout(function(){ try { first.scrollIntoView({block:'center', behavior:'smooth'}); } catch(e){} }, 120);
     return;
   }
 }
-function hasMark(k, i){ return !!(S.bm && S.bm[k] && S.bm[k].indexOf(i) >= 0); }
+/* marque-pages : {p, s} (s = numéro de phrase, ou null pour la page entière) */
+function bmOf(k, i){ var l = (S.bm && S.bm[k]) || [], x; for (x = 0; x < l.length; x++) { var e = l[x]; if (typeof e === 'number') { if (e === i) return {p:e, s:null}; } else if (e.p === i) return e; } return null; }
+function hasMark(k, i){ return !!bmOf(k, i); }
+function bmList(k){ return ((S.bm && S.bm[k]) || []).map(function(e){ return typeof e === 'number' ? {p:e, s:null} : e; }).sort(function(a, b){ return a.p - b.p; }); }
+function setMark(k, p, s){ S.bm = S.bm || {}; var l = bmList(k).filter(function(e){ return e.p !== p; }); if (s !== undefined) l.push({p:p, s:s}); S.bm[k] = l; save(); }
+function refreshMark(){
+  var k = R.k, on = hasMark(k, R.i); $('rMark').classList.toggle('on', on); $('rMark').setAttribute('aria-pressed', on ? 'true' : 'false'); $('pageIn').classList.toggle('bmk', on); updateStrip();
+}
 function toggleMark(){
-  if (!R.k || !R.data) return; var k = R.k; S.bm = S.bm || {}; var l = S.bm[k] = S.bm[k] || [], at = l.indexOf(R.i);
-  if (at >= 0) { l.splice(at, 1); flash('Marque-page retiré'); } else { l.push(R.i); l.sort(function(a, b){ return a - b; }); flash('Marque-page posé · page ' + (R.i + 1)); tone(660, 0.12, 0.05, 'triangle'); }
-  save(); var on = hasMark(k, R.i); $('rMark').classList.toggle('on', on); $('rMark').setAttribute('aria-pressed', on ? 'true' : 'false'); $('pageIn').classList.toggle('bmk', on); updateStrip();
+  if (!R.k || !R.data) return; var k = R.k;
+  if (hasMark(k, R.i)) { setMark(k, R.i); flash('Marque-page retiré'); } else { setMark(k, R.i, null); flash('Marque-page posé · page ' + (R.i + 1)); tone(660, 0.12, 0.05, 'triangle'); }
+  showPage();
+}
+function softNote(text){
+  var o = document.querySelector('.softnote'); if (o) o.remove();
+  var e = h('div', {class:'softnote', role:'status', text:text}); document.body.appendChild(e); setTimeout(function(){ e.classList.add('out'); }, 2200); setTimeout(function(){ e.remove(); }, 2700);
+}
+function setGame(k, p, s, quiet){
+  S.rd = S.rd || {}; var c = S.rd[k]; if (!c) c = S.rd[k] = {p:p, s:0, n:0}; c.p = p; c.s = s || 0; if (readN(k) < p) S.read[k] = p; save();
+  if (!quiet) softNote(s ? 'Le jeu repartira de cette phrase' : 'Le jeu repartira de cette page'); showPage();
+}
+function sentIndexAt(box, node, off){
+  var ps = box.querySelectorAll('p'), full = [], g = 0, i, found = false, rec = R.data[R.i], ss = sentsOf(rec);
+  for (i = 0; i < ps.length; i++) {
+    var t = nrm(ps[i].textContent);
+    if (!found && ps[i].contains(node)) { var w = document.createTreeWalker(ps[i], NodeFilter.SHOW_TEXT), n, acc = 0; while ((n = w.nextNode())) { if (n === node) { g += acc + off; found = true; break; } acc += n.nodeValue.length; } if (!found) g += t.length + 1; }
+    else if (!found) g += t.length + 1;
+    full.push(t);
+  }
+  if (!found) return -1; var all = full.join(' '), cur = 0, idx = 0;
+  ss.forEach(function(s, x){ var key = nrm(s).replace(/…$/, '').slice(0, 30), at = all.indexOf(key, cur); if (at < 0) return; cur = at + 1; if (at <= g) idx = x; });
+  return idx;
+}
+function sentMenu(x, y){
+  if (!R.data || !R.k) return; var k = R.k, rec = R.data[R.i], ss = sentsOf(rec), pt, node, off, box = $('pageIn');
+  if (document.caretRangeFromPoint) { var rg = document.caretRangeFromPoint(x, y); if (rg) { node = rg.startContainer; off = rg.startOffset; } }
+  else if (document.caretPositionFromPoint) { pt = document.caretPositionFromPoint(x, y); if (pt) { node = pt.offsetNode; off = pt.offset; } }
+  if (!node || node.nodeType !== 3 || !box.contains(node)) return; var si = sentIndexAt(box, node, off); if (si < 0 || !ss[si]) return;
+  vib([18]); var gp = gamePos(k), here = gp && gp.p === R.i && gp.s === si;
+  openModal([h('h2', {text:'Cette phrase'}), h('blockquote', {class:'sentq', text:'« ' + ss[si] + ' »'}),
+    h('button', {class:'btn', onclick:function(){ closeModal(); setMark(k, R.i, si); flash('Marque-page posé sur la phrase'); showPage(); }, text:'Poser un marque-page ici'}),
+    isDone(k) || here ? null : h('button', {class:'btn ghost', onclick:function(){ closeModal(); setGame(k, R.i, si); }, text:'Le jeu repart de cette phrase'}),
+    h('button', {class:'btn ghost', onclick:closeModal, text:'Annuler'})]);
 }
 function showPage(){
   var d = R.data, k = R.k, tot = COUNTS[k], rec = d[R.i], box = clear($('pageIn'));
@@ -5117,8 +5163,10 @@ function showPage(){
   $('rPrev').disabled = R.i === 0;
   $('rNext').hidden = end; $('rPlay').hidden = !(end && !isDone(k)); $('rPlay').textContent = 'J’ai terminé';
   $('page').scrollTop = 0;
-  var gp = gamePos(k); if (gp && gp.p === R.i) { markGameSentence(box, gp.text); $('rPg2').textContent = 'Votre jeu en est ici'; }
-  var bmOn = hasMark(k, R.i); $('rMark').classList.toggle('on', bmOn); $('rMark').setAttribute('aria-pressed', bmOn ? 'true' : 'false'); box.classList.toggle('bmk', bmOn);
+  var gp = gamePos(k); if (gp && gp.p === R.i) { markSent(box, gp.text, 'gm', 'gnow', true); $('rPg2').textContent = 'Votre jeu en est ici'; }
+  var bk = bmOf(k, R.i); if (bk && bk.s !== null && bk.s !== undefined) { var bs = sentsOf(rec)[bk.s]; if (bs) markSent(box, bs, 'gm bms', null, !(gp && gp.p === R.i)); }
+  $('rMark').classList.toggle('on', !!bk); $('rMark').setAttribute('aria-pressed', bk ? 'true' : 'false'); box.classList.toggle('bmk', !!bk);
+  $('rHere').hidden = !(S.book === k && !isDone(k) && !(gp && gp.p === R.i));
   R.t = Date.now(); buildStrip(); updateStrip();
   S.pos[k] = R.i; save();
 }
@@ -5129,9 +5177,10 @@ function swish(){
 }
 function nextPage(){
   if (!R.data || R.i >= COUNTS[R.k] - 1) return; var k = R.k;
-  var quick = Date.now() - (R.t || 0) < 2500;
+  var wd = (R.data[R.i].p || []).join(' ').split(/\s+/).length, need = Math.min(12000, Math.max(2500, wd * 45)), quick = Date.now() - (R.t || 0) < need;
   if (R.i === readN(k) && quick && !isDone(k)) flash('Page tournée trop vite : elle ne compte pas. Revenez-y pour la lire.');
-  if (R.i === readN(k) && !quick) { S.read[k] = R.i + 1; S.rp = (S.rp || 0) + 1; if (S.rp >= 3) { S.rp -= 3; S.stars += 1; S.insp = Math.min(3, (S.insp || 0) + 1); flash('+1 étoile pour 3 pages lues', true); sparkle($('rPg'), 10, ['#e9bb4f', '#f6d98a', '#fff8e6']); tone(880, 0.2, 0.07, 'triangle'); } }
+  if (R.i === readN(k) && !quick) { S.read[k] = R.i + 1; S.rp = (S.rp || 0) + 1; if (S.rp >= 3) { S.rp -= 3; S.stars += 1; S.insp = Math.min(3, (S.insp || 0) + 1); flash('+1 étoile pour 3 pages lues', true); sparkle($('rPg'), 10, ['#e9bb4f', '#f6d98a', '#fff8e6']); tone(880, 0.2, 0.07, 'triangle'); }
+    var gc = S.book === k && S.rd && S.rd[k]; if (gc && !isDone(k) && R.i + 1 > gc.p) { gc.p = Math.min(COUNTS[k] - 1, R.i + 1); gc.s = 0; setTimeout(function(){ softNote('Le jeu se met à jour à cette page'); }, 450); } }
   R.i++; swish(); showPage();
 }
 function prevPage(){ if (R.data && R.i > 0) { R.i--; swish(); showPage(); } }
@@ -5139,10 +5188,10 @@ function openContents(){
   if (!R.data) return; var k = R.k, b = book(k), rows = [], seen = 0;
   R.data.forEach(function(rec, i){ if (rec.s && rec.c) { seen++; rows.push([i, rec.c]); } });
   if (seen < 4) { rows = []; for (var i = 0; i < COUNTS[k]; i += 20) rows.push([i, i === 0 ? 'Début du livre' : 'Page ' + (i + 1)]); }
-  var jump = [], gp = gamePos(k), bl = (S.bm && S.bm[k]) || [];
+  var jump = [], gp = gamePos(k), bl = bmList(k);
   function snip(i){ var t = ((R.data[i].p || []).join(' ') || '').replace(/_/g, '').replace(/\s+/g, ' ').trim(); return t.length > 60 ? t.slice(0, 58) + '…' : t; }
   if (gp) jump.push(h('button', {class:'tocrow gamerow', onclick:function(){ closeModal(); R.i = gp.p; showPage(); }}, h('span', {text:'Ma phrase dans le jeu'}), h('b', {text:'p. ' + (gp.p + 1)})));
-  bl.forEach(function(i){ var row = h('div', {class:'bmwrap'}, h('button', {class:'tocrow bmrow', onclick:function(){ closeModal(); R.i = i; showPage(); }}, h('span', null, h('i', {class:'bmi'}), ' ', snip(i)), h('b', {text:'p. ' + (i + 1)})), h('button', {class:'bmdel', 'aria-label':'Retirer ce marque-page', onclick:function(){ var l = S.bm[k]; l.splice(l.indexOf(i), 1); save(); row.remove(); if (i === R.i) { $('rMark').classList.remove('on'); $('pageIn').classList.remove('bmk'); } updateStrip(); }, text:'×'})); jump.push(row); });
+  bl.forEach(function(e){ var i = e.p, row = h('div', {class:'bmwrap'}, h('button', {class:'tocrow bmrow', onclick:function(){ closeModal(); R.i = i; showPage(); }}, h('span', null, h('i', {class:'bmi'}), ' ', e.s !== null && e.s !== undefined ? (sentsOf(R.data[i])[e.s] || snip(i)).slice(0, 60) : snip(i)), h('b', {text:'p. ' + (i + 1)})), h('button', {class:'bmdel', 'aria-label':'Retirer ce marque-page', onclick:function(){ setMark(k, i); row.remove(); if (i === R.i) showPage(); else updateStrip(); }, text:'×'})); jump.push(row); });
   openModal([h('h2', {text:'Sommaire'}), h('div', {class:'by', text:b.t}),
     jump.length ? h('div', {class:'toc tocj'}, h('div', {class:'eyebrow', text:'Reprendre'}), jump) : null,
     h('div', {class:'toc'}, rows.map(function(x){ var cur = x[0] <= R.i && !rows.some(function(y){ return y[0] > x[0] && y[0] <= R.i; });
@@ -5164,6 +5213,12 @@ $('btnSettings').addEventListener('click', openSettings);
 $('btnLamp').addEventListener('click', toggleCozy);
 $('rLamp').addEventListener('click', toggleCozy);
 $('rMark').addEventListener('click', toggleMark);
+$('rHere').addEventListener('click', function(){ if (R.k && R.data) setGame(R.k, R.i, 0); });
+(function(){ var pi = $('pageIn'), tm = 0, sx = 0, sy = 0; function stop(){ clearTimeout(tm); }
+  pi.addEventListener('pointerdown', function(e){ if (e.button) return; sx = e.clientX; sy = e.clientY; stop(); tm = setTimeout(function(){ sentMenu(sx, sy); }, 600); });
+  pi.addEventListener('pointermove', function(e){ if (Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > 10) stop(); });
+  ['pointerup', 'pointercancel', 'pointerleave', 'scroll'].forEach(function(n){ pi.addEventListener(n, stop, true); });
+  pi.addEventListener('contextmenu', function(e){ e.preventDefault(); }); })();
 $('rStrip').addEventListener('click', function(e){ var c = e.target.closest ? e.target.closest('.pchip') : null; if (!c || !R.data) return; var to = +c.dataset.i; if (to > readN(R.k) + 1 && !isDone(R.k)) flash('Pages sautées : elles ne comptent pas pour le jeu ni pour les étoiles'); R.i = to; swish(); showPage(); });
 $('btnTastes').addEventListener('click', function(){ openTastes(false); });
 $('wallet2').addEventListener('click', openStarsHelp);
@@ -5196,7 +5251,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797634713', dpShown = false;
+var BUILD = '1797635064', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
