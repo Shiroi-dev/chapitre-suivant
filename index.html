@@ -3463,6 +3463,8 @@ function openGuide(){
    ['p', 2, 'Prisme', 'Six pièces alignées. Il efface les deux couleurs les plus nombreuses.'],
    ['z', 0, 'Foudre', 'Deux alignements en un seul coup. Elle libère un éclair vers chaque colonne.'],
    ['t', 4, 'Trou noir', 'Un L ou un T de sept pièces ou plus. Bien plus fort qu’une bombe : un grand cercle de pièces est aspiré, plus cinq pièces lointaines.']].forEach(row);
+  sec('Combiner deux pièces spéciales', 'Échangez deux pièces spéciales côte à côte : l’effet est bien plus grand que chacune seule.');
+  [['Rayée + rayée', 'Croix de lumière : la ligne et la colonne de la case partent ensemble.'], ['Bombe + bombe', 'Double explosion : un très grand cercle de pièces explose.'], ['Rayée + bombe', 'Faisceau géant : trois rangées et trois colonnes d’un coup.'], ['Étoile + rayée', 'Pluie de rayures : toute une couleur devient rayée, puis tout explose.'], ['Étoile + bombe', 'Pluie de bombes : toute une couleur devient bombe, puis tout explose.'], ['Étoile + étoile', 'Tempête de prismes : tout le plateau est vidé.']].forEach(function(x){ bk.push(guideRow(h('div', {class:'gic'}, ic('i-star', '')), x[0], x[1])); });
   sec('Cadeaux', 'Une boîte tombe du ciel. Jouez sur sa case pour l’ouvrir.');
   [['f', 2, 'Givre', 'Une large bande de pièces se fige puis se brise.'], ['l', 3, 'Libraire', 'Quand il disparaît, il vous offre 2 coups.'], ['e', 1, 'Vent', 'Quand il disparaît, les lignes du plateau glissent.'], ['u', 4, 'Pluie de cristaux', 'Quand elle disparaît, deux pièces spéciales tombent.']].forEach(function(x){ bk.push(guideRow(demoTile('gift gk-' + x[0], 0, ics[0]), x[2], x[3])); });
   sec('Obstacles des niveaux', 'Ils sont déjà sur le plateau au début du niveau et font partie de l’objectif.');
@@ -3474,7 +3476,7 @@ function openGuide(){
   bk.push(guideRow(obsIcon('fog'), 'Brume', 'Escales brumeuses (Londres, Seine, Paimpol, Hollande, océans). La couleur d’une case est cachée jusqu’à ce que vous fassiez disparaître une pièce à côté.'));
   bk.push(guideRow(obsIcon('web'), 'Toile d’araignée', 'Escales sombres (Saumur, Gascogne, Westphalie, Carpates, Naples, jungle). Il faut faire disparaître deux pièces dessus pour la déchirer.'));
   sec('Étoiles et bouquet final');
-  bk.push(guideRow(h('div', {class:'gic'}, ic('i-star', '')), 'Score et étoiles', 'Plus vos combos sont longs, plus le score monte. Trois étoiles font un niveau parfait : étoiles en bonus et deux pièces spéciales offertes. Rejouez les niveaux depuis la carte.'));
+  bk.push(guideRow(h('div', {class:'gic'}, ic('i-star', '')), 'Score et étoiles', 'Plus vos combos sont longs, plus le score monte vite : ×2, ×3, ×4… Préparez des pièces spéciales pour déclencher de longues chaînes. Trois étoiles font un niveau parfait : étoiles en bonus et deux pièces spéciales offertes. Rejouez les niveaux depuis la carte.'));
   bk.push(guideRow(h('div', {class:'gic'}, ic('i-star', '')), 'Bouquet final', 'Quand l’objectif est rempli, le badge doré apparaît : chaque coup restant devient une pièce spéciale, puis elles explosent par vagues. Plus vous finissez vite, plus le feu d’artifice est grand.'));
   openModal([h('h2', {text:'Pièces et obstacles'}), h('div', {class:'guide'}, bk), h('button', {class:'btn', onclick:closeModal, text:'Fermer'})]);
 }
@@ -5080,7 +5082,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797633186', dpShown = false;
+var BUILD = '1797633314', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
