@@ -1443,6 +1443,9 @@ details.more[open] summary::after{content:" ▴"}
 @keyframes gmpulse{50%{background:linear-gradient(transparent 8%,#ffc94dcc 8%,#ffc94de6 92%,transparent 92%)}}
 .tocj{margin-bottom:6px}.tocj .eyebrow{text-align:left;margin:4px 0}.tocrow.gamerow{border-color:#e0a52a;background:#fff6dc}
 .bmi{display:inline-block;width:9px;height:13px;background:#d99a1b;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);vertical-align:-1px}
+
+.bmwrap{display:flex;gap:6px;align-items:stretch}.bmwrap .bmrow{flex:1;min-width:0}
+.bmdel{flex:none;width:44px;border-radius:14px;background:#efe3cc;color:#8a5a12;font:700 24px system-ui;border:0}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
@@ -5116,7 +5119,7 @@ function openContents(){
   var jump = [], gp = gamePos(k), bl = (S.bm && S.bm[k]) || [];
   function snip(i){ var t = ((R.data[i].p || []).join(' ') || '').replace(/_/g, '').replace(/\s+/g, ' ').trim(); return t.length > 60 ? t.slice(0, 58) + '…' : t; }
   if (gp) jump.push(h('button', {class:'tocrow gamerow', onclick:function(){ closeModal(); R.i = gp.p; showPage(); }}, h('span', {text:'Ma phrase dans le jeu'}), h('b', {text:'p. ' + (gp.p + 1)})));
-  bl.forEach(function(i){ jump.push(h('button', {class:'tocrow bmrow', onclick:function(){ closeModal(); R.i = i; showPage(); }}, h('span', null, h('i', {class:'bmi'}), ' ', snip(i)), h('b', {text:'p. ' + (i + 1)}))); });
+  bl.forEach(function(i){ var row = h('div', {class:'bmwrap'}, h('button', {class:'tocrow bmrow', onclick:function(){ closeModal(); R.i = i; showPage(); }}, h('span', null, h('i', {class:'bmi'}), ' ', snip(i)), h('b', {text:'p. ' + (i + 1)})), h('button', {class:'bmdel', 'aria-label':'Retirer ce marque-page', onclick:function(){ var l = S.bm[k]; l.splice(l.indexOf(i), 1); save(); row.remove(); if (i === R.i) { $('rMark').classList.remove('on'); $('pageIn').classList.remove('bmk'); } }, text:'×'})); jump.push(row); });
   openModal([h('h2', {text:'Sommaire'}), h('div', {class:'by', text:b.t}),
     jump.length ? h('div', {class:'toc tocj'}, h('div', {class:'eyebrow', text:'Reprendre'}), jump) : null,
     h('div', {class:'toc'}, rows.map(function(x){ var cur = x[0] <= R.i && !rows.some(function(y){ return y[0] > x[0] && y[0] <= R.i; });
@@ -5169,7 +5172,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797634068', dpShown = false;
+var BUILD = '1797634170', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
