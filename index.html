@@ -4882,13 +4882,15 @@ function sandBandEl(r, dir, n){
   var e = h('div', {class:'sandband' + (dir < 0 ? ' rtl' : '')}, h('i', {class:'sbw'}), h('b', {class:'sbn', text:n}));
   e.style.cssText = 'top:' + (r * G.cell) + 'px;height:' + G.cell + 'px'; e.dataset.r = r; return e;
 }
-function sandRowFree(r){ var c, cl; for (c = 0; c < COLS; c++) { cl = G.g[r][c]; if (!cl || cl.lock || cl.x || cl.t < 0 || webAt(r, c) || sealedAt(r, c)) return false; } return true; }
+function sandFreeIdx(r){ var c, cl, out = []; for (c = 0; c < COLS; c++) { cl = G.g[r][c]; if (cl && !cl.lock && !cl.x && !(cl.t < 0) && !webAt(r, c) && !sealedAt(r, c)) out.push(c); } return out; }
+function sandRowFree(r){ return sandFreeIdx(r).length >= 4; }
 async function sandRotate(run, fx){
   var moved = false, wrapIds = [], anyRow = false;
   (G.sand || []).forEach(function(s){
-    if (!sandRowFree(s.r)) return; anyRow = true;
-    var row = G.g[s.r], wrap = s.dir > 0 ? row[COLS - 1] : row[0]; if (wrap) wrapIds.push(wrap.id);
-    G.g[s.r] = rotRow(row, s.dir); moved = true;
+    var idx = sandFreeIdx(s.r); if (idx.length < 2) return; anyRow = true;
+    var row = G.g[s.r], vals = idx.map(function(c){ return row[c]; }), wrap = s.dir > 0 ? vals[vals.length - 1] : vals[0]; if (wrap) wrapIds.push(wrap.id);
+    var nv = s.dir > 0 ? [vals[vals.length - 1]].concat(vals.slice(0, -1)) : vals.slice(1).concat([vals[0]]);
+    idx.forEach(function(c, i){ row[c] = nv[i]; }); moved = true;
   });
   if (!moved) return true;
   var els = wrapIds.map(function(id){ return G.els[id]; });
@@ -5251,7 +5253,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797635064', dpShown = false;
+var BUILD = '1797636289', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
