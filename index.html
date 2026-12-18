@@ -1419,6 +1419,20 @@ details.more[open] summary::after{content:" ▴"}
 .tile.gift.gk-t .face{background:radial-gradient(circle at 50% 50%,#000 0 22%,#2a1060 60%,#6a45d0) !important}
 .tile.gift.gk-z .face{background:radial-gradient(circle,#fff6a8,#f0b800) !important}
 .tile.gift.gk-f .face{background:radial-gradient(circle,#dff6ff,#3da8e8) !important}
+
+/* fin de livre */
+.bkend .rdc{max-height:92vh;overflow:auto;padding:6px 2px}
+.bkend .bkcover{animation:arrup .9s both;filter:drop-shadow(0 10px 30px #e9bb4f66)}
+.bkend .rdc p.bkh{font:800 clamp(30px,9vw,40px)/1.1 Georgia,serif;font-style:normal;color:#ffe6a0;animation:arrup .8s .3s both}
+.bkend .rdc p.bkq{font-size:clamp(20px,6vw,25px)}
+.bkrew{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 18px;border-radius:16px;background:#ffffff14;border:1px solid #e0bc7066;animation:arrup .7s .8s both}
+.bkrew span{font:800 20px system-ui;color:#ffd66e}.bkrew svg{width:26px;height:26px;color:#ffd66e}.bkrew em{font:600 13px Georgia,serif;opacity:.8}
+.bkend .rdc .btn{animation-delay:1.3s}
+.bkpick{width:100%;animation:arrup .6s both;text-align:left}
+.bkend .bklater{margin-top:4px;animation:none}
+.bkend .bkpick{display:flex;gap:14px;align-items:center;background:#ffffff12;border:1px solid #e0bc7040;border-radius:16px;padding:10px 12px;color:#fbf2dc}
+.bkend .bkpick h3{margin:0 0 3px;font:700 16px Georgia,serif;color:#fff3d2}
+.bkend .rdc .bkpick p{font:600 13px system-ui;font-style:normal;color:#d8caa8;text-shadow:none;animation:none;margin:0}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
@@ -2396,6 +2410,7 @@ function renderHome(){
   }
   add(body, zone('g0', 'Lire', openCount() + ' livres ouverts sur ' + BOOKS.length));
   if (S.book) {
+    rdSync(S.book);
     var b = book(S.book), tot = COUNTS[b.k], n = readN(b.k), p = pos(b.k), done = isDone(b.k);
     add(body, h('div', {class:'card'},
       h('div', {class:'eyebrow', text:'Lecture en cours'}),
@@ -3007,8 +3022,20 @@ function rdCur(k, d, at){
   var nxt = sents[c.s + 1], np = c.p; if (nxt === undefined && c.p < d.length - 1) { var ns = sentsOf(d[c.p + 1]); nxt = ns[0]; np = c.p + 1; }
   return {c:c, cur:sents[c.s] || firstSentence(d[c.p]), nxt:nxt, np:np, prev: c.s > 0 ? sents[c.s - 1] : (c.p > 0 && c.n > 0 ? (function(){ var ps = sentsOf(d[c.p - 1]); return ps[ps.length - 1]; })() : '')};
 }
+function rdSync(k){
+  var c = S.rd && S.rd[k]; if (!k || !c) return;
+  if (c.p > (S.pos[k] || 0)) S.pos[k] = c.p;
+  var before = readN(k), n = Math.min(COUNTS[k], c.p); if (n > before) { S.read[k] = n; S.rp = (S.rp || 0) + (n - before); var won = Math.floor(S.rp / 3); if (won) { S.rp -= won * 3; S.stars += won; S.insp = Math.min(3, (S.insp || 0) + won); } }
+}
 function rdAdvance(){
-  var r = G.rdNow; if (!r) return; var st = r.step || 1; r.c.s += st; r.c.n += st; G.rdNow = null; save();
+  var r = G.rdNow; if (!r) return; var k = S.book, st = r.step || 1; r.c.s += st; r.c.n += st; G.rdNow = null;
+  var d = cache[k];
+  if (d && k) {
+    var last = d.length - 1, sl = sentsOf(d[Math.min(last, r.c.p)]).length;
+    if (r.c.p >= last && r.c.s >= sl) { if (!isDone(k)) { S.read[k] = COUNTS[k]; S.pos[k] = last; S.done.push(k); S.stars += 10; G.bookEnd = k; } }
+    else { rdCur(k, d, r.c.p); rdSync(k); }
+  }
+  save();
 }
 function setTeaser(label, text, src){
   $('teaserLabel').textContent = label; var box = clear($('teaserText')), spans = [], rng = mulberry(hashStr(text));
@@ -4225,7 +4252,7 @@ async function win(run){
   if (sp) { var sc = coverEl(book(sp), true, true); sc.style.alignSelf = 'center'; sc.classList.add('keep'); extra.push(sc); }
   if (!daily && !sp && !G.replay && !G.duel) extra.push(chestEl(rating === 3));
   if (!daily && !sp && !G.duel && !dailyDone()) { var dw = writerOfDay(); extra.push(h('div', {class:'gain keep dnudge'}, avEl(dw, true), h('div', {style:'flex:1;text-align:left'}, h('b', {text:'⚔ ' + dw.nm + ' vous défie'}), h('small', {text:'Le défi du jour vous attend'})), h('button', {class:'btn small', onclick:function(){ closeModal(); cleanFx(); G.open = false; $('game').hidden = true; renderAll(); startLevel(true); }, text:'Relever'}))); }
-  if (k && !daily && !sp && !G.replay) rdAdvance();
+  if (k && !daily && !sp && !G.replay) { rdAdvance(); if (G.bookEnd) { var bek = G.bookEnd; G.bookEnd = null; await bookEndMoment(bek); if (!G.open || G.run !== run) return; } }
   if (z && z.text && !sp) extra.push(h('div', {class:'gain'}, h('small', {text: k ? 'La phrase dévoilée' : 'La citation dévoilée'}), h('blockquote', {text:'« ' + z.text + ' »'}), h('small', {text: z.src})));
   function leave(){ cleanFx(); closeModal(); G.open = false; $('game').hidden = true; renderAll(); }
   var rate = h('div', {class:'rate' + (rating === 3 ? ' perfect' : '')}, [1, 2, 3].map(function(i2){ return h('span', {class:'rs' + (i2 <= rating ? ' on' : ''), style:'animation-delay:' + (0.15 + i2 * 0.28) + 's'}, ic('i-star', '')); }));
@@ -4472,6 +4499,23 @@ function teleTuto(need){
 }
 
 /* ---------- la phrase dévoilée, lue tranquillement ---------- */
+function bookEndMoment(k){
+  return new Promise(function(res){
+    var b = book(k), ov = h('div', {class:'rdm bkend'}), box = h('div', {class:'rdc'});
+    function out(){ ov.classList.add('out'); setTimeout(function(){ ov.remove(); res(); }, 260); }
+    function step2(){
+      var avail = BOOKS.filter(function(x){ return x.k !== k && isOpen(x.k) && !isDone(x.k); }), recs = avail.filter(likes).concat(avail.filter(function(x){ return !likes(x); })).slice(0, 3);
+      clear(box);
+      if (!recs.length) { add(box, [h('small', {text:'Bravo'}), h('p', {text:'Vous avez lu tous les livres disponibles. De nouveaux s’ouvrent à chaque escale.'}), h('button', {class:'btn', onclick:function(){ S.book = null; save(); out(); }, text:'Continuer'})]); return; }
+      add(box, [h('small', {text:'Nouvelle lecture'}), h('p', {class:'bkq', text:'Quel sera votre prochain livre ?'})]);
+      recs.forEach(function(x, i){ box.appendChild(h('button', {class:'pick bkpick', style:'animation-delay:' + (0.3 + i * 0.12) + 's', onclick:function(){ S.book = x.k; save(); tone(784, 0.2, 0.07, 'triangle'); out(); }}, coverEl(x, false, true), h('div', null, h('h3', {text:x.t}), h('p', {text:x.a + ' · ' + plural(COUNTS[x.k], 'page', 'pages')})))); });
+      box.appendChild(h('button', {class:'btn ghost bklater', onclick:function(){ S.book = null; save(); out(); }, text:'Plus tard'}));
+    }
+    var cv = coverEl(b, true); cv.classList.add('bkcover');
+    add(box, [cv, h('small', {text:'Livre terminé'}), h('p', {class:'bkh', text:'Félicitations !'}), h('b', {text:'Vous avez dévoilé la dernière phrase de « ' + b.t + ' ».'}), h('div', {class:'bkrew'}, ic('i-star', ''), h('span', {text:'+10 étoiles'}), h('em', {text:'« ' + b.t + ' » rejoint votre collection'})), h('button', {class:'btn', onclick:step2, text:'Continuer'})]);
+    ov.appendChild(box); document.body.appendChild(ov); sndWin(); confetti(); vib([30, 40, 60]); setTimeout(confetti, 900);
+  });
+}
 function readMoment(z, k, rd, daily){
   return new Promise(function(res){
     var lab = k ? (rd && rd.c ? 'Phrase ' + (rd.c.n + 1) + ' de votre livre' : 'La phrase dévoilée') : daily ? 'Citation du jour' : 'La citation dévoilée';
@@ -5082,7 +5126,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797633314', dpShown = false;
+var BUILD = '1797633850', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
