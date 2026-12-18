@@ -3098,7 +3098,7 @@ function loadTeaser(run){
   if (!k) { G.cloze = null; G.sents = null; q = QUOTES[(S.level * 7 + 3) % QUOTES.length]; setTeaser('Une citation se dévoile', q[0], q[1]); return; }
   var b = book(k), at = (pos(k) > 0 || readN(k) > 0) ? Math.min(COUNTS[k] - 1, pos(k) + 1) : 0;
   $('teaserLabel').textContent = 'La suite de votre livre se dévoile'; clear($('teaserText')); G.rdNow = null; var pv0 = document.querySelector('.tprev'); if (pv0) pv0.remove(); G.tz = null; G.cloze = null; G.sents = null;
-  fetchBook(k).then(function(d){ if (G.run !== run || !G.open) return; var rd = rdCur(k, d, at); G.rdNow = G.replay ? null : rd; setTeaser(rd.c.n ? 'Phrase ' + (rd.c.n + 1) + ' de votre livre se dévoile' : 'La première phrase de votre livre se dévoile', rd.cur, b.t); var pv = document.querySelector('.tprev'); if (pv) pv.remove(); if (rd.prev) { var tb = $('teaserText'); tb.parentNode.insertBefore(h('div', {class:'tprev', text:'… ' + rd.prev.slice(-110)}), tb); } try { if (rd.nxt) buildCloze(d[rd.np], S.level * 7 + (G.retry || 0), rd.nxt); else G.cloze = null; if (!G.cloze) buildCloze(d[Math.max(0, Math.min(COUNTS[k] - 1, at + 1))] || d[at], S.level * 7 + (G.retry || 0)); else if (G.rdNow) G.rdNow.step = 2; } catch (e) { G.cloze = null; } })
+  fetchBook(k).then(function(d){ if (G.run !== run || !G.open) return; var c0 = S.rd && S.rd[k]; if (c0 && pos(k) > c0.p) { c0.p = pos(k); c0.s = 0; } var rd = rdCur(k, d, at); G.rdNow = G.replay ? null : rd; setTeaser(rd.c.n ? 'Phrase ' + (rd.c.n + 1) + ' de votre livre se dévoile' : 'La première phrase de votre livre se dévoile', rd.cur, b.t); var pv = document.querySelector('.tprev'); if (pv) pv.remove(); if (rd.prev) { var tb = $('teaserText'); tb.parentNode.insertBefore(h('div', {class:'tprev', text:'… ' + rd.prev.slice(-110)}), tb); } try { if (rd.nxt) buildCloze(d[rd.np], S.level * 7 + (G.retry || 0), rd.nxt); else G.cloze = null; if (!G.cloze) buildCloze(d[Math.max(0, Math.min(COUNTS[k] - 1, at + 1))] || d[at], S.level * 7 + (G.retry || 0)); else if (G.rdNow) G.rdNow.step = 2; } catch (e) { G.cloze = null; } })
     .catch(function(){ if (G.run !== run || !G.open) return; q = QUOTES[(S.level * 7 + 3) % QUOTES.length]; setTeaser('Une citation se dévoile', q[0], q[1]); });
 }
 
@@ -5126,7 +5126,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797633850', dpShown = false;
+var BUILD = '1797633936', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
