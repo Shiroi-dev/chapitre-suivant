@@ -1433,6 +1433,16 @@ details.more[open] summary::after{content:" ▴"}
 .bkend .bkpick{display:flex;gap:14px;align-items:center;background:#ffffff12;border:1px solid #e0bc7040;border-radius:16px;padding:10px 12px;color:#fbf2dc}
 .bkend .bkpick h3{margin:0 0 3px;font:700 16px Georgia,serif;color:#fff3d2}
 .bkend .rdc .bkpick p{font:600 13px system-ui;font-style:normal;color:#d8caa8;text-shadow:none;animation:none;margin:0}
+
+/* marque-pages et phrase du jeu dans la liseuse */
+.markBtn.on{color:#c98a12;background:#fff3d2}.markBtn.on svg path{fill:currentColor}
+#pageIn.bmk::before{content:"";position:absolute;top:0;right:22px;width:20px;height:44px;background:#d99a1b;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);z-index:2;pointer-events:none}
+#pageIn{position:relative}
+#pageIn p.gnow{border-left:3px solid #e0a52a;padding-left:10px;margin-left:-13px}
+#pageIn mark.gm{background:linear-gradient(transparent 8%,#ffe08a99 8%,#ffe08acc 92%,transparent 92%);color:inherit;border-radius:3px;padding:1px 0;box-decoration-break:clone;-webkit-box-decoration-break:clone;animation:gmpulse 2.4s .4s 2}
+@keyframes gmpulse{50%{background:linear-gradient(transparent 8%,#ffc94dcc 8%,#ffc94de6 92%,transparent 92%)}}
+.tocj{margin-bottom:6px}.tocj .eyebrow{text-align:left;margin:4px 0}.tocrow.gamerow{border-color:#e0a52a;background:#fff6dc}
+.bmi{display:inline-block;width:9px;height:13px;background:#d99a1b;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);vertical-align:-1px}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
@@ -1552,6 +1562,7 @@ details.more[open] summary::after{content:" ▴"}
   <div class="rbar">
     <button class="round" id="rClose" aria-label="Fermer le livre"><svg class="ic"><use href="#i-close"/></svg></button>
     <button class="ttl" id="rTtl" aria-label="Ouvrir le sommaire"><span id="rTitle">Livre</span><small id="rChap"></small></button>
+    <button class="round markBtn" id="rMark" aria-label="Poser un marque-page" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24"><path d="M6.500 3h11v18l-5.500-4.300L6.500 21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
     <button class="round lampBtn" id="rLamp" aria-label="Mode confort, lumière tamisée" aria-pressed="false"><svg class="ic"><use href="#i-lamp"/></svg></button>
     <button class="az" id="rSmaller" aria-label="Texte plus petit" style="font-size:14px">A</button>
     <button class="az" id="rBigger" aria-label="Texte plus grand" style="font-size:21px">A</button>
@@ -5046,6 +5057,30 @@ function credit(k, upTo){
   S.read[k] = n; S.rp = (S.rp || 0) + (n - before);
   var won = Math.floor(S.rp / 3); if (won) { S.rp -= won * 3; S.stars += won; S.insp = Math.min(3, (S.insp || 0) + won); flash('+' + plural(won, 'étoile', 'étoiles') + ' pour 3 pages lues', true); sparkle($('rPg'), 10, ['#e9bb4f', '#f6d98a', '#fff8e6']); tone(880, 0.2, 0.07, 'triangle'); }
 }
+function gamePos(k){
+  var c = S.book === k && S.rd && S.rd[k], d = R.data; if (!c || !d || isDone(k)) return null;
+  var rec = d[Math.min(d.length - 1, c.p)], ss = sentsOf(rec); if (!ss.length) return null;
+  return {p: Math.min(d.length - 1, c.p), text: ss[Math.min(c.s, ss.length - 1)]};
+}
+function markGameSentence(box, text){
+  var norm = function(s){ return s.replace(/[\u00a0\u202f]/g, ' '); }, key = norm(text).replace(/…$/, '').slice(0, 40), ps = box.querySelectorAll('p:not(.sep)'), i;
+  for (i = 0; i < ps.length; i++) {
+    var full = norm(ps[i].textContent), at = full.indexOf(key); if (at < 0) continue;
+    var end = Math.min(full.length, at + norm(text).replace(/…$/, '').length);
+    ps[i].classList.add('gnow'); var pos = 0, nodes = [], w = document.createTreeWalker(ps[i], NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) nodes.push(n);
+    nodes.forEach(function(t){ var len = t.nodeValue.length, a = Math.max(at, pos) - pos, z = Math.min(end, pos + len) - pos; pos += len; if (z <= a || z <= 0) return;
+      var mid = a > 0 ? t.splitText(a) : t; if (z - a < mid.nodeValue.length) mid.splitText(z - a); var m = document.createElement('mark'); m.className = 'gm'; mid.parentNode.replaceChild(m, mid); m.appendChild(mid); });
+    var first = ps[i].querySelector('mark.gm'); if (first) setTimeout(function(){ try { first.scrollIntoView({block:'center', behavior:'smooth'}); } catch(e){} }, 120);
+    return;
+  }
+}
+function hasMark(k, i){ return !!(S.bm && S.bm[k] && S.bm[k].indexOf(i) >= 0); }
+function toggleMark(){
+  if (!R.k || !R.data) return; var k = R.k; S.bm = S.bm || {}; var l = S.bm[k] = S.bm[k] || [], at = l.indexOf(R.i);
+  if (at >= 0) { l.splice(at, 1); flash('Marque-page retiré'); } else { l.push(R.i); l.sort(function(a, b){ return a - b; }); flash('Marque-page posé · page ' + (R.i + 1)); tone(660, 0.12, 0.05, 'triangle'); }
+  save(); var on = hasMark(k, R.i); $('rMark').classList.toggle('on', on); $('rMark').setAttribute('aria-pressed', on ? 'true' : 'false'); $('pageIn').classList.toggle('bmk', on);
+}
 function showPage(){
   var d = R.data, k = R.k, tot = COUNTS[k], rec = d[R.i], box = clear($('pageIn'));
   box.style.setProperty('--fs', FONTS[S.font] + 'px');
@@ -5059,6 +5094,8 @@ function showPage(){
   $('rPrev').disabled = R.i === 0;
   $('rNext').hidden = end; $('rPlay').hidden = !(end && !isDone(k)); $('rPlay').textContent = 'J’ai terminé';
   $('page').scrollTop = 0;
+  var gp = gamePos(k); if (gp && gp.p === R.i) { markGameSentence(box, gp.text); $('rPg2').textContent = 'Votre jeu en est ici'; }
+  var bmOn = hasMark(k, R.i); $('rMark').classList.toggle('on', bmOn); $('rMark').setAttribute('aria-pressed', bmOn ? 'true' : 'false'); box.classList.toggle('bmk', bmOn);
   S.pos[k] = R.i; save();
 }
 function swish(){
@@ -5076,7 +5113,12 @@ function openContents(){
   if (!R.data) return; var k = R.k, b = book(k), rows = [], seen = 0;
   R.data.forEach(function(rec, i){ if (rec.s && rec.c) { seen++; rows.push([i, rec.c]); } });
   if (seen < 4) { rows = []; for (var i = 0; i < COUNTS[k]; i += 20) rows.push([i, i === 0 ? 'Début du livre' : 'Page ' + (i + 1)]); }
+  var jump = [], gp = gamePos(k), bl = (S.bm && S.bm[k]) || [];
+  function snip(i){ var t = ((R.data[i].p || []).join(' ') || '').replace(/_/g, '').replace(/\s+/g, ' ').trim(); return t.length > 60 ? t.slice(0, 58) + '…' : t; }
+  if (gp) jump.push(h('button', {class:'tocrow gamerow', onclick:function(){ closeModal(); R.i = gp.p; showPage(); }}, h('span', {text:'Ma phrase dans le jeu'}), h('b', {text:'p. ' + (gp.p + 1)})));
+  bl.forEach(function(i){ jump.push(h('button', {class:'tocrow bmrow', onclick:function(){ closeModal(); R.i = i; showPage(); }}, h('span', null, h('i', {class:'bmi'}), ' ', snip(i)), h('b', {text:'p. ' + (i + 1)}))); });
   openModal([h('h2', {text:'Sommaire'}), h('div', {class:'by', text:b.t}),
+    jump.length ? h('div', {class:'toc tocj'}, h('div', {class:'eyebrow', text:'Reprendre'}), jump) : null,
     h('div', {class:'toc'}, rows.map(function(x){ var cur = x[0] <= R.i && !rows.some(function(y){ return y[0] > x[0] && y[0] <= R.i; });
       return h('button', {class:'tocrow' + (cur ? ' cur' : ''), onclick:function(){ closeModal(); R.i = x[0]; showPage(); }}, h('span', {text:x[1]}), h('b', {text:'p. ' + (x[0] + 1)})); })),
     h('button', {class:'btn ghost', onclick:closeModal, text:'Fermer'})]);
@@ -5095,6 +5137,7 @@ function closeReader(){ $('reader').hidden = true; R.k = null; renderAll(); }
 $('btnSettings').addEventListener('click', openSettings);
 $('btnLamp').addEventListener('click', toggleCozy);
 $('rLamp').addEventListener('click', toggleCozy);
+$('rMark').addEventListener('click', toggleMark);
 $('btnTastes').addEventListener('click', function(){ openTastes(false); });
 $('wallet2').addEventListener('click', openStarsHelp);
 $('q').addEventListener('input', function(){ L.q = this.value; renderLibList(); });
@@ -5126,7 +5169,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797633936', dpShown = false;
+var BUILD = '1797634068', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
