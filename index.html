@@ -4466,7 +4466,7 @@ async function duelWriter(run){
     var a = mv[0], b = mv[1], ea = d.els[d.g[a[0]][a[1]].id], eb = d.els[d.g[b[0]][b[1]].id]; if (!ea || !eb) { wSync(d, false); continue; } ea.style.outline = eb.style.outline = '3px solid #fff'; ea.style.zIndex = eb.style.zIndex = 5; await sleep(260);
     put(ea, b[0], b[1]); put(eb, a[0], a[1]); tone(520, 0.07, 0.04, 'sine'); await sleep(170); ea.style.outline = eb.style.outline = ''; ea.style.zIndex = eb.style.zIndex = '';
     var res = playSwap(d.g, a, b), tot = 0, dp = 0; if (!res) { put(ea, a[0], a[1]); put(eb, b[0], b[1]); continue; } played++;
-    while (res && dp < 16) {
+    while (res && dp < 120) {
       dp++; var n = res.cleared.length, nn = res.cleared.filter(function(o){ return !o.ink; }).length; inkN += n - nn; tot += nn * (1 + 0.2 * (dp - 1)); wTear(d, res.cleared);
       res.cleared.forEach(function(o){ var el = d.els[o.id], p = wXY(o.r, o.c); if (el) el.classList.add('pop'); burst(p[0], p[1], '#ffffff', 5, 170 + dp * 25); });
       (res.spawned || []).forEach(function(sp){ var cell = d.g[sp.r][sp.c], el = cell && d.els[cell.id]; if (el) { tileLook(el, cell); el.classList.add('born'); } var p = wXY(sp.r, sp.c); ringFx(p[0], p[1], '#ffd66e', 220); });
@@ -4476,13 +4476,15 @@ async function duelWriter(run){
       await sleep(190);
       collapse(d.g, d.rng, d.K, LUCK); wSync(d, true); await sleep(210); res = resolve(d.g, null);
     }
+    if (res) { collapse(d.g, d.rng, d.K, LUCK); wSync(d, true); await sleep(200); }
     if (inkN) { cheer('✒ ' + (inkN > 1 ? inkN + ' pièces tachées' : 'Une pièce tachée'), 'aucun dégât', 2); inkN = 0; }
     var dmg = Math.round(tot * 0.7); d.hp = Math.max(0, d.hp - dmg); duelBars(); duelPop('P', dmg); bigDmg('−' + dmg + ' PV', dmg >= 45 ? 2 : dmg >= 20 ? 1 : 0); hudHit($('drowP')); tone(196, 0.12, 0.06, 'sawtooth'); vib([15]); if (dmg >= 14) shake(3);
     if (dmg >= 45) duelSay(pickOf(DBIG), 2200);
     await sleep(320); if (d.hp <= 0) break;
   }
-  var sg = 0, rs; while (sg++ < 20 && (rs = resolve(d.g, null))) { wTear(d, rs.cleared); rs.cleared.forEach(function(o){ var el = d.els[o.id]; if (el) el.classList.add('pop'); }); await sleep(180); collapse(d.g, d.rng, d.K, LUCK); wSync(d, true); await sleep(200); }
-  if (!listMoves(d.g).length) { shuffleBoard(d.g, d.rng); sg = 0; while (sg++ < 20 && (rs = resolve(d.g, null))) { collapse(d.g, d.rng, d.K, LUCK); } } wSync(d, false); $('wbd').classList.remove('act'); $('board').classList.remove('dim'); $('drowW').classList.remove('act'); return alive();
+  collapse(d.g, d.rng, d.K, LUCK); wSync(d, true);
+  var sg = 0, rs; while (sg++ < 60 && (rs = resolve(d.g, null))) { wTear(d, rs.cleared); rs.cleared.forEach(function(o){ var el = d.els[o.id]; if (el) el.classList.add('pop'); }); await sleep(180); collapse(d.g, d.rng, d.K, LUCK); wSync(d, true); await sleep(200); }
+  if (!listMoves(d.g).length) { shuffleBoard(d.g, d.rng); sg = 0; while (sg++ < 60 && (rs = resolve(d.g, null))) { collapse(d.g, d.rng, d.K, LUCK); } } wSync(d, false); $('wbd').classList.remove('act'); $('board').classList.remove('dim'); $('drowW').classList.remove('act'); return alive();
 }
 
 
@@ -4818,7 +4820,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797607634', dpShown = false;
+var BUILD = '1797608036', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
