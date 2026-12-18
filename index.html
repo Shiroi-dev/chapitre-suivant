@@ -1841,6 +1841,20 @@ function playSwap(g, a, b) {
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) keys.push(r * COLS + c);
     const res = applyClear(g, keys); res.effects.push({ k: 'all' }); return res;
   }
+  { /* prisme + pièce spéciale : toute la couleur de l'autre pièce se transforme, puis tout explose en chaîne */
+    const isSp = s => s === 'h' || s === 'v' || s === 'b';
+    if ((A.sp === 'c' && (isSp(B.sp) || B.sp === 'c')) || (B.sp === 'c' && isSp(A.sp))) {
+      const pc = A.sp === 'c' ? a : b, oc = A.sp === 'c' ? b : a, O = A.sp === 'c' ? B : A, keys = [], effs = [];
+      let combo = '';
+      if (O.sp === 'c') { combo = 'Tempête de prismes'; for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (g[y][x]) keys.push(y * COLS + x); }
+      else {
+        combo = O.sp === 'b' ? 'Pluie de bombes' : 'Pluie de rayures'; const col = O.t;
+        for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) { const o = g[y][x]; if (o && o.t === col && o !== g[pc[0]][pc[1]]) { if (!o.sp) o.sp = O.sp === 'b' ? 'b' : ((y + x) % 2 ? 'v' : 'h'); keys.push(y * COLS + x); } }
+        keys.push(pc[0] * COLS + pc[1]);
+      }
+      const res = applyClear(g, keys); res.effects.unshift(...effs); res.effects.push({ k: 'combo', name: combo, r: oc[0], c: oc[1] }); return res;
+    }
+  }
   if (A.sp === 'c' || B.sp === 'c') {
     const bomb = A.sp === 'c' ? a : b, other = A.sp === 'c' ? B : A; const t = other.t;
     return applyClear(g, [bomb[0] * COLS + bomb[1]], undefined, t);
@@ -3894,9 +3908,10 @@ function specialFx(res, depth){
   });
 }
 var COMBOEL = null;
+function cmul(d){ return [1, 1, 1.5, 2.2, 3.2, 4.5, 6, 8, 10, 13, 16][Math.min(d, 10)]; }
 function comboChip(depth){
   var w = $('track'); if (!COMBOEL || !COMBOEL.parentNode) { COMBOEL = h('div', {class:'combochip'}); w.appendChild(COMBOEL); }
-  COMBOEL.textContent = '×' + depth; COMBOEL.className = 'combochip on c' + Math.min(depth, 6); void COMBOEL.offsetWidth; COMBOEL.classList.add('pulse');
+  COMBOEL.textContent = '×' + cmul(depth); COMBOEL.className = 'combochip on c' + Math.min(depth, 6); void COMBOEL.offsetWidth; COMBOEL.classList.add('pulse');
   clearTimeout(G.comboT); G.comboT = setTimeout(function(){ if (COMBOEL) COMBOEL.className = 'combochip'; }, 1600);
 }
 async function showClear(res, depth, quick){
@@ -3945,7 +3960,7 @@ async function showClearOne(res, depth, quick, cont){
   });
   if (res.spawned.length) { res.spawned.forEach(function(sp){ if (ITEMS[sp.sp]) G.sawItem = G.sawItem || sp.sp; else G.sawSp = true; }); }
   res.spawned.forEach(function(sp){ var cell = G.g[sp.r][sp.c], el = cell && G.els[cell.id], p = cellXY(sp.r, sp.c); if (el) { tileLook(el, cell); el.classList.add('born'); } ringFx(p[0], p[1], '#ffffff', 260); ringFx(p[0], p[1], '#ffd66e', 180); burst(p[0], p[1], '#ffe9a8', 16, 300, 2); burst(p[0], p[1], '#ffffff', 6, 200, 2); tone(1320, 0.18, 0.07, 'triangle', 0.05); tone(1760, 0.2, 0.06, 'sine', 0.12); });
-  var spB = 0; res.spawned.forEach(function(sp0){ spB += ITEMS[sp0.sp] ? 120 : 70; }); res.effects.forEach(function(f0){ if (f0.k && f0.k.length === 1 && 'hvbcxptzfeul'.indexOf(f0.k) >= 0) spB += ITEMS[f0.k] ? 90 : 50; }); var gain = Math.round((n * 14 * depth + spB) * (G.finMul || 1)); G.pts += gain; if (n) ptsPop(sx / n, sy / n, gain, depth >= 3 || special);
+  var spB = 0; res.spawned.forEach(function(sp0){ spB += ITEMS[sp0.sp] ? 120 : 70; }); res.effects.forEach(function(f0){ if (f0.k && f0.k.length === 1 && 'hvbcxptzfeul'.indexOf(f0.k) >= 0) spB += ITEMS[f0.k] ? 90 : 50; }); var gain = Math.round((n * 14 * cmul(depth) + spB) * (G.finMul || 1)); G.pts += gain; if (n) ptsPop(sx / n, sy / n, gain, depth >= 3 || special);
   sndPop(depth); if (special) { boom(0.2); shake(n > 14 ? 6 : 4); board.classList.add('flash'); setTimeout(function(){ board.classList.remove('flash'); }, 110); } else if (depth >= 3) shake(3 + Math.min(4, depth)); else if (depth === 2 && board.animate && !calm()) board.animate([{transform:'scale(1)'}, {transform:'scale(1.035)'}, {transform:'scale(1)'}], {duration: 240, easing: 'ease-out'});
   board.classList.toggle('hot', depth >= 3);
   specialFx(res, depth);
@@ -3961,7 +3976,7 @@ async function cascade(res, run, quick){
   var depth = 0;
   while (res) {
     depth++; comboNote(depth); res.effects.forEach(function(f){ if (HV[f.k]) vib(HV[f.k]); }); if (G.tele) bossCount(res.cleared); if (G.duel) duelHit(res.cleared.length, depth); await showClear(res, depth, quick);
-    collapse(G.g, G.rng, G.def.K, depth >= 3 ? 0 : (G.dry >= 2 ? LUCK_HI : LUCK), depth >= 6 ? 'calm' : (depth >= 3 ? false : undefined)); syncBoard(true); await sleep(quick ? 210 : 260);
+    collapse(G.g, G.rng, G.def.K, depth >= 4 ? 0 : (G.dry >= 2 ? LUCK_HI : LUCK), depth >= 7 ? 'calm' : (depth >= 4 ? false : undefined)); syncBoard(true); await sleep(quick ? 210 : 260);
     if (!G.open || G.run !== run) return false;
     if (G.post.length && !(await postFx(run))) return false;
     var ak = []; for (var ay = 0; ay < ROWS; ay++) for (var ax = 0; ax < COLS; ax++) { var ac = G.g[ay][ax]; if (ac && ac.armed) { ac.armed = false; ak.push(ay * COLS + ax); } }
@@ -4603,7 +4618,7 @@ async function duelWriter(run){
       if (dp >= 2) { cheer('Combo ×' + dp, d.w.nm, 2); tone(392 + dp * 80, 0.18, 0.07, 'triangle'); } else if (sp0) cheer('Pouvoir !', d.w.nm, 2);
       if (n >= 8) shake(3 + Math.min(4, dp));
       await sleep(190);
-      collapse(d.g, d.rng, d.K, dp >= 3 ? 0 : LUCK, dp >= 6 ? 'calm' : (dp >= 3 ? false : undefined)); wSync(d, true); await sleep(210); res = resolve(d.g, null);
+      collapse(d.g, d.rng, d.K, dp >= 4 ? 0 : LUCK, dp >= 7 ? 'calm' : (dp >= 4 ? false : undefined)); wSync(d, true); await sleep(210); res = resolve(d.g, null);
     }
     if (res) { collapse(d.g, d.rng, d.K, LUCK); wSync(d, true); await sleep(200); }
     if (inkN) { cheer('✒ ' + (inkN > 1 ? inkN + ' pièces tachées' : 'Une pièce tachée'), 'aucun dégât', 2); inkN = 0; }
@@ -5065,7 +5080,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797623973', dpShown = false;
+var BUILD = '1797633186', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
