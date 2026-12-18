@@ -1201,6 +1201,16 @@ details.more[open] summary::after{content:" ▴"}
 @keyframes slamf{0%{opacity:0;transform:scaleX(.2)}20%{opacity:1;transform:scaleX(1)}100%{opacity:0}}
 #game.hurt::before{content:"";position:fixed;inset:0;z-index:58;pointer-events:none;background:radial-gradient(ellipse at center,#0000 40%,#ff2a1acc 100%);animation:hrt .7s both}
 @keyframes hrt{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+
+/* objectifs mis en avant, toiles d'événement sans araignée, bandeau de mise à jour */
+.ink.web.ev::after{display:none !important}
+.tile.prio{filter:drop-shadow(0 0 3px #ffd66e) drop-shadow(0 0 7px #ffd66eaa);animation:prioP 1.6s ease-in-out infinite}
+.ink.prio,.fog.prio{box-shadow:0 0 0 2px #ffd66e,0 0 10px 2px #ffd66ecc;animation:prioP 1.6s ease-in-out infinite}
+@keyframes prioP{0%,100%{filter:drop-shadow(0 0 3px #ffd66e) drop-shadow(0 0 5px #ffd66e88)}50%{filter:drop-shadow(0 0 5px #fff2b8) drop-shadow(0 0 11px #ffd66e)}}
+#game[data-calm="1"] .prio{animation:none !important}
+.dnudge{display:flex !important;align-items:center;gap:10px;background:linear-gradient(160deg,#7d1620,#4a0d14) !important;color:#fff3e6 !important}.dnudge small{display:block;color:#ffd9c8}.dnudge .btn{background:#ffd66e;color:#4a0d14 !important;flex:none}
+.updbar{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);z-index:300;display:flex;flex-direction:column;align-items:center;gap:1px;padding:10px 20px;border:0;border-radius:18px;background:linear-gradient(#ffe08a,#f2b632);color:#3b2a1c;box-shadow:0 6px 22px #000a;animation:updin .5s cubic-bezier(.3,1.6,.5,1) both}.updbar b{font:800 14px system-ui}.updbar small{font:600 12px system-ui;opacity:.8}
+@keyframes updin{0%{transform:translate(-50%,-150%)}100%{transform:translate(-50%,0)}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
@@ -2678,7 +2688,8 @@ var SETS = {
 };
 var OBSN = {ink:['tache d’encre','taches d’encre'], lock:['cadenas','cadenas'], crate:['caisse','caisses'], ice:['case gelée','cases gelées'], fog:['case dans la brume','cases dans la brume'], web:['toile d’araignée','toiles d’araignée']};
 function setFor(daily){ if (daily || S.level <= 3) return SETS.land; var leg = STOPS[stopIdxLocal((S.level - 1) % PER)].leg; return leg === 'sea' || leg === 'deep' ? SETS.sea : leg === 'snow' || leg === 'sand' ? SETS.far : SETS.land; }
-function tileLook(el, cell){ el.className = 'tile ' + (cell.x ? 'crate' : (cell.gift && 'lefuzt'.indexOf(cell.sp) >= 0) ? 'gift gk-' + cell.sp : cell.sp === 'c' ? 'sp-c' : 't' + cell.t + (cell.sp ? ' sp-' + cell.sp : '')) + (cell.lock ? ' locked' : '') + (typeof cell.lock === 'number' ? ' ice' : '') + (cell.sp === 'p' ? ' cr' + Math.min(3, (cell.age || 0) >> 1) : ''); if (el.lastChild && el.lastChild.dataset) el.lastChild.dataset.h = typeof cell.lock === 'number' ? cell.lock : ''; var ikb = el.querySelector('.ikb'); if (cell.ink && !ikb) { ikb = h('i', {class:'ikb'}); el.insertBefore(ikb, el.lastChild); } else if (!cell.ink && ikb) ikb.remove(); var use = el.firstChild.firstChild.firstChild; use.setAttribute('href', '#' + (cell.x ? 'g0' : (cell.gift && 'lefuzt'.indexOf(cell.sp) >= 0) ? G.set.ic[cell.t] : cell.sp === 'c' ? 'i-star' : G.set.ic[cell.t])); }
+function prioOf(cell){ var o = G.def && G.def.obs; if (!o || G.boss || G.duel) return ''; if (o.kind === 'ink') return cell.ink ? ' prio' : ''; if (o.kind === 'lock' || o.kind === 'ice') return (cell.lock && !cell.ev) ? ' prio' : ''; if (o.kind === 'web' || o.kind === 'fog') return ''; return cell.x ? ' prio' : ''; }
+function tileLook(el, cell){ el.className = 'tile ' + (cell.x ? 'crate' : (cell.gift && 'lefuzt'.indexOf(cell.sp) >= 0) ? 'gift gk-' + cell.sp : cell.sp === 'c' ? 'sp-c' : 't' + cell.t + (cell.sp ? ' sp-' + cell.sp : '')) + (cell.lock ? ' locked' : '') + (typeof cell.lock === 'number' ? ' ice' : '') + (cell.sp === 'p' ? ' cr' + Math.min(3, (cell.age || 0) >> 1) : '') + prioOf(cell); if (el.lastChild && el.lastChild.dataset) el.lastChild.dataset.h = typeof cell.lock === 'number' ? cell.lock : ''; var ikb = el.querySelector('.ikb'); if (cell.ink && !ikb) { ikb = h('i', {class:'ikb'}); el.insertBefore(ikb, el.lastChild); } else if (!cell.ink && ikb) ikb.remove(); var use = el.firstChild.firstChild.firstChild; use.setAttribute('href', '#' + (cell.x ? 'g0' : (cell.gift && 'lefuzt'.indexOf(cell.sp) >= 0) ? G.set.ic[cell.t] : cell.sp === 'c' ? 'i-star' : G.set.ic[cell.t])); }
 function obsLeft(){
   var o = G.def.obs, n = 0, r, c, k; if (!o) return 0;
   if (o.kind === 'ink' || o.kind === 'web') { for (k in G.ink) if (!G.inkE[k]) n++; if (o.kind === 'ink') for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) if (G.g[r][c] && G.g[r][c].ink) n++; return n; }
@@ -2850,11 +2861,11 @@ function syncBoard(falling){
 }
 function drawInk(){
   var k; for (k in G.inkEls) G.inkEls[k].remove(); G.inkEls = {};
-  for (k in G.ink) { var r = Math.floor(k / COLS), c = k % COLS, e = h('div', {class:'ink' + (G.ink[k] > 1 || (G.def.obs && G.def.obs.kind === 'web') || G.inkE[k] ? ' web w' + G.ink[k] : '') + (G.inkS && G.inkS[k] ? ' ws-' + G.inkS[k] : '')}); e.style.cssText = 'left:' + (c * G.cell) + 'px;top:' + (r * G.cell) + 'px;width:' + G.cell + 'px;height:' + G.cell + 'px'; board.insertBefore(e, board.firstChild); G.inkEls[k] = e; }
+  for (k in G.ink) { var r = Math.floor(k / COLS), c = k % COLS, e = h('div', {class:'ink' + (G.ink[k] > 1 || (G.def.obs && G.def.obs.kind === 'web') || G.inkE[k] ? ' web w' + G.ink[k] : '') + (G.inkS && G.inkS[k] ? ' ws-' + G.inkS[k] : '') + (G.inkE[k] ? ' ev' : '') + (!G.inkE[k] && G.def.obs && (G.def.obs.kind === 'web' || G.def.obs.kind === 'ink') && !G.boss && !G.duel ? ' prio' : '')}); e.style.cssText = 'left:' + (c * G.cell) + 'px;top:' + (r * G.cell) + 'px;width:' + G.cell + 'px;height:' + G.cell + 'px'; board.insertBefore(e, board.firstChild); G.inkEls[k] = e; }
 }
 function drawFog(){
   var k; for (k in G.fogEls) G.fogEls[k].remove(); G.fogEls = {};
-  for (k in G.fog) { var r = Math.floor(k / COLS), c = k % COLS, e = h('div', {class:'fog' + (G.fogS && G.fogS[k] ? ' st-' + G.fogS[k] : '')}); e.style.cssText = 'left:' + (c * G.cell + 2) + 'px;top:' + (r * G.cell + 2) + 'px;width:' + (G.cell - 4) + 'px;height:' + (G.cell - 4) + 'px'; board.appendChild(e); G.fogEls[k] = e; }
+  for (k in G.fog) { var r = Math.floor(k / COLS), c = k % COLS, e = h('div', {class:'fog' + (G.fogS && G.fogS[k] ? ' st-' + G.fogS[k] : '') + (G.fog[k] === 'o' && !G.boss && !G.duel ? ' prio' : '')}); e.style.cssText = 'left:' + (c * G.cell + 2) + 'px;top:' + (r * G.cell + 2) + 'px;width:' + (G.cell - 4) + 'px;height:' + (G.cell - 4) + 'px'; board.appendChild(e); G.fogEls[k] = e; }
 }
 function clearFog(r, c, goalFly){
   var k = r * COLS + c, e = G.fogEls[k]; if (!G.fog[k]) return; var goal = G.fog[k] === 'o'; delete G.fog[k]; if (G.fogS) delete G.fogS[k];
@@ -3896,6 +3907,7 @@ async function win(run){
   unl.forEach(function(q){ extra.unshift(h('div', {class:'gain unlock'}, h('span', {class:'newpw', text:'Nouveau pouvoir'}), h('span', {class:'pwbox'}, powTile(q, 76)), h('span', {class:'pwname', text: ITEMS[q][0]}), h('span', {class:'pwdesc', text: ITEMS[q][1]}))); });
   if (sp) { var sc = coverEl(book(sp), true, true); sc.style.alignSelf = 'center'; sc.classList.add('keep'); extra.push(sc); }
   if (!daily && !sp && !G.replay && !G.duel) extra.push(chestEl(rating === 3));
+  if (!daily && !sp && !G.duel && !dailyDone()) { var dw = writerOfDay(); extra.push(h('div', {class:'gain keep dnudge'}, avEl(dw, true), h('div', {style:'flex:1;text-align:left'}, h('b', {text:'⚔ ' + dw.nm + ' vous défie'}), h('small', {text:'Le défi du jour vous attend'})), h('button', {class:'btn small', onclick:function(){ closeModal(); cleanFx(); G.open = false; $('game').hidden = true; renderAll(); startLevel(true); }, text:'Relever'}))); }
   if (k && !daily && !sp && !G.replay) rdAdvance();
   if (z && z.text && !sp) extra.push(h('div', {class:'gain'}, h('small', {text: k ? 'La phrase dévoilée' : 'La citation dévoilée'}), h('blockquote', {text:'« ' + z.text + ' »'}), h('small', {text: z.src})));
   function leave(){ cleanFx(); closeModal(); G.open = false; $('game').hidden = true; renderAll(); }
@@ -4427,10 +4439,28 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-function startApp(){
+var BUILD = '1797602850', dpShown = false;
+function dailyPrompt(){
+  if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
+  openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
+    h('button', {class:'btn big', onclick:function(){ closeModal(); startLevel(true); }, text:'Relever le défi'}), h('button', {class:'link', onclick:closeModal, text:'Plus tard'})]);
+}
+function checkUpdate(){
+  if (BUILD.indexOf('__') === 0 || !/github\.io$/.test(location.hostname)) return;
+  fetch('version.json?' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ if (j && j.v && j.v !== BUILD) showUpdate(); }).catch(function(){});
+}
+function showUpdate(){
+  if ($('updbar')) return; var b = h('button', {id:'updbar', class:'updbar', onclick:doUpdate}, h('b', {text:'✨ Nouvelle version disponible'}), h('small', {text:'Touchez pour mettre à jour'})); document.body.appendChild(b); tone(880, 0.15, 0.06, 'triangle'); tone(1175, 0.2, 0.06, 'triangle', 0.1);
+}
+function doUpdate(){
+  save(); var go = function(){ location.reload(); };
+  try { navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){ return r.unregister(); })); }).then(function(){ return window.caches ? caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); }) : 0; }).then(go, go); } catch (e) { go(); }
+}
+setInterval(checkUpdate, 180000); document.addEventListener('visibilitychange', function(){ if (!document.hidden) checkUpdate(); });
+function startApp(){ setTimeout(checkUpdate, 3000);
   try { if ('serviceWorker' in navigator && /github\.io$/.test(location.hostname)) navigator.serviceWorker.register('sw.js'); } catch(e){}
   save(); applyCozy(); renderAll();
-  function afterIntro(){ if (!S.bday) openWelcome(); else if (S.tastes === null && !S.book) openTastes(true); }
+  function afterIntro(){ if (!S.bday) openWelcome(); else if (S.tastes === null && !S.book) openTastes(true); else setTimeout(dailyPrompt, 700); }
   if (S.introDay !== dayKey()) { S.introDay = dayKey(); save(); playIntro(afterIntro); } else afterIntro();
   if (!lsOk && !idbOk) setTimeout(function(){ openModal([h('h2', {text:'Sauvegarde impossible ici'}), h('p', {text:'Ce navigateur ne garde pas la progression entre deux ouvertures. Ouvrez le jeu directement dans Safari (pas dans une autre appli), ou ajoutez-le à l’écran d’accueil. En attendant, notez le code de sauvegarde dans Réglages.'}), h('button', {class:'btn', onclick:closeModal, text:'Compris'})]); }, 1200);
 }
