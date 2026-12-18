@@ -1288,6 +1288,18 @@ details.more[open] summary::after{content:" ▴"}
 .bfx{position:absolute;z-index:60;width:48px;height:48px;font-size:42px;text-align:center;line-height:48px;pointer-events:none;animation:bfx .8s ease-out both}
 @keyframes bfx{0%{transform:translateY(-120px) scale(1.6) rotate(-40deg);opacity:0}35%{transform:none;opacity:1}60%{transform:scale(2.6);opacity:1}100%{transform:scale(3.4);opacity:0}}
 .sandstreak.bolt{background:linear-gradient(90deg,#fff0,#fff7a0 30%,#fff 50%,#fff7a0 70%,#fff0);filter:blur(1px)}
+
+/* fin de duel : logo qui se brise */
+.dcav{position:absolute;z-index:70;pointer-events:none;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 22px #ffd66e)}
+.dcav .wav{width:100%;height:100%;font-size:calc(var(--s,100px) * .4);display:flex;align-items:center;justify-content:center;border:4px solid #fff;box-shadow:0 0 30px #ffd66e}
+.dcav .wav b{font-size:44px}
+.dcav.crk1::after,.dcav.crk2::after,.dcav.crk3::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,#0000 47%,#000 48% 50%,#0000 51%)}
+.dcav.crk2::after{background:linear-gradient(115deg,#0000 47%,#000 48% 50%,#0000 51%),linear-gradient(40deg,#0000 30%,#000 31% 33%,#0000 34%)}
+.dcav.crk3::after{background:linear-gradient(115deg,#0000 47%,#000 48% 50%,#0000 51%),linear-gradient(40deg,#0000 30%,#000 31% 33%,#0000 34%),linear-gradient(160deg,#0000 55%,#000 56% 58%,#0000 59%)}
+.dcav.crk3{animation:dcsh .12s linear infinite}@keyframes dcsh{0%{translate:-2px 1px}50%{translate:2px -1px}100%{translate:-1px 2px}}
+.dcflash{position:absolute;inset:-12px;z-index:75;background:radial-gradient(circle,#fff 0,#fff8 35%,#fff0 70%);pointer-events:none;animation:dcfl .7s ease-out both}
+@keyframes dcfl{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+#game.duelko{filter:contrast(1.08)}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
@@ -4181,7 +4193,8 @@ function chestEl(perfect){
   var box = h('div', {class:'gain keep chest'}), msg = h('div', {class:'chestmsg'});
   var btn = h('button', {class:'chestbtn', onclick:function(){
     if (box.classList.contains('open')) return; box.classList.add('open'); var miss = QUOTES.map(function(q, i){ return i; }).filter(function(i){ return S.quotes.indexOf(i) < 0; }), r = Math.random(), mm;
-    if (r < 0.4 && miss.length) { var qi = miss[Math.floor(Math.random() * miss.length)]; S.quotes.push(qi); if (perfect) { S.gold = S.gold || []; S.gold.push(qi); } mm = [h('small', {text: perfect ? 'Citation dorée pour votre carnet' : 'Une citation pour votre carnet'}), h('blockquote', {text:'« ' + QUOTES[qi][0] + ' »'}), h('small', {text:QUOTES[qi][1]})]; }
+    if (r < 0.3 && miss.length) { var qi = miss[Math.floor(Math.random() * miss.length)]; S.quotes.push(qi); if (perfect) { S.gold = S.gold || []; S.gold.push(qi); } mm = [h('small', {text: perfect ? 'Citation dorée pour votre carnet' : 'Une citation pour votre carnet'}), h('blockquote', {text:'« ' + QUOTES[qi][0] + ' »'}), h('small', {text:QUOTES[qi][1]})]; }
+    else if (r < (perfect ? 0.8 : 0.7)) { var bk = Object.keys(BOOST), bkk = bk[Math.floor(Math.random() * bk.length)]; bo()[bkk] = Math.min(9, (bo()[bkk] || 0) + 1); mm = [h('b', {text:'+1 ' + BOOST[bkk].em + ' ' + BOOST[bkk].nm}), h('small', {text:'ajouté à votre sac d’objets'})]; }
     else { S.stars += 1; mm = [h('b', {text:'+1 étoile'}), h('small', {text:'ajoutée à la maison'})]; }
     save(); clear(msg); add(msg, mm); sndWin(); tone(1047, 0.3, 0.07, 'triangle', 0.1); vib([20, 30, 60]); if (!calm()) confetti();
   }}, h('span', {class:'cico', text:'🎁'}), h('b', {text:'Coffre du lecteur'}), h('small', {text:'Touchez pour l’ouvrir'}));
@@ -4618,10 +4631,33 @@ async function duelAfter(run){
   var sh = 0; while (!pmoves().length && sh++ < 8) shuffleBoard(G.g, G.rng); syncBoard(false);
   return true;
 }
+
+/* fin de duel : le logo du perdant se brise au milieu de son plateau, qui explose */
+async function duelCrash(side, run){
+  var d = G.duel, alive = function(){ return G.open && G.run === run; }; if (!d) return true;
+  var host = side === 'W' ? $('wbd') : board, els = side === 'W' ? d.els : G.els, W = G.cell * COLS, H = G.cell * ROWS, who = side === 'W' ? d.w : null;
+  if (calm() || !host || !host.animate) { await sleep(700); return alive(); }
+  var cx = W / 2, cy = H / 2, sz = Math.round(Math.min(120, G.cell * 2.6)), gx = host.offsetLeft + cx, gy = host.offsetTop + cy;
+  G.busy = true; clearTimeout(G.hintT); lastMoveFx(false); $('game').classList.add('duelko');
+  var av = h('div', {class:'dcav'}, avEl(who, true)); av.style.cssText = 'left:' + (cx - sz / 2) + 'px;top:' + (cy - sz / 2) + 'px;width:' + sz + 'px;height:' + sz + 'px'; host.appendChild(av);
+  tone(110, 0.8, 0.1, 'sawtooth'); av.animate([{transform:'scale(0) rotate(-120deg)', opacity:0}, {transform:'scale(1.35) rotate(8deg)', opacity:1, offset:.6}, {transform:'scale(1)'}], {duration:650, easing:'ease-out'});
+  Object.keys(els).forEach(function(k){ var e = els[k]; if (e && e.animate) e.animate([{filter:'brightness(1)'}, {filter:'brightness(.55) saturate(.6)'}], {duration:600, fill:'forwards'}); });
+  await sleep(750); if (!alive()) return false;
+  for (var i = 1; i <= 3; i++) { av.classList.add('crk' + i); shake(2 + i * 2); tone(420 - i * 90, 0.18, 0.09, 'square'); vib([20 * i]); burst(gx, gy, '#fff2b8', 6 + i * 4, 150 + i * 40, 2); await sleep(i === 3 ? 520 : 420); if (!alive()) return false; }
+  /* il se brise */
+  av.style.visibility = 'hidden'; var mkHalf = function(left){ var hf = av.cloneNode(true); hf.style.visibility = 'visible'; hf.className = 'dcav half'; hf.style.clipPath = left ? 'polygon(0 0,58% 0,44% 38%,56% 62%,42% 100%,0 100%)' : 'polygon(58% 0,100% 0,100% 100%,42% 100%,56% 62%,44% 38%)'; host.appendChild(hf); hf.animate([{transform:'translate(0,0) rotate(0)', opacity:1}, {transform:'translate(' + (left ? -1 : 1) * (sz * 0.9) + 'px,' + (sz * 1.8) + 'px) rotate(' + (left ? -70 : 70) + 'deg)', opacity:0}], {duration:900, easing:'cubic-bezier(.5,0,.9,.6)', fill:'forwards'}); setTimeout(function(){ hf.remove(); }, 1000); };
+  mkHalf(true); mkHalf(false); av.remove();
+  var fl = h('div', {class:'dcflash'}); host.appendChild(fl); setTimeout(function(){ fl.remove(); }, 700);
+  shake(14); vib([60, 30, 90, 30, 60]); tone(65, 1.2, 0.18, 'sawtooth'); tone(98, 0.8, 0.14, 'square', 0.04); tone(49, 1.4, 0.16, 'sine', 0.1);
+  ringFx(gx, gy, '#ffffff', 520); ringFx(gx, gy, '#ffb066', 380); burst(gx, gy, '#ffd66e', 46, 460, 4); burst(gx, gy, '#ffffff', 30, 360, 3); if (typeof confetti === 'function' && side === 'W') setTimeout(confetti, 250);
+  Object.keys(els).forEach(function(k){ var e = els[k]; if (!e || !e.animate) return; var m = /translate3d\(([-\d.]+)px,\s*([-\d.]+)px/.exec(e.style.transform || ''), tx = m ? +m[1] + G.cell / 2 : cx, ty = m ? +m[2] + G.cell / 2 : cy, dx = tx - cx, dy = ty - cy, dist = Math.sqrt(dx * dx + dy * dy) || 1, f = 150 + Math.random() * 130, base = e.style.transform || '';
+    e.animate([{transform:base, opacity:1, filter:'brightness(1.4)'}, {transform:base + ' translate(' + (dx / dist * f + dx * 0.9) + 'px,' + (dy / dist * f + dy * 0.9 + 60) + 'px) rotate(' + ((Math.random() - 0.5) * 540) + 'deg) scale(' + (0.3 + Math.random() * 0.5) + ')', opacity:0}], {duration:900 + Math.random() * 500, delay:dist * 2, easing:'cubic-bezier(.15,.7,.4,1)', fill:'forwards'}); });
+  await sleep(1700); $('game').classList.remove('duelko'); return alive();
+}
 async function duelEnd(run, won){
   var d = G.duel; G.busy = true;
-  if (won) { G.tz = null; G.def.moves = 100; G.moves = Math.max(1, Math.round(100 * d.hp / d.hpmax)); G.sq = performance.now(); await win(run); return; }
-  sndLose(); await sleep(500); if (!G.open || G.run !== run) return;
+  if (won) { if (!(await duelCrash('W', run))) return; G.tz = null; G.def.moves = 100; G.moves = Math.max(1, Math.round(100 * d.hp / d.hpmax)); G.sq = performance.now(); await win(run); return; }
+  sndLose(); if (!(await duelCrash('P', run))) return;
   function leave2(){ cleanFx(); closeModal(); G.open = false; $('game').hidden = true; renderAll(); }
   openModal([avEl(d.w, true), h('h2', {text:'Battu par ' + d.w.nm}), h('p', {class:'dquote', text:'« ' + d.w.win + ' »'}), h('p', {class:'meta', text: d.hpW > 0 ? 'Il lui restait ' + Math.round(d.hpW) + ' points de vie. Le défi n’est pas perdu : tentez la revanche.' : ''}),
     h('button', {class:'btn', onclick:function(){ closeModal(); G.retry = (G.retry || 0) + 1; startLevel(true); }, text:'Revanche'}), h('button', {class:'btn back', onclick:leave2, text:'← Retour'})]);
@@ -4771,7 +4807,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797606855', dpShown = false;
+var BUILD = '1797607256', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
