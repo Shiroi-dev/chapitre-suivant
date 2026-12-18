@@ -1463,6 +1463,24 @@ details.more[open] summary::after{content:" ▴"}
 #pageIn{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #pageIn mark.gm.bms{background:linear-gradient(transparent 8%,#f7b79599 8%,#f7b795cc 92%,transparent 92%);animation:none}
 .sentq{margin:0;padding:10px 14px;border-left:3px solid #e0a52a;background:#fff6dc;border-radius:10px;text-align:left;font:italic 600 16px/1.45 Georgia,serif;color:#4a3a1c}
+
+/* événements vivants */
+.evov{position:absolute;pointer-events:none;z-index:6}
+.evov.neige{inset:0;background-image:radial-gradient(circle,#fff 0 1.6px,transparent 2.2px),radial-gradient(circle,#ffffffcc 0 1.2px,transparent 1.8px);background-size:46px 52px,31px 37px;animation:evsnow 3.2s linear infinite;opacity:.55;border-radius:inherit}
+@keyframes evsnow{to{background-position:14px 52px,-9px 37px}}
+.evov.maree{left:0;right:0;bottom:0;background:linear-gradient(#7fc3dd00,#6fb7d455 22%,#3d8fb766);transition:height .9s cubic-bezier(.3,1.2,.5,1);border-top:2px solid #d9f2fa88}
+.evov.maree::before{content:"";position:absolute;left:0;right:0;top:-9px;height:10px;background:radial-gradient(circle at 10px 10px,#cdeaf5 0 6px,transparent 7px) 0 0/20px 10px repeat-x;animation:evwave 1.6s linear infinite;opacity:.8}
+@keyframes evwave{to{background-position:20px 0}}
+.evov.tornade{top:0;bottom:0;background:linear-gradient(90deg,transparent,#cfe0e888,transparent);transition:left .55s ease,width .1s;overflow:hidden}
+.evov.tornade i{position:absolute;left:10%;width:80%;height:34px;border-radius:50%;border:3px solid #f1f7fa;border-left-color:transparent;border-right-color:transparent;opacity:.8;animation:evspin 1.1s linear infinite}
+.evov.tornade i:nth-child(1){top:12%}.evov.tornade i:nth-child(2){top:44%;animation-duration:.9s}.evov.tornade i:nth-child(3){top:76%;animation-duration:1.3s}
+@keyframes evspin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.evov.brume{top:0;bottom:0;background:linear-gradient(90deg,transparent,#e8eef288 20%,#e8eef288 80%,transparent);transition:left .6s ease;filter:blur(3px)}
+.evov.lianes{top:0;bottom:0;background:linear-gradient(90deg,transparent,#4c9a3d44,transparent);transition:left .5s ease}
+.evov.toile{display:grid;place-items:center;transition:left .5s ease,top .5s ease;filter:drop-shadow(0 3px 3px #0008);z-index:7;animation:evsp 1s ease-in-out infinite alternate}
+@keyframes evsp{from{transform:translateY(-2px)}to{transform:translateY(2px)}}
+.evchip{position:absolute;left:50%;top:-4px;transform:translateX(-50%);z-index:30;padding:3px 12px;border-radius:999px;background:#241d12cc;color:#f6ead2;font:700 12px system-ui;pointer-events:none;white-space:nowrap}
+.evov.toile{z-index:12!important}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
@@ -3229,7 +3247,7 @@ function startLevel(daily, special, replay, snap){
   if (snap) { def = snap.def; insp = 0; } else if (!daily) { S.cur = null; }
   ROWS = 8; G.duel = null; if (daily && !G.replay) duelSetup(def);
   if (insp) { S.insp = 0; save(); }
-  G.sand = []; G.gift = 0; G.qShown = false; G.run++; G.def = def; G.special = special || null; G.rng = mulberry(def.seed + (special ? 7777 : 0) + (G.retry || 0)); G.set = setFor(daily); G.g = newBoard(G.rng, def.K, def.obs); G.ink = {}; G.webNS = {}; G.inkEls = {}; G.inkE = {}; G.fog = {}; G.fogS = {}; G.inkS = {}; G.fogEls = {}; G.post = []; G.fin = false; G.sawSp = false; G.sawItem = null; G.itemCd = 0; G.evDone = false; G.boss = (def.boss && !daily && !special) ? bossFor(def) : null; G.ev = eventFor(def); G.evAt = G.boss ? Math.floor((def.moves + gift) * 0.6) : Math.floor((def.moves + gift) / 2); G.bossMax = 0; G.left = {}; G.insp = insp; G.sel = null; G.down = null; G.pts = 0; G.bonus = 0; G.need = 0; G.used = 0; G.shown = S.stars; G.sq = 0; G.dry = 0;
+  G.sand = []; G.evl = []; G.fogEv = {}; G.vineEv = {}; G.gift = 0; G.qShown = false; G.run++; G.def = def; G.special = special || null; G.rng = mulberry(def.seed + (special ? 7777 : 0) + (G.retry || 0)); G.set = setFor(daily); G.g = newBoard(G.rng, def.K, def.obs); G.ink = {}; G.webNS = {}; G.inkEls = {}; G.inkE = {}; G.fog = {}; G.fogS = {}; G.inkS = {}; G.fogEls = {}; G.post = []; G.fin = false; G.sawSp = false; G.sawItem = null; G.itemCd = 0; G.evDone = false; G.boss = (def.boss && !daily && !special) ? bossFor(def) : null; G.ev = eventFor(def); G.evAt = G.boss ? Math.floor((def.moves + gift) * 0.6) : Math.floor((def.moves + gift) / 2); G.bossMax = 0; G.left = {}; G.insp = insp; G.sel = null; G.down = null; G.pts = 0; G.bonus = 0; G.need = 0; G.used = 0; G.shown = S.stars; G.sq = 0; G.dry = 0;
   G.moves = G.total = def.moves + gift; evPlan(); if (G.duel) G.moves = G.total = 3;
   for (i = 0; i < insp && tries < 100; tries++) { var cl = G.g[Math.floor(Math.random() * ROWS)][Math.floor(Math.random() * COLS)]; if (cl.sp) continue; cl.sp = ['h', 'v', 'b'][i % 3]; i++; }
   var pw = (!snap && !G.replay && S.pw && S.pw.length) ? S.pw.splice(0, 2) : []; if (pw.length) save();
@@ -3249,7 +3267,7 @@ function startLevel(daily, special, replay, snap){
   def.goals.forEach(function(x){ add(gl, h('div', {class:'goal'}, h('div', {class:'mini t' + x.t}, ic(G.set.ic[x.t], '')), h('span', {class:'n', text:x.need}), ic('i-check', 'ok'))); });
   if (def.obs) add(gl, h('div', {class:'goal'}, h('div', {class:'mini o-' + def.obs.kind}, def.obs.kind === 'lock' ? ic('i-lock', '') : null), h('span', {class:'n', text:def.obs.n}), ic('i-check', 'ok')));
   $('tip').textContent = G.pw ? plural(G.pw, 'cadeau tombe', 'cadeaux tombent') + ' du ciel : jouez sur leur case.' : insp ? 'Votre lecture vous offre ' + plural(insp, 'pièce spéciale', 'pièces spéciales') + '.' : gift ? 'Nouvel essai : ' + gift + ' coups offerts.' : 'Remplissez l’objectif avant d’être à court de coups.';
-  var run0s = G.run; $('game').hidden = false; G.open = true; G.undoLeft = snap ? snap.ul : 1; G.plumeUsed = false; UNDO = null; if (snap) { $('tip').textContent = 'Partie reprise là où vous l’aviez laissée.'; setTimeout(function(){ if (G.run === run0s) sandBandDraw(); }, 60); } $('game').classList.remove('tense'); toolsRender();
+  var run0s = G.run; $('game').hidden = false; G.open = true; G.undoLeft = snap ? snap.ul : 1; G.plumeUsed = false; UNDO = null; if (snap) { $('tip').textContent = 'Partie reprise là où vous l’aviez laissée.'; setTimeout(function(){ if (G.run === run0s) { sandBandDraw(); if (typeof evlDraw === 'function') evlDraw(); } }, 60); } $('game').classList.remove('tense'); toolsRender();
   layoutBoard(); syncBoard(true); drawInk(); drawFog(); duelHud(); if (!G.duel) loadTeaser(G.run); bossSetup(); renderHud();
   G.busy = true; var rid = G.run; (snap ? Promise.resolve() : arrivalAnim(def, special)).then(function(){ return snap ? 0 : G.duel ? duelIntro() : introAnim(def, special, insp); }).then(async function(){ if (!G.open || G.run !== rid) return; bossRebase(); var dq = G.dropQ || []; G.dropQ = []; for (var di = 0; di < dq.length; di++) { if (!G.open || G.run !== rid) return; await dropGift(dq[di], false); await sleep(160); } if (G.boss && !snap) { await bossIntro(); if (!G.open || G.run !== rid) return; } G.busy = false; armHint(); saveRun();
   if (!daily && !special && !G.replay && S.level === 1 && !S.tut.swipe) setTimeout(function(){ if (G.open) tutSwipe(); }, 900);
@@ -3303,15 +3321,15 @@ function introAnim(def, special, insp){
     t2 = setTimeout(function(){ phase2(1); }, 1450 + items.length * 90);
   });
 }
-function cleanFx(){ G.sand = []; lastMoveFx(false); if (typeof boostReset === 'function') boostReset(); $('game').classList.remove('gameover'); $('game').classList.remove('slowmo'); musicAmb('home'); ROWS = 8;  G.finMul = 1; bossClear(); if (typeof COMBOEL !== 'undefined' && COMBOEL) COMBOEL.className = 'combochip'; clearTimeout(G.comboT); Array.prototype.forEach.call(document.querySelectorAll('.fmul,.finov,.combochip.on,.cheer,.qpop,.evb,.evclip'), function(e){ if (e.classList.contains('combochip')) e.className = 'combochip'; else e.remove(); }); $('moves').style.visibility = ''; G.holdTxt = null; G.cheerUntil = 0; var tb = $('teaserText') && $('teaserText').parentNode; if (tb) tb.classList.remove('spot', 'hit', 'pulse'); board.classList.remove('grand', 'hot'); }
+function cleanFx(){ G.sand = []; G.evl = []; G.fogEv = {}; G.vineEv = {}; try { evlWipe(); } catch (e) {} lastMoveFx(false); if (typeof boostReset === 'function') boostReset(); $('game').classList.remove('gameover'); $('game').classList.remove('slowmo'); musicAmb('home'); ROWS = 8;  G.finMul = 1; bossClear(); if (typeof COMBOEL !== 'undefined' && COMBOEL) COMBOEL.className = 'combochip'; clearTimeout(G.comboT); Array.prototype.forEach.call(document.querySelectorAll('.fmul,.finov,.combochip.on,.cheer,.qpop,.evb,.evclip'), function(e){ if (e.classList.contains('combochip')) e.className = 'combochip'; else e.remove(); }); $('moves').style.visibility = ''; G.holdTxt = null; G.cheerUntil = 0; var tb = $('teaserText') && $('teaserText').parentNode; if (tb) tb.classList.remove('spot', 'hit', 'pulse'); board.classList.remove('grand', 'hot'); }
 
 /* ---------- reprise de la partie en cours ---------- */
 function saveRun(){
   if (!G.open || !G.def || G.def.daily || G.duel || G.fin || !G.g) return;
-  try { S.cur = {v:1, def:G.def, sp:G.special, rp:G.replay, rt:G.retry || 0, g:G.g, ink:G.ink, inkE:G.inkE, wns:G.webNS, sd:G.sand, fog:G.fog, left:G.left, mv:G.moves, tt:G.total, us:G.used, pts:G.pts, bo:G.bonus, sh:G.shown, dry:G.dry, evD:G.evDone, ev2:G.ev2, evAt:G.evAt, evT:G.evTwice, ul:G.undoLeft, t:Date.now()}; save(); } catch (e) {}
+  try { S.cur = {v:1, def:G.def, sp:G.special, rp:G.replay, rt:G.retry || 0, g:G.g, ink:G.ink, inkE:G.inkE, wns:G.webNS, sd:G.sand, ve:G.evl, fe:G.fogEv, vv:G.vineEv, fog:G.fog, left:G.left, mv:G.moves, tt:G.total, us:G.used, pts:G.pts, bo:G.bonus, sh:G.shown, dry:G.dry, evD:G.evDone, ev2:G.ev2, evAt:G.evAt, evT:G.evTwice, ul:G.undoLeft, t:Date.now()}; save(); } catch (e) {}
 }
 function applySnap(c){
-  G.g = c.g; G.ink = c.ink || {}; G.inkE = c.inkE || {}; G.webNS = c.wns || {}; G.sand = c.sd || []; G.fog = c.fog || {}; G.left = c.left; G.moves = c.mv; G.total = c.tt; G.used = c.us; G.pts = c.pts; G.bonus = c.bo; G.shown = c.sh; G.dry = c.dry; G.evDone = !!c.evD; G.ev2 = !!c.ev2; G.evAt = c.evAt; G.evTwice = !!c.evT; G.retry = c.rt || 0;
+  G.g = c.g; G.ink = c.ink || {}; G.inkE = c.inkE || {}; G.webNS = c.wns || {}; G.sand = c.sd || []; G.evl = c.ve || []; G.fogEv = c.fe || {}; G.vineEv = c.vv || {}; G.fog = c.fog || {}; G.left = c.left; G.moves = c.mv; G.total = c.tt; G.used = c.us; G.pts = c.pts; G.bonus = c.bo; G.shown = c.sh; G.dry = c.dry; G.evDone = !!c.evD; G.ev2 = !!c.ev2; G.evAt = c.evAt; G.evTwice = !!c.evT; G.retry = c.rt || 0;
   var mx = 0; G.g.forEach(function(row){ row.forEach(function(cl){ if (cl && cl.id > mx) mx = cl.id; }); }); if (cellSeq <= mx) cellSeq = mx + 1;
 }
 function runValid(c){ return !!(c && c.v === 1 && c.def && c.def.goals && c.g && c.g.length === 8 && c.left && c.mv > 0); }
@@ -3534,6 +3552,7 @@ function openGuide(){
   bk.push(guideRow(obsIcon('ice'), 'Case gelée', 'Escales glacées (Corse, Genève, Islande, Sibérie, âges farouches). Il faut faire disparaître 2 ou 3 pièces voisines pour la briser. À mi-parcours, une tempête de neige peut en geler d’autres.'));
   bk.push(guideRow(obsIcon('fog'), 'Brume', 'Escales brumeuses (Londres, Seine, Paimpol, Hollande, océans). La couleur d’une case est cachée jusqu’à ce que vous fassiez disparaître une pièce à côté.'));
   bk.push(guideRow(obsIcon('web'), 'Toile d’araignée', 'Escales sombres (Saumur, Gascogne, Westphalie, Carpates, Naples, jungle). Il faut faire disparaître deux pièces dessus pour la déchirer.'));
+  bk.push(guideRow(h('div', {class:'gic'}, ic('i-star', '')), 'Événements vivants', 'À mi-parcours, un événement agit pendant 5 coups : le sable fait tourner des lignes, le blizzard gèle des cases, la marée monte depuis le bas puis reflue, un tourbillon mélange des colonnes, la brume et les lianes traversent le plateau, une araignée tisse ses toiles.'));
   sec('Étoiles et bouquet final');
   bk.push(guideRow(h('div', {class:'gic'}, ic('i-star', '')), 'Score et étoiles', 'Plus vos combos sont longs, plus le score monte vite : ×2, ×3, ×4… Préparez des pièces spéciales pour déclencher de longues chaînes. Trois étoiles font un niveau parfait : étoiles en bonus et deux pièces spéciales offertes. Rejouez les niveaux depuis la carte.'));
   bk.push(guideRow(h('div', {class:'gic'}, ic('i-star', '')), 'Bouquet final', 'Quand l’objectif est rempli, le badge doré apparaît : chaque coup restant devient une pièce spéciale, puis elles explosent par vagues. Plus vous finissez vite, plus le feu d’artifice est grand.'));
@@ -3853,21 +3872,20 @@ async function runEvent(run){
   function when(r){ return Math.max(60, Math.min(SWT - 80, SWT * (((r + 0.5) / ROWS) + 0.6) / 2.2)); }
   board.classList.add('evt'); tone(392, 0.3, 0.07, 'triangle'); tone(523, 0.3, 0.06, 'triangle', 0.12); tone(659, 0.4, 0.06, 'triangle', 0.24);
   if (ev === 'neige') {
-    var evP = Math.min(5, Math.floor((G.def.n || 1) / 10)), nIce = Math.min(14, 7 + 2 * evP); evBanner('neige', 'Tempête de neige', nIce + ' cases gèlent'); board.classList.add('frost');
+    var evP = Math.min(5, Math.floor((G.def.n || 1) / 10)), nIce = 3; evBanner('neige', 'Blizzard', 'Le gel gagne du terrain pendant 5 coups'); board.classList.add('frost');
     for (var i = 0; i < 22; i++) (function(i){ setTimeout(function(){ burst(Math.random() * board.offsetWidth + board.offsetLeft, board.offsetTop + Math.random() * 40, '#ffffff', 3, 90 + Math.random() * 90, 2); }, i * 35); })(i);
     for (tries = 0; tries < 200 && spots.length < nIce; tries++) { var r = Math.floor(Math.random() * ROWS), c = Math.floor(Math.random() * COLS), cell = G.g[r][c]; if (cell && !cell.sp && !cell.x && !cell.lock && cell.t >= 0 && !spots.some(function(s){ return s[2] === cell; })) spots.push([r, c, cell]); }
     spots.forEach(function(s, i2){ setTimeout(function(){ var cell = s[2]; if (!G.open || G.run !== run || G.g[s[0]][s[1]] !== cell) return; cell.lock = G.def.n >= 40 ? 3 : 2; cell.ev = true; var el = G.els[cell.id]; if (el) { tileLook(el, cell); el.classList.add('born'); } var q = cellXY(s[0], s[1]); ringFx(q[0], q[1], '#bfefff', 300); burst(q[0], q[1], '#dff6ff', 10, 220); tone(1568 + i2 * 200, 0.2, 0.06, 'triangle'); }, when(s[0])); });
-    await sleep(SWT); board.classList.remove('frost');
+    await sleep(SWT); board.classList.remove('frost'); evlAdd({k:'neige', n:5});
   } else if (ev === 'brume') {
-    var evP = Math.min(5, Math.floor((G.def.n || 1) / 10)), nFog = Math.min(22, 11 + 3 * evP); evBanner('brume', 'La brume tombe', nFog + ' cases se cachent');
-    for (tries = 0; tries < 200 && spots.length < nFog; tries++) { var fk = Math.floor(Math.random() * ROWS * COLS); if (!G.fog[fk] && spots.indexOf(fk) < 0) spots.push(fk); }
-    spots.forEach(function(fk, i3){ setTimeout(function(){ if (!G.open || G.run !== run) return; G.fog[fk] = 'e'; drawFog(); tone(196 + i3 * 40, 0.4, 0.06, 'sine'); evReveal([fk], '#dfe8ee'); }, when(Math.floor(fk / COLS))); });
+    var bdir = Math.random() < 0.5 ? 1 : -1, bc0 = bdir > 0 ? 0 : COLS - 2; evBanner('brume', 'Une nappe de brume', 'Elle traverse le plateau pendant 5 coups'); tone(196, 0.8, 0.05, 'sine');
+    evlFogBand(bc0); evlAdd({k:'brume', n:5, c:bc0, dir:bdir});
     await sleep(SWT + 200);
   } else if (ev === 'toile') {
-    var evP = Math.min(5, Math.floor((G.def.n || 1) / 10)), nWeb = Math.min(12, 7 + 2 * evP); evBanner('toile', 'Les araignées tissent', nWeb + ' toiles apparaissent');
+    var evP = Math.min(5, Math.floor((G.def.n || 1) / 10)), nWeb = Math.min(8, 3 + evP); evBanner('toile', 'Une araignée rôde', nWeb + ' toiles, puis une de plus à chaque coup');
     for (tries = 0; tries < 200 && spots.length < nWeb; tries++) { var wk = Math.floor(Math.random() * ROWS * COLS); if (!G.ink[wk] && spots.indexOf(wk) < 0) spots.push(wk); }
     spots.forEach(function(wk, i4){ setTimeout(function(){ if (!G.open || G.run !== run) return; G.ink[wk] = 2; G.inkE[wk] = 1; drawInk(); tone(247 + i4 * 30, 0.35, 0.06, 'sine'); evReveal([wk], '#c9c2dd'); }, when(Math.floor(wk / COLS))); });
-    await sleep(SWT + 200);
+    await sleep(SWT + 200); evlAdd({k:'toile', n:5, r:0, c:Math.floor(Math.random() * COLS)});
   }
   else if (ev === 'sable') {
     var evPS = Math.min(5, Math.floor((G.def.n || 1) / 10)), nRS = G.def.n >= 40 ? 3 : 2;
@@ -3877,20 +3895,19 @@ async function runEvent(run){
     board.classList.remove('evt'); var rsS = resolve(G.g, null); if (rsS) await cascade(rsS, run, false); return G.open && G.run === run;
   }
   else if (ev === 'maree') {
-    var evPM = Math.min(5, Math.floor((G.def.n || 1) / 10)), nSalt = Math.min(13, 8 + evPM), poolM = [], rM, cM, qM;
-    evBanner('maree', 'Marée de sel', nSalt + ' cases du bas se figent'); board.classList.add('tidal');
-    for (rM = Math.max(0, ROWS - 3); rM < ROWS; rM++) for (cM = 0; cM < COLS; cM++) { qM = G.g[rM][cM]; if (qM && !qM.sp && !qM.x && !qM.lock && qM.t >= 0) poolM.push([rM, cM, qM]); }
+    var evPM = Math.min(5, Math.floor((G.def.n || 1) / 10)), nSalt = 7, poolM = [], rM, cM, qM;
+    evBanner('maree', 'Marée de sel', 'L’eau monte et fige le bas du plateau'); board.classList.add('tidal');
+    for (rM = ROWS - 1; rM < ROWS; rM++) for (cM = 0; cM < COLS; cM++) { qM = G.g[rM][cM]; if (qM && !qM.sp && !qM.x && !qM.lock && qM.t >= 0) poolM.push([rM, cM, qM]); }
     poolM.sort(function(){ return Math.random() - 0.5; }); spots = poolM.slice(0, nSalt);
     spots.forEach(function(s, iM){ setTimeout(function(){ var cell = s[2]; if (!G.open || G.run !== run || G.g[s[0]][s[1]] !== cell) return; cell.lock = G.def.n >= 40 ? 3 : 2; cell.ev = true; var el = G.els[cell.id]; if (el) { tileLook(el, cell); el.classList.add('born'); } var q = cellXY(s[0], s[1]); ringFx(q[0], q[1], '#f4f1e6', 300); burst(q[0], q[1], '#ffffff', 10, 200); tone(330 + iM * 45, 0.22, 0.06, 'triangle'); }, 300 + (ROWS - 1 - s[0]) * 230 + iM * 25); });
-    await sleep(1800); board.classList.remove('tidal');
+    await sleep(1800); board.classList.remove('tidal'); spots.forEach(function(s){ if (s[2] && s[2].lock) s[2].tide = true; }); evlAdd({k:'maree', n:6, lvl:0});
   }
   else if (ev === 'lianes') {
-    var nColL = G.def.n >= 40 ? 3 : 2, colsL = [0, 1, 2, 3, 4, 5, 6].sort(function(){ return Math.random() - 0.5; }).slice(0, nColL), cntL = 0;
-    colsL.forEach(function(cl, ci){ for (var rl = ROWS - 1; rl >= Math.max(0, ROWS - 4); rl--) { var kl = rl * COLS + cl; if (G.ink[kl]) continue; cntL++; (function(kl, rl, ci){ setTimeout(function(){ if (!G.open || G.run !== run) return; G.ink[kl] = 2; G.inkE[kl] = 1; drawInk(); tone(262 + (ROWS - rl) * 40, 0.3, 0.06, 'sine'); evReveal([kl], '#8fdc7a'); }, 350 + ci * 140 + (ROWS - 1 - rl) * 190); })(kl, rl, ci); } });
-    evBanner('lianes', 'Les lianes poussent', nColL + ' colonnes s’enchevêtrent'); await sleep(1900);
+    var ldir = Math.random() < 0.5 ? 1 : -1, lc0 = ldir > 0 ? 0 : COLS - 1; evBanner('lianes', 'Les lianes poussent', 'Elles balaient le plateau pendant 5 coups');
+    G.vineEv = G.vineEv || {}; evlVine(lc0, true); tone(262, 0.4, 0.06, 'sine'); evlAdd({k:'lianes', n:5, c:lc0, dir:ldir}); await sleep(1500);
   }
   else if (ev === 'tornade') {
-    var evP = Math.min(5, Math.floor((G.def.n || 1) / 10)), nDeb = 5 + evP; evBanner('tornade', 'Tornade', 'Le vent emporte vos objets, ' + nDeb + ' débris tombent');
+    var evP = Math.min(5, Math.floor((G.def.n || 1) / 10)), nDeb = 5 + evP; evBanner('tornade', 'Tornade', 'Le vent emporte vos objets, puis un tourbillon traverse le plateau');
     var cx0 = (COLS - 1) / 2, cy0 = (ROWS - 1) / 2, lst = [], rr0, cc0;
     for (rr0 = 0; rr0 < ROWS; rr0++) for (cc0 = 0; cc0 < COLS; cc0++) { var q0 = G.g[rr0][cc0]; if (q0 && !q0.x && !q0.lock && q0.t >= 0) { var dx0 = cc0 - cx0, dy0 = rr0 - cy0; lst.push({r: rr0, c: cc0, cell: q0, s: Math.sqrt(dx0 * dx0 + dy0 * dy0) * 1.6 + (Math.atan2(dy0, dx0) + Math.PI) / (2 * Math.PI)}); } }
     lst.sort(function(a, b){ return a.s - b.s; });
@@ -3906,7 +3923,7 @@ async function runEvent(run){
     var dbs = [], dt0; for (dt0 = 0; dt0 < 200 && dbs.length < nDeb; dt0++) { var dr = Math.floor(Math.random() * ROWS), dc = Math.floor(Math.random() * COLS), dcell = G.g[dr][dc]; if (dcell && !dcell.sp && !dcell.x && !dcell.lock && !dcell.gift && dcell.t >= 0 && !dbs.some(function(z){ return z[2] === dcell; })) dbs.push([dr, dc, dcell]); }
     dbs.forEach(function(z, zi){ setTimeout(function(){ var ce = z[2]; if (!G.open || G.run !== run || G.g[z[0]][z[1]] !== ce) return; ce.t = -2; ce.x = true; var el0 = G.els[ce.id]; if (el0) { tileLook(el0, ce); el0.classList.add('born'); } var q = cellXY(z[0], z[1]); ringFx(q[0], q[1], '#d7b98a', 240); burst(q[0], q[1], '#a5754a', 12, 240); tone(150 + zi * 25, 0.2, 0.07, 'square'); }, zi * 140); });
     await sleep(dbs.length * 140 + 350);
-    board.classList.remove('evt'); var rs5 = resolve(G.g, null); if (rs5) await cascade(rs5, run, false); return G.open && G.run === run;
+    board.classList.remove('evt'); var rs5 = resolve(G.g, null); if (rs5) await cascade(rs5, run, false); var tdir = Math.random() < 0.5 ? 1 : -1; if (G.open && G.run === run) evlAdd({k:'tornade', n:5, c: tdir > 0 ? -1 : COLS, dir:tdir}); return G.open && G.run === run;
   }
   board.classList.remove('evt'); await sleep(400);
   return G.open && G.run === run;
@@ -4190,6 +4207,7 @@ async function doSwap(a, b){
   if (!(await cascade(res, run))) return;
   inkResidue([[A, a], [B, b]]); inkContagion(); webSpread(); prismAge();
   if (G.sand && G.sand.length && (G.duel || (!goalsMet() && G.moves > 0))) { if (!(await sandTick(run))) return; }
+  if (G.evl && G.evl.length && !G.duel && !goalsMet() && G.moves > 0) { if (!(await evlTick(run))) return; }
   G.dry = G.depth >= 2 ? 0 : G.dry + 1;
   board.classList.remove('hot');
   G.itemCd = Math.max(0, (G.itemCd || 0) - 1);
@@ -4912,6 +4930,81 @@ async function sandTick(run){
   G.sand.forEach(function(s){ var b = board.querySelector('.sandband[data-r="' + s.r + '"] .sbn'); if (b) { b.textContent = s.n; b.classList.remove('tk'); void b.offsetWidth; b.classList.add('tk'); } });
   return G.open && G.run === run;
 }
+/* ---------- événements vivants : ils durent plusieurs coups ---------- */
+var EVLN = {neige:['❄', 'Blizzard'], maree:['🌊', 'Marée'], tornade:['🌪', 'Tornade'], brume:['🌫', 'Nappe de brume'], toile:['🕷', 'Araignée'], lianes:['🌿', 'Lianes']};
+function evlOv(kind, cls){ var e = board.querySelector('.evov.' + kind); if (!e) { e = h('div', {class:'evov ' + kind + (cls ? ' ' + cls : '')}); board.appendChild(e); } return e; }
+function evlWipe(){ [].slice.call(board.querySelectorAll('.evov')).forEach(function(e){ e.remove(); }); var c = $('evchip'); if (c) c.remove(); }
+function evlAdd(o){ G.evl = G.evl || []; G.evl.push(o); evlDraw(); }
+function evlDraw(){
+  var l = G.evl || [], cs = G.cell, kinds = {};
+  l.forEach(function(o){ kinds[o.k] = 1; var e;
+    if (o.k === 'neige') evlOv('neige');
+    else if (o.k === 'maree') { e = evlOv('maree'); e.style.height = ((o.lvl + 1) * cs) + 'px'; }
+    else if (o.k === 'tornade') { e = evlOv('tornade'); if (!e.firstChild) { e.appendChild(h('i')); e.appendChild(h('i')); e.appendChild(h('i')); } e.style.cssText = 'left:' + (o.c * cs) + 'px;width:' + cs + 'px'; }
+    else if (o.k === 'brume') { e = evlOv('brume'); e.style.cssText = 'left:' + (o.c * cs) + 'px;width:' + (2 * cs) + 'px'; }
+    else if (o.k === 'lianes') { e = evlOv('lianes'); e.style.cssText = 'left:' + (o.c * cs) + 'px;width:' + cs + 'px'; }
+    else if (o.k === 'toile') { e = evlOv('toile'); e.textContent = '🕷'; e.style.cssText = 'left:' + (o.c * cs) + 'px;top:' + (o.r * cs) + 'px;width:' + cs + 'px;height:' + cs + 'px;font-size:' + Math.round(cs * 0.62) + 'px'; }
+  });
+  [].slice.call(board.querySelectorAll('.evov')).forEach(function(e){ var k = e.className.split(' ')[1]; if (!kinds[k]) e.remove(); });
+  var chip = $('evchip'), main = l[0];
+  if (!main) { if (chip) chip.remove(); return; }
+  if (!chip) { chip = h('div', {id:'evchip', class:'evchip'}); $('boardWrap').appendChild(chip); }
+  chip.textContent = EVLN[main.k][0] + ' ' + EVLN[main.k][1] + ' · ' + plural(Math.max(0, main.n), 'coup', 'coups');
+}
+function evlFree(cell){ return cell && !cell.sp && !cell.x && !cell.lock && cell.t >= 0 && !cell.gift; }
+function evlFreeze(r, c, tide){
+  var cell = G.g[r][c]; if (!evlFree(cell)) return false; cell.lock = G.def.n >= 40 ? 3 : 2; cell.ev = true; if (tide) cell.tide = true;
+  var el = G.els[cell.id]; if (el) { tileLook(el, cell); el.classList.add('born'); } var q = cellXY(r, c); ringFx(q[0], q[1], tide ? '#f4f1e6' : '#bfefff', 300); burst(q[0], q[1], tide ? '#ffffff' : '#dff6ff', 8, 200); return true;
+}
+async function evlColRotate(run, c, dir){
+  var idx = [], r, cl; for (r = 0; r < ROWS; r++) { cl = G.g[r][c]; if (cl && !cl.lock && !cl.x && !(cl.t < 0) && !webAt(r, c) && !sealedAt(r, c)) idx.push(r); }
+  if (idx.length < 2) return true;
+  var vals = idx.map(function(i){ return G.g[i][c]; }), nv = dir > 0 ? [vals[vals.length - 1]].concat(vals.slice(0, -1)) : vals.slice(1).concat([vals[0]]), wrap = dir > 0 ? vals[vals.length - 1] : vals[0];
+  idx.forEach(function(i, x){ G.g[i][c] = nv[x]; });
+  var wel = wrap && G.els[wrap.id]; if (wel) { wel.style.transition = 'none'; wel.style.opacity = '0'; }
+  syncBoard(false); setTimeout(function(){ if (wel) { wel.style.transition = ''; wel.style.opacity = ''; wel.classList.remove('born'); void wel.offsetWidth; wel.classList.add('born'); } }, 40);
+  tone(180, 0.3, 0.04, 'sawtooth'); await sleep(380); if (!G.open || G.run !== run) return false;
+  var rs = resolve(G.g, null); if (rs) { var ok = await cascade(rs, run, true); if (!ok) return false; }
+  return G.open && G.run === run;
+}
+function evlFogBand(c0){
+  G.fogEv = G.fogEv || {}; var r, c, k, cols = [c0, c0 + 1];
+  for (k in G.fogEv) { c = k % COLS; if (cols.indexOf(c) < 0) { delete G.fogEv[k]; if (G.fog[k]) clearFog(Math.floor(k / COLS), c); } }
+  cols.forEach(function(cc){ if (cc < 0 || cc >= COLS) return; for (r = 0; r < ROWS; r++) { k = r * COLS + cc; if (!G.fog[k]) { G.fog[k] = 'e'; G.fogEv[k] = 1; } } }); drawFog();
+}
+function evlVine(c, on){
+  G.vineEv = G.vineEv || {}; var r, k;
+  for (r = ROWS - 1; r >= Math.max(0, ROWS - 4); r--) { k = r * COLS + c;
+    if (on) { if (!G.ink[k]) { G.ink[k] = 2; G.inkE[k] = 1; G.vineEv[k] = 1; evReveal([k], '#8fdc7a'); } }
+    else if (G.vineEv[k]) { delete G.vineEv[k]; if (G.ink[k] && G.inkE[k]) { delete G.ink[k]; delete G.inkE[k]; } } }
+  drawInk();
+}
+async function evlTick(run){
+  var l = G.evl; if (!l || !l.length) return true; var alive = function(){ return G.open && G.run === run; }, i, o, r, c, cand;
+  for (i = 0; i < l.length; i++) { o = l[i]; o.n--;
+    if (o.k === 'neige') {
+      var nIce = G.g.reduce(function(a, row){ return a + row.filter(function(x){ return x && x.ev && x.lock > 0 && !x.tide; }).length; }, 0);
+      cand = []; for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) if (evlFree(G.g[r][c])) cand.push([r, c]);
+      cand.sort(function(){ return Math.random() - 0.5; }); var want = Math.min(2, Math.max(0, 12 - nIce)), got = 0;
+      cand.forEach(function(p){ if (got < want && evlFreeze(p[0], p[1], false)) got++; }); if (got) tone(1568, 0.2, 0.05, 'triangle');
+    } else if (o.k === 'maree') {
+      if (o.n > 0 && o.n % 2 === 0 && o.lvl < 2) { o.lvl++; var rr = ROWS - 1 - o.lvl; for (c = 0; c < COLS; c++) evlFreeze(rr, c, true); tone(262, 0.5, 0.06, 'sine'); }
+      if (o.n <= 0) { for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) { var tc = G.g[r][c]; if (tc && tc.tide) { delete tc.tide; tc.lock = 0; tc.ev = false; var tel = G.els[tc.id]; if (tel) tileLook(tel, tc); var q = cellXY(r, c); burst(q[0], q[1], '#cfeaf5', 6, 160); } } tone(330, 0.6, 0.05, 'sine'); }
+    } else if (o.k === 'tornade') {
+      if (o.n >= 0) { o.c = Math.max(0, Math.min(COLS - 1, o.c + o.dir)); evlDraw(); if (!(await evlColRotate(run, o.c, o.dir))) return false; }
+    } else if (o.k === 'brume') { o.c += o.dir; if (o.c < 0 || o.c > COLS - 2) o.c = Math.max(0, Math.min(COLS - 2, o.c)); evlFogBand(o.n > 0 ? o.c : -9);
+    } else if (o.k === 'toile') {
+      var opts = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(function(d){ return [o.r + d[0], o.c + d[1]]; }).filter(function(p){ return p[0] >= 0 && p[0] < ROWS && p[1] >= 0 && p[1] < COLS; });
+      var fresh = opts.filter(function(p){ return !G.ink[p[0] * COLS + p[1]]; }); if (fresh.length) opts = fresh; var pick = opts[Math.floor(Math.random() * opts.length)]; o.r = pick[0]; o.c = pick[1]; evlDraw();
+      var wk = o.r * COLS + o.c; if (!G.ink[wk]) { G.ink[wk] = 2; G.inkE[wk] = 1; drawInk(); tone(247, 0.3, 0.05, 'sine'); evReveal([wk], '#c9c2dd'); }
+    } else if (o.k === 'lianes') {
+      evlVine(o.c, false); if (o.n > 0) { o.c = Math.max(0, Math.min(COLS - 1, o.c + o.dir)); evlVine(o.c, true); tone(262, 0.3, 0.05, 'sine'); }
+    }
+    if (!alive()) return false;
+  }
+  G.evl = l.filter(function(x){ return x.n > 0; }); evlDraw();
+  return alive();
+}
 async function stormPlayer(nRows, nZones, run, dir){
   var alive = function(){ return G.open && G.run === run; }; dir = dir || (Math.random() < 0.5 ? 1 : -1);
   G.sand = G.sand || [];
@@ -5253,7 +5346,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797636378', dpShown = false;
+var BUILD = '1797636866', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
