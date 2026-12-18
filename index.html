@@ -1329,6 +1329,13 @@ details.more[open] summary::after{content:" ▴"}
 .round.tool.ditem .dico{width:32px;height:32px}
 .round.tool.ditem small{position:static;background:none;min-width:0;height:auto;border-radius:0;font:800 9.5px system-ui;color:#ffe9c8;letter-spacing:.02em}
 .round.tool.ditem.empty{background:#0000;border:2px dashed #fff5;color:#fff7}
+
+/* tempête de sable : bande de sable translucide, les pièces dessous sont floues et mélangées */
+.fog.st-sand{border-radius:0;transform:scale(1.08);background:linear-gradient(180deg,#e8c47e66,#cfa05a99),repeating-linear-gradient(115deg,#fff3 0 2px,#0000 2px 7px);backdrop-filter:blur(4px) saturate(.7);-webkit-backdrop-filter:blur(4px) saturate(.7);box-shadow:none;animation:sandsh 2.4s ease-in-out infinite}
+.fog.st-sand::after{content:"";background:radial-gradient(circle at 20% 30%,#fff6 0 1.5px,#0000 2px),radial-gradient(circle at 70% 60%,#fff5 0 1.5px,#0000 2px),radial-gradient(circle at 45% 85%,#9a742488 0 1.5px,#0000 2px);position:absolute;inset:0}
+.fog.st-sand.sweep{animation:sandin .7s ease-out both,sandsh 2.4s .7s ease-in-out infinite}
+@keyframes sandsh{0%,100%{background-position:0 0,0 0}50%{background-position:0 0,14px 0}}
+@keyframes sandin{from{opacity:0;transform:translateX(-60%) scale(1.08)}to{opacity:1;transform:scale(1.08)}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
@@ -4444,7 +4451,7 @@ function duelPick(d){
 function wDraw(d){
   var k, r, c, e; Object.keys(d.webEls || {}).forEach(function(q){ d.webEls[q].remove(); }); Object.keys(d.fogEls || {}).forEach(function(q){ d.fogEls[q].remove(); }); d.webEls = {}; d.fogEls = {};
   Object.keys(d.web || {}).forEach(function(k){ r = Math.floor(k / COLS); c = k % COLS; e = h('div', {class:'ink web w' + d.web[k] + ' ev'}); e.style.cssText = 'left:' + (c * G.cell) + 'px;top:' + (r * G.cell) + 'px;width:' + G.cell + 'px;height:' + G.cell + 'px'; d.ov.appendChild(e); d.webEls[k] = e; });
-  Object.keys(d.fog || {}).forEach(function(k){ r = Math.floor(k / COLS); c = k % COLS; e = h('div', {class:'fog'}); e.style.cssText = 'left:' + (c * G.cell + 2) + 'px;top:' + (r * G.cell + 2) + 'px;width:' + (G.cell - 4) + 'px;height:' + (G.cell - 4) + 'px'; d.ov.appendChild(e); d.fogEls[k] = e; });
+  Object.keys(d.fog || {}).forEach(function(k){ r = Math.floor(k / COLS); c = k % COLS; e = h('div', {class:'fog' + (d.fogS && d.fogS[k] ? ' st-' + d.fogS[k] : '')}); e.style.cssText = 'left:' + (c * G.cell + 2) + 'px;top:' + (r * G.cell + 2) + 'px;width:' + (G.cell - 4) + 'px;height:' + (G.cell - 4) + 'px'; d.ov.appendChild(e); d.fogEls[k] = e; });
 }
 function wTear(d, cl){
   cl.forEach(function(o){ if (o.id === -1) return; var k = o.r * COLS + o.c, e, f;
@@ -4641,8 +4648,10 @@ async function duelUse(idx){
   else if (k === 'fog') { q = wPick(d, 9, function(cl, r, c){ return !d.fog[r * COLS + c]; }); q.forEach(function(s, i){ setTimeout(function(){ if (!alive()) return; d.fog[s[0] * COLS + s[1]] = 'e'; wDraw(d); var p = wXY(s[0], s[1]); ringFx(p[0], p[1], '#dfe8ee', 240); tone(196 + i * 35, 0.3, 0.05, 'sine'); }, i * 90); }); await sleep(q.length * 90 + 450); }
   else if (k === 'sand') {
     var info = sandShift(d.g, 2, function(r, c){ return !!d.web[r * COLS + c]; });
-    if (info) { info.rows.forEach(function(r){ var st = h('div', {class:'sandstreak'}); st.style.cssText = 'top:' + (r * G.cell) + 'px;height:' + G.cell + 'px'; d.ov.appendChild(st); setTimeout(function(){ st.remove(); }, 1100); for (var c = 0; c < COLS; c++) { var el = d.els[d.g[r][c].id]; if (el) { el.classList.add('sandrow'); (function(el){ setTimeout(function(){ el.classList.remove('sandrow'); }, 900); })(el); } } }); tone(180, 0.9, 0.06, 'sawtooth'); await sleep(250); if (!alive()) return; wSync(d, false); await sleep(850); if (!alive()) return; }
-    var fk = info ? fogRows(d.fog, info.rows) : fogZones(d.fog, 1); wDraw(d); fk.forEach(function(kk, i){ var p = wXY(Math.floor(kk / COLS), kk % COLS); ringFx(p[0], p[1], '#e5c07a', 220); }); tone(220, 0.5, 0.06, 'sine'); await sleep(500);
+    if (info) { d.fogS = d.fogS || {}; fogRows(d.fog, info.rows, d.fogS); wDraw(d); tone(180, 0.9, 0.06, 'sawtooth');
+      info.rows.forEach(function(r){ var st = h('div', {class:'sandstreak'}); st.style.cssText = 'top:' + (r * G.cell) + 'px;height:' + G.cell + 'px'; d.ov.appendChild(st); setTimeout(function(){ st.remove(); }, 1300); });
+      await sleep(500); if (!alive()) return; wSync(d, false); await sleep(1000); if (!alive()) return; }
+    else { var fk = fogZones(d.fog, 1); wDraw(d); tone(220, 0.5, 0.06, 'sine'); await sleep(500); }
     var sg = 0, rs; while (sg++ < 10 && (rs = resolve(d.g, null))) { collapse(d.g, d.rng, d.K, LUCK); } wSync(d, true);
   }
   if (!alive()) return; duelSay(it.say[Math.floor(Math.random() * it.say.length)], 2400); await sleep(500); if (!alive()) return;
@@ -4654,13 +4663,13 @@ function sandShift(g, nRows, fixedAt){
   var cand = [], r, c, cl;
   for (r = 0; r < ROWS; r++) { var ok = true; for (c = 0; c < COLS; c++) { cl = g[r][c]; if (!cl || cl.lock || cl.x || cl.t < 0 || fixedAt(r, c)) { ok = false; break; } } if (ok) cand.push(r); }
   cand.sort(function(){ return Math.random() - 0.5; }); var rows = cand.slice(0, nRows); if (!rows.length) return null;
-  var ks = [3, -3, 4, -4, 2, -2, 5, -5, 1, -1], k = 3, i, good = false;
-  for (i = 0; i < ks.length && !good; i++) { var test = JSON.parse(JSON.stringify(g)); rows.forEach(function(rr, ri){ test[rr] = rotRow(test[rr], ri % 2 ? -ks[i] : ks[i]); }); if (!findRuns(test).length) { k = ks[i]; good = true; } }
-  rows.forEach(function(rr, ri){ g[rr] = rotRow(g[rr], ri % 2 ? -k : k); });
-  return {rows:rows, k:Math.abs(k)};
+  var tries, done = false, perm = function(arr){ var a = arr.slice(), i, j, t; for (i = a.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+  for (tries = 0; tries < 60 && !done; tries++) { var test = JSON.parse(JSON.stringify(g)), moved = 0; rows.forEach(function(rr){ var np = perm(test[rr]); np.forEach(function(cl, ci){ if (cl.id !== test[rr][ci].id) moved++; }); test[rr] = np; }); if (moved >= rows.length * 4 && !findRuns(test).length) { rows.forEach(function(rr, ri){ g[rr] = test[rr]; }); done = true; } }
+  if (!done) { var k0 = 3; rows.forEach(function(rr, ri){ g[rr] = rotRow(g[rr], ri % 2 ? -k0 : k0); }); }
+  return {rows:rows, k:3};
 }
-function fogRows(map, rows){
-  var keys = [], c, kk; rows.forEach(function(r){ for (c = 0; c < COLS; c++) { kk = r * COLS + c; if (!map[kk]) { map[kk] = 'e'; keys.push(kk); } } }); return keys;
+function fogRows(map, rows, sty){
+  var keys = [], c, kk; rows.forEach(function(r){ for (c = 0; c < COLS; c++) { kk = r * COLS + c; if (!map[kk]) { map[kk] = 'e'; keys.push(kk); } if (sty) sty[kk] = 'sand'; } }); return keys;
 }
 function fogZones(map, nZ){
   var keys = [], z, rr, cc, r0, c0, kk; for (z = 0; z < nZ; z++) { r0 = Math.floor(Math.random() * (ROWS - 1)); c0 = Math.floor(Math.random() * (COLS - 2)); for (rr = r0; rr < r0 + 2; rr++) for (cc = c0; cc < c0 + 3; cc++) { kk = rr * COLS + cc; if (!map[kk]) { map[kk] = 'e'; keys.push(kk); } } } return keys;
@@ -4669,9 +4678,11 @@ async function stormPlayer(nRows, nZones, run){
   var alive = function(){ return G.open && G.run === run; };
   var info = sandShift(G.g, nRows, function(r, c){ return webAt(r, c); });
   board.classList.add('sandst'); tone(160, 1.0, 0.07, 'sawtooth'); tone(240, 0.9, 0.04, 'sawtooth', 0.2);
-  if (info) { info.rows.forEach(function(r){ var st = h('div', {class:'sandstreak'}); st.style.cssText = 'top:' + (r * G.cell) + 'px;height:' + G.cell + 'px'; board.appendChild(st); setTimeout(function(){ st.remove(); }, 1100); for (var c = 0; c < COLS; c++) { var el = G.els[G.g[r][c].id]; if (el) { el.classList.add('sandrow'); (function(el){ setTimeout(function(){ el.classList.remove('sandrow'); }, 900); })(el); } } });
-    await sleep(250); if (!alive()) return false; syncBoard(false); shake(3); await sleep(900); if (!alive()) return false; }
-  var fk = info ? fogRows(G.fog, info.rows) : fogZones(G.fog, nZones); drawFog(); fk.forEach(function(k, i){ setTimeout(function(){ evReveal([k], '#e5c07a'); }, i * 60); }); tone(220, 0.6, 0.06, 'sine'); await sleep(600 + Math.min(600, fk.length * 40));
+  if (info) {
+    G.fogS = G.fogS || {}; fogRows(G.fog, info.rows, G.fogS); drawFog();
+    info.rows.forEach(function(r){ [].slice.call(board.querySelectorAll('.fog.st-sand')).forEach(function(e){ e.classList.add('sweep'); }); var st = h('div', {class:'sandstreak'}); st.style.cssText = 'top:' + (r * G.cell) + 'px;height:' + G.cell + 'px'; board.appendChild(st); setTimeout(function(){ st.remove(); }, 1300); });
+    await sleep(500); if (!alive()) return false; syncBoard(false); shake(3); tone(130, 0.7, 0.05, 'sawtooth'); await sleep(1000); if (!alive()) return false;
+  } else { var fk = fogZones(G.fog, nZones); drawFog(); fk.forEach(function(k, i){ setTimeout(function(){ evReveal([k], '#e5c07a'); }, i * 60); }); tone(220, 0.6, 0.06, 'sine'); await sleep(600 + Math.min(600, fk.length * 40)); }
   board.classList.remove('sandst'); return alive();
 }
 var DEVT = [
@@ -4887,7 +4898,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797609303', dpShown = false;
+var BUILD = '1797609585', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
