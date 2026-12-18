@@ -1106,6 +1106,16 @@ details.more[open] summary::after{content:" ▴"}
 .bossbar .bsay{left:8px !important;right:8px;max-width:none !important;white-space:normal;font-size:14.5px !important;line-height:1.3;padding:9px 12px !important;background:#fff8e2;color:#2a1c0a;box-shadow:0 8px 22px #000a,0 0 0 2px #e0702f}
 @keyframes bma{0%{transform:none}30%{transform:scale(1.14);box-shadow:0 0 0 2px #ff5a3a,0 0 18px #ff5a3a}100%{transform:none}}
 @keyframes bmh{0%,100%{transform:none}30%{transform:scale(1.06) rotate(-4deg)}60%{transform:rotate(3deg)}}
+
+/* ---------- encre portée par la pièce, toile ---------- */
+.tile .ikb{position:absolute;inset:-2%;z-index:4;pointer-events:none;border-radius:26%;opacity:.95;filter:drop-shadow(0 0 5px #5a3aa8);
+ background:radial-gradient(ellipse 22% 14% at 30% 24%,#b9a4ff 0 60%,#0000 62%),
+ radial-gradient(circle at 60% 55%,#1b0c3d 0 34%,#0000 35%),radial-gradient(circle at 26% 70%,#2a1260 0 20%,#0000 21%),radial-gradient(circle at 76% 22%,#2a1260 0 15%,#0000 16%),
+ radial-gradient(ellipse 9% 22% at 62% 88%,#1b0c3d 0 70%,#0000 72%),radial-gradient(ellipse 8% 18% at 40% 84%,#2a1260 0 70%,#0000 72%);animation:ikw 2.6s ease-in-out infinite}
+@keyframes ikw{50%{transform:scale(1.04) rotate(1.5deg)}}
+.ink.web.w2::after{content:"🕷";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:15px;filter:drop-shadow(0 1px 2px #000)}
+.ink.web.w1{opacity:.55;filter:saturate(.6)}
+.ink.spawn{animation:wspawn .7s ease-out}@keyframes wspawn{0%{transform:scale(.2);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:none}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
@@ -1350,7 +1360,7 @@ function applyClear(g, startKeys, spawns, forcedT) {
       for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (g[y][x] && g[y][x].t === best) push(y, x);
     }
     for (let i = e0; i < effects.length; i++) effects[i].st = sg.es;
-    cleared.push({ r: r, c: c, id: cell.id, t: cell.t, sp: cell.sp, lock: !!cell.lock, x: !!cell.x, st: sg.cs });
+    cleared.push({ r: r, c: c, id: cell.id, t: cell.t, sp: cell.sp, lock: !!cell.lock, x: !!cell.x, ink: !!cell.ink, st: sg.cs });
     if (!cell.x) [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].forEach(([y, x]) => {
       const k = y * COLS + x; if (!inB(y, x) || seen[k] || !g[y][x]) return;
       if (g[y][x].lock) { const L = g[y][x].lock; if (typeof L === 'number' && L > 1) { g[y][x].lock = L - 1; hits.push({ r: y, c: x, id: g[y][x].id }); return; } g[y][x].lock = false; unlocked.push({ r: y, c: x, id: g[y][x].id }); return; }
@@ -1394,21 +1404,65 @@ function resolve(g, hint) {
   return applyClear(g, keys, spawns);
 }
 /* luck : probabilité qu'une pièce qui tombe copie sa voisine, ce qui favorise les réactions en chaîne. */
-function collapse(g, rng, K, luck) {
+function runsAt(g, r, c) {
+  const t = g[r][c].t; if (t < 0) return [0, 0];
+  let h = 1, x = c - 1; while (x >= 0 && g[r][x].t === t) { h++; x--; } x = c + 1; while (x < COLS && g[r][x].t === t) { h++; x++; }
+  let v = 1, y = r - 1; while (y >= 0 && g[y][c].t === t) { v++; y--; } y = r + 1; while (y < ROWS && g[y][c].t === t) { v++; y++; }
+  return [h, v];
+}
+/* Qualité d'un plateau stable : nombre de coups jouables et nombre de coups « riches » (4+ pièces, L/T, pièce spéciale). */
+function boardQuality(g) {
+  let n = 0, rich = 0, kinds = {};
+  const test = (a, b) => {
+    if (!isValidSwap(g, a, b)) return;
+    n++;
+    const A = g[a[0]][a[1]], B = g[b[0]][b[1]];
+    if (A.sp || B.sp) { rich++; return; }
+    swapCells(g, a, b);
+    const ra = runsAt(g, a[0], a[1]), rb = runsAt(g, b[0], b[1]);
+    swapCells(g, a, b);
+    const m = Math.max(ra[0], ra[1], rb[0], rb[1]);
+    if (m >= 4 || (ra[0] >= 3 && ra[1] >= 3) || (rb[0] >= 3 && rb[1] >= 3)) rich++;
+    kinds[A.t + '-' + B.t] = 1;
+  };
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    if (c + 1 < COLS) test([r, c], [r, c + 1]);
+    if (r + 1 < ROWS) test([r, c], [r + 1, c]);
+  }
+  return { n: n, rich: rich, s: Math.min(n, 10) + 3 * Math.min(rich, 3) + Math.min(Object.keys(kinds).length, 6) * 0.5 };
+}
+function collapse(g, rng, K, luck, smart) {
+  const holes = [];
   for (let c = 0; c < COLS; c++) {
     let w = ROWS - 1;
     for (let r = ROWS - 1; r >= 0; r--) if (g[r][c]) { const cell = g[r][c]; g[r][c] = null; g[w][c] = cell; w--; }
     const n = w + 1;
-    for (let r = w; r >= 0; r--) {
+    for (let r = w; r >= 0; r--) holes.push([r, c, n]);
+  }
+  const fill = () => {
+    holes.slice().sort((p, q) => (p[1] - q[1]) || (q[0] - p[0])).forEach(h => {
+      const r = h[0], c = h[1];
       let t = Math.floor(rng() * K);
       if (luck && rng() < luck) {
         const below = r + 1 < ROWS ? g[r + 1][c] : null, side = c > 0 ? g[r][c - 1] : null;
         const src = (rng() < 0.5 ? below : side) || below || side;
         if (src && src.t >= 0) t = src.t;
       }
-      const cell = mk(t); cell.drop = n; g[r][c] = cell;
-    }
+      const cell = mk(t); cell.drop = h[2]; g[r][c] = cell;
+    });
+  };
+  if (!holes.length) return;
+  const tries = smart === false ? 1 : 14;
+  let best = null, bq = -1;
+  for (let a = 0; a < tries; a++) {
+    fill();
+    if (tries === 1 || findRuns(g).length) return;
+    const q = boardQuality(g);
+    if (q.n >= 6 && q.rich >= 2) return;
+    if (q.s > bq) { bq = q.s; best = holes.map(h => g[h[0]][h[1]].t); }
+    if (a < tries - 1) holes.forEach(h => { g[h[0]][h[1]] = null; });
   }
+  if (best) holes.forEach((h, i) => { g[h[0]][h[1]] = mk(best[i]); g[h[0]][h[1]].drop = h[2]; });
 }
 function wouldMatchAt(g, r, c) {
   const t = g[r][c].t; if (t < 0) return false;
@@ -1437,6 +1491,7 @@ function listMoves(g) {
   return out;
 }
 function newBoard(rng, K, obs) {
+  let bq = -1, bestB = null;
   for (let tries = 0; tries < 200; tries++) {
     const g = [];
     for (let r = 0; r < ROWS; r++) {
@@ -1457,8 +1512,9 @@ function newBoard(rng, K, obs) {
         left--;
       }
     }
-    if (listMoves(g).length >= 3) return g;
+    if (listMoves(g).length >= 3) { const q = boardQuality(g); if (q.n >= 6 && q.rich >= 2) return g; if (q.s > bq) { bq = q.s; bestB = g; } if (tries >= 40 && bestB) return bestB; }
   }
+  if (bestB) return bestB;
   throw new Error('plateau impossible');
 }
 function shuffleBoard(g, rng) {
@@ -2537,10 +2593,10 @@ var SETS = {
 };
 var OBSN = {ink:['tache d’encre','taches d’encre'], lock:['cadenas','cadenas'], crate:['caisse','caisses'], ice:['case gelée','cases gelées'], fog:['case dans la brume','cases dans la brume'], web:['toile d’araignée','toiles d’araignée']};
 function setFor(daily){ if (daily || S.level <= 3) return SETS.land; var leg = STOPS[stopIdxLocal((S.level - 1) % PER)].leg; return leg === 'sea' || leg === 'deep' ? SETS.sea : leg === 'snow' || leg === 'sand' ? SETS.far : SETS.land; }
-function tileLook(el, cell){ el.className = 'tile ' + (cell.x ? 'crate' : (cell.gift && 'lefuzt'.indexOf(cell.sp) >= 0) ? 'gift gk-' + cell.sp : cell.sp === 'c' ? 'sp-c' : 't' + cell.t + (cell.sp ? ' sp-' + cell.sp : '')) + (cell.lock ? ' locked' : '') + (typeof cell.lock === 'number' ? ' ice' : ''); if (el.lastChild && el.lastChild.dataset) el.lastChild.dataset.h = typeof cell.lock === 'number' ? cell.lock : ''; var use = el.firstChild.firstChild.firstChild; use.setAttribute('href', '#' + (cell.x ? 'g0' : (cell.gift && 'lefuzt'.indexOf(cell.sp) >= 0) ? G.set.ic[cell.t] : cell.sp === 'c' ? 'i-star' : G.set.ic[cell.t])); }
+function tileLook(el, cell){ el.className = 'tile ' + (cell.x ? 'crate' : (cell.gift && 'lefuzt'.indexOf(cell.sp) >= 0) ? 'gift gk-' + cell.sp : cell.sp === 'c' ? 'sp-c' : 't' + cell.t + (cell.sp ? ' sp-' + cell.sp : '')) + (cell.lock ? ' locked' : '') + (typeof cell.lock === 'number' ? ' ice' : ''); if (el.lastChild && el.lastChild.dataset) el.lastChild.dataset.h = typeof cell.lock === 'number' ? cell.lock : ''; var ikb = el.querySelector('.ikb'); if (cell.ink && !ikb) { ikb = h('i', {class:'ikb'}); el.insertBefore(ikb, el.lastChild); } else if (!cell.ink && ikb) ikb.remove(); var use = el.firstChild.firstChild.firstChild; use.setAttribute('href', '#' + (cell.x ? 'g0' : (cell.gift && 'lefuzt'.indexOf(cell.sp) >= 0) ? G.set.ic[cell.t] : cell.sp === 'c' ? 'i-star' : G.set.ic[cell.t])); }
 function obsLeft(){
   var o = G.def.obs, n = 0, r, c, k; if (!o) return 0;
-  if (o.kind === 'ink' || o.kind === 'web') { for (k in G.ink) if (!G.inkE[k]) n++; return n; }
+  if (o.kind === 'ink' || o.kind === 'web') { for (k in G.ink) if (!G.inkE[k]) n++; if (o.kind === 'ink') for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) if (G.g[r][c] && G.g[r][c].ink) n++; return n; }
   if (o.kind === 'fog') { for (k in G.fog) if (G.fog[k] === 'o') n++; return n; }
   for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) { var cl = G.g[r][c]; if (cl && (o.kind === 'lock' || o.kind === 'ice' ? (cl.lock && !cl.ev) : cl.x)) n++; }
   return n;
@@ -2795,7 +2851,8 @@ function startLevel(daily, special, replay){
   $('lvlName').textContent = daily ? 'Défi du jour' : special ? 'Défi du livre' : 'Niveau ' + def.n + (def.boss ? ' · boss' : '') + (G.replay ? ' · rejeu' : '');
   $('lvlSub').textContent = 'Récoltez : ' + def.goals.map(function(x){ return x.need + ' ' + G.set.nm[x.t]; }).join(', ');
   if (def.obs) G.need += def.obs.n;
-  if (def.obs && (def.obs.kind === 'ink' || def.obs.kind === 'web')) { var left = def.obs.n; while (left > 0) { var ik = Math.floor(G.rng() * ROWS * COLS); if (!G.ink[ik]) { G.ink[ik] = def.obs.kind === 'web' ? 2 : 1; left--; } } }
+  if (def.obs && def.obs.kind === 'ink') { var lf0 = def.obs.n, tr0 = 0; while (lf0 > 0 && tr0++ < 400) { var rr0 = Math.floor(G.rng() * ROWS), cc0 = Math.floor(G.rng() * COLS), c0 = G.g[rr0][cc0]; if (c0 && !c0.ink && !c0.sp && !c0.x && !c0.lock) { c0.ink = 1; lf0--; } } }
+  if (def.obs && def.obs.kind === 'web') { var left = def.obs.n; while (left > 0) { var ik = Math.floor(G.rng() * ROWS * COLS); if (!G.ink[ik]) { G.ink[ik] = def.obs.kind === 'web' ? 2 : 1; left--; } } }
   if (def.obs && def.obs.kind === 'fog') { var lf = def.obs.n; while (lf > 0) { var fk = Math.floor(G.rng() * ROWS * COLS); if (!G.fog[fk]) { G.fog[fk] = 'o'; lf--; } } }
   var gl = clear($('goals'));
   def.goals.forEach(function(x){ add(gl, h('div', {class:'goal'}, h('div', {class:'mini t' + x.t}, ic(G.set.ic[x.t], '')), h('span', {class:'n', text:x.need}), ic('i-check', 'ok'))); });
@@ -2805,7 +2862,7 @@ function startLevel(daily, special, replay){
   layoutBoard(); syncBoard(true); drawInk(); drawFog(); duelHud(); if (!G.duel) loadTeaser(G.run); bossSetup(); renderHud();
   G.busy = true; var rid = G.run; arrivalAnim(def, special).then(function(){ return G.duel ? duelIntro() : introAnim(def, special, insp); }).then(async function(){ if (!G.open || G.run !== rid) return; bossRebase(); var dq = G.dropQ || []; G.dropQ = []; for (var di = 0; di < dq.length; di++) { if (!G.open || G.run !== rid) return; await dropGift(dq[di], false); await sleep(160); } if (G.boss) { await bossIntro(); if (!G.open || G.run !== rid) return; } G.busy = false; armHint();
   if (!daily && !special && !G.replay && S.level === 1 && !S.tut.swipe) setTimeout(function(){ if (G.open) tutSwipe(); }, 900);
-  if (def.obs && !S.tut[def.obs.kind]) { S.tut[def.obs.kind] = 1; save(); G.busy = true; var ok = def.obs.kind, OI = {ink:['Nouveau : les taches d’encre', 'Certaines cases sont tachées d’encre. Faites disparaître une pièce posée dessus pour nettoyer la case.'], lock:['Nouveau : les cadenas', 'Une pièce cadenassée ne peut pas être déplacée. Alignez des pièces juste à côté, ou faites-la entrer dans un alignement, pour la libérer.'], crate:['Nouveau : les caisses', 'Les caisses bloquent le passage et ne s’alignent pas. Alignez des pièces juste à côté pour les casser.'], ice:['Nouveau : les cases gelées', 'Une pièce gelée ne bouge pas. Le chiffre dit combien de pièces voisines il faut faire disparaître pour la briser.'], fog:['Nouveau : la brume', 'La brume cache la couleur d’une case. Faites disparaître une pièce à côté, ou sur la case, pour la dissiper.'], web:['Nouveau : les toiles d’araignée', 'Une toile résiste : il faut faire disparaître deux pièces posées dessus pour la déchirer.']};
+  if (def.obs && !S.tut[def.obs.kind]) { S.tut[def.obs.kind] = 1; save(); G.busy = true; var ok = def.obs.kind, OI = {ink:['Nouveau : les pièces tachées d’encre', 'Certaines pièces sont tachées d’encre : la tache les suit quand vous les déplacez, mais elles tachent aussi la case qu’elles quittent. Faites disparaître la pièce tachée, puis la case tachée.'], lock:['Nouveau : les cadenas', 'Une pièce cadenassée ne peut pas être déplacée. Alignez des pièces juste à côté, ou faites-la entrer dans un alignement, pour la libérer.'], crate:['Nouveau : les caisses', 'Les caisses bloquent le passage et ne s’alignent pas. Alignez des pièces juste à côté pour les casser.'], ice:['Nouveau : les cases gelées', 'Une pièce gelée ne bouge pas. Le chiffre dit combien de pièces voisines il faut faire disparaître pour la briser.'], fog:['Nouveau : la brume', 'La brume cache la couleur d’une case. Faites disparaître une pièce à côté, ou sur la case, pour la dissiper.'], web:['Nouveau : les toiles d’araignée', 'Une toile reste sur sa case et résiste : il faut faire disparaître deux pièces posées dessus. Attention, l’araignée tisse une nouvelle toile tous les 6 coups.']};
     openModal([h('div', {class:'mini big o-' + ok}, ok === 'lock' ? ic('i-lock', '') : null), h('h2', {text:OI[ok][0]}), h('p', {text:OI[ok][1]}),
       h('button', {class:'btn', onclick:function(){ closeModal(); G.busy = false; armHint(); }, text:'Compris'})]); }
   });
@@ -3182,6 +3239,20 @@ function drawSeal(){
   (G.sealEls || []).forEach(function(e){ e.remove(); }); G.sealEls = [];
   (G.sealZ || []).forEach(function(z){ if (z.t > 0) G.sealEls.push(bandEl('seal', z, '⛓ ' + z.t)); });
 }
+
+function cellOnBoard(cell){ var r, c; for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) if (G.g[r][c] === cell || (G.g[r][c] && G.g[r][c].id === cell.id)) return [r, c]; return null; }
+function inkResidue(list){
+  if (!G.def.obs || G.def.obs.kind !== 'ink') return; var made = 0;
+  list.forEach(function(x){ var cell = x[0], pos = x[1]; if (!cell || !cell.ink || cell.inkSp) return; var now = cellOnBoard(cell); if (!now || (now[0] === pos[0] && now[1] === pos[1])) return; var kk = pos[0] * COLS + pos[1]; cell.inkSp = 1; if (G.ink[kk]) return; G.ink[kk] = 1; made++; var q = cellXY(pos[0], pos[1]); ringFx(q[0], q[1], '#7b55d6', 260); burst(q[0], q[1], '#3a2466', 14, 240, 3); });
+  if (made) { drawInk(); renderHud(); tone(180, 0.3, 0.08, 'sine'); cheer('L’encre déborde', 'la case quittée est tachée', 2); }
+}
+function webSpread(){
+  if (!G.def.obs || G.def.obs.kind !== 'web' || G.used % 6 !== 0 || goalsMet()) return;
+  var keys = Object.keys(G.ink).filter(function(k){ return !G.inkE[k]; }); if (!keys.length || keys.length >= G.def.obs.n + 2) return;
+  var src = +keys[Math.floor(Math.random() * keys.length)], r = Math.floor(src / COLS), c = src % COLS, ns = [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(function(q){ return q[0] >= 0 && q[0] < ROWS && q[1] >= 0 && q[1] < COLS && !G.ink[q[0] * COLS + q[1]]; });
+  if (!ns.length) return; var q = ns[Math.floor(Math.random() * ns.length)], nk = q[0] * COLS + q[1]; G.ink[nk] = 2; drawInk(); renderHud();
+  var el = G.inkEls[nk]; if (el) el.classList.add('spawn'); var p = cellXY(q[0], q[1]); ringFx(p[0], p[1], '#ffffff', 240); burst(p[0], p[1], '#e9e4f2', 10, 200, 2); tone(247, 0.35, 0.06, 'sine'); cheer('L’araignée tisse', 'une toile s’étend', 2);
+}
 function sealedAt(r, c){ return (G.sealZ || []).some(function(z){ return z.t > 0 && (z.o === 'col' ? (c >= z.s && c < z.s + z.w) : (r >= z.s && r < z.s + z.w)); }); }
 function pmoves(){ return listMoves(G.g).filter(function(m){ return !sealedAt(m[0][0], m[0][1]) && !sealedAt(m[1][0], m[1][1]); }); }
 function bossCount(cleared){
@@ -3221,7 +3292,7 @@ function bossParryNow(){
 }
 async function bossFire(run){
   var t = G.tele, a = t.a, z = t.z, parried = t.n >= t.need, keys = t.keys, ctr = {x: 0, y: 0}, cs = G.cell, i;
-  G.tele = null; if (t.el) { t.el.classList.add(parried ? 'parry' : 'fire'); setTimeout(function(){ t.el.remove(); }, 700); } bossTeleLabel();
+  G.tele = null; bossTeleLabel(); if (t.el) { var bzt = t.el.querySelector('.bz-t'); if (bzt) bzt.style.display = 'none'; t.el.classList.add(parried ? 'parry' : 'fire'); setTimeout(function(){ t.el.remove(); }, 700); } bossTeleLabel();
   var bp = bossPt(), bc = board.getBoundingClientRect(), tx = bc.left + (z.o === 'col' ? (z.s + z.w / 2) * cs : bc.width / 2), ty = bc.top + (z.o === 'col' ? bc.height / 2 : (z.s + z.w / 2) * cs);
   if (parried) {
     bossVoice('parry', 2600); cheer('Attaque parée !', G.boss.nm + ' est blessé'); tone(660, 0.2, 0.08, 'triangle'); tone(880, 0.3, 0.07, 'triangle', 0.1); vib([20, 20, 30]); ringFx(tx, ty, '#fff2b8', 420); burst(tx, ty, '#ffd66e', 22, 280, 3);
@@ -3296,7 +3367,7 @@ function bossDie(){
 }
 function eventFor(def){ if (S.ev === false || def.daily || def.boss) return null; var th = themeOf(def.n); return th ? (def.n % 6 === 0 ? 'tornade' : {ice:'neige', fog:'brume', web:'toile'}[th]) : null; }
 async function runEvent(run){
-  G.evDone = true; var ev = G.ev, tries, spots = [], SWT = 1250;
+  G.evDone = true; evWarn(); var ev = G.ev, tries, spots = [], SWT = 1250;
   function when(r){ return Math.max(60, Math.min(SWT - 80, SWT * (((r + 0.5) / ROWS) + 0.6) / 2.2)); }
   board.classList.add('evt'); tone(392, 0.3, 0.07, 'triangle'); tone(523, 0.3, 0.06, 'triangle', 0.12); tone(659, 0.4, 0.06, 'triangle', 0.24);
   if (ev === 'neige') {
@@ -3426,6 +3497,7 @@ async function showClearOne(res, depth, quick, cont){
   var starD = {}, starN = 0; res.effects.forEach(function(f){ if (f.k === 'c' && f.t !== undefined && f.t >= 0) starD[f.t] = [f.r, f.c]; });
   res.cleared.forEach(function(o){
     var p = cellXY(o.r, o.c), col = o.x ? '#a5754a' : o.t >= 0 ? TCOL[o.t] : '#ffd66e', ikey = o.r * COLS + o.c; sx += p[0]; sy += p[1];
+    if (o.ink) { burst(p[0], p[1], '#5a3aa8', 12, 220, 2); ringFx(p[0], p[1], '#7b55d6', 200); tone(300, 0.12, 0.06, 'sine'); if (G.def.obs && G.def.obs.kind === 'ink') flyTo(brc.left + (o.c + 0.5) * G.cell, brc.top + (o.r + 0.5) * G.cell, $('goals').lastChild, '#3a2466'); }
     if (G.ink[ikey] > 1) { G.ink[ikey]--; var we = G.inkEls[ikey]; if (we) { we.classList.remove('w2'); we.classList.add('w1'); } burst(p[0], p[1], '#e9e4f2', 8, 190); tone(330, 0.1, 0.06, 'triangle'); }
     else if (G.ink[ikey]) { var wasE = G.inkE[ikey]; delete G.ink[ikey]; delete G.inkE[ikey]; var ie = G.inkEls[ikey]; if (ie) { ie.classList.add('gone'); (function(ie){ setTimeout(function(){ ie.remove(); }, 300); })(ie); delete G.inkEls[ikey]; } burst(p[0], p[1], '#3a2466', 8, 190); if (!wasE) flyTo(brc.left + (o.c + 0.5) * G.cell, brc.top + (o.r + 0.5) * G.cell, $('goals').lastChild, '#3a2466'); }
     [[o.r, o.c], [o.r - 1, o.c], [o.r + 1, o.c], [o.r, o.c - 1], [o.r, o.c + 1]].forEach(function(q){ if (q[0] >= 0 && q[0] < ROWS && q[1] >= 0 && q[1] < COLS) clearFog(q[0], q[1], true); });
@@ -3610,12 +3682,13 @@ async function doSwap(a, b){
   var res = playSwap(G.g, a, b); tutDone();
   G.used++; G.moves--; renderHud(); if (G.moves <= 5) bump($('moves'));
   if (!(await cascade(res, run))) return;
+  inkResidue([[A, a], [B, b]]); webSpread();
   G.dry = G.depth >= 2 ? 0 : G.dry + 1;
   board.classList.remove('hot');
   G.itemCd = Math.max(0, (G.itemCd || 0) - 1);
   if (G.depth >= 4 && !G.itemCd && !goalsMet() && openGifts().length) { var og = openGifts(), gk = og[Math.floor(Math.random() * og.length)]; G.itemCd = 6; await dropGift(gk, true); }
   if (G.boss && !goalsMet() && G.moves > 0) { if (!(await bossTurn(run))) return; board.classList.remove('hot'); }
-  else if (G.ev && !G.evDone && !goalsMet() && G.moves > 0 && G.moves <= G.evAt) { if (!(await runEvent(run))) return; evAfter(); board.classList.remove('hot'); }
+  else if (G.ev && !G.evDone && !goalsMet() && G.moves > 0 && G.moves <= G.evAt) { if (!(await runEvent(run))) return; evAfter(); evWarn(); board.classList.remove('hot'); }
   if (G.duel) { if (!(await duelAfter(run))) return; G.busy = false; toolsRender(); armHint(); return; }
   if (goalsMet()) {
     revealTeaser(true); $('moves').classList.remove('warn', 'low');
