@@ -1932,6 +1932,7 @@ function resolve(g, hint) {
     let pos = null;
     if (!kind && ALLOW.z && hint && groups.length >= 2 && !multiDone) { kind = 'z'; multiDone = true; }
     if (kind) {
+      if (maxLen >= 4) { const inLong = (r, c) => long.cells.some(q => q[0] === r && q[1] === c); if (hint) hint.forEach(([r, c]) => { if (!pos && inLong(r, c)) pos = [r, c]; }); if (!pos) { const ix = long.cells.find(q => set[q[0] * COLS + q[1]] > 1); if (ix) pos = [ix[0], ix[1]]; } if (!pos) pos = long.cells[Math.floor(long.cells.length / 2)]; }
       if (hint) hint.forEach(([r, c]) => { if (!pos && set[r * COLS + c]) pos = [r, c]; });
       if (!pos && hasH && hasV) { const k = Object.keys(set).find(k => set[k] > 1); if (k !== undefined) pos = [Math.floor(k / COLS), k % COLS]; }
       if (!pos) pos = long.cells[Math.floor(long.cells.length / 2)];
@@ -5820,7 +5821,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797645763', dpShown = false;
+var BUILD = '1797645938', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
