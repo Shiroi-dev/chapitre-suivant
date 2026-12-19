@@ -1668,6 +1668,33 @@ details.more[open] summary::after{content:" ▴"}
 .wframe{position:absolute;z-index:30;pointer-events:none;border-radius:16px;border:3px solid #ffe08a;box-shadow:0 0 0 2px #fff8,0 0 18px 4px #ffd34d,inset 0 0 14px #ffe08a88;background:linear-gradient(#ffe08a22,#ffe08a22);animation:wfin .5s cubic-bezier(.2,1.4,.4,1) both,wfpulse .35s ease-in-out .15s infinite alternate}
 @keyframes wfin{from{opacity:0;transform:scale(1.25)}to{opacity:1;transform:scale(1)}} @keyframes wfpulse{to{box-shadow:0 0 0 2px #fff,0 0 28px 8px #ffe9a0,inset 0 0 20px #ffe08acc}}
 .wframe.out{opacity:0;transition:opacity .2s}
+
+/* écran dense (barres d'avertissement / boss) : on rend de la place au plateau */
+#game.dense{gap:5px !important}
+#game.dense .track{padding:4px 12px 5px !important;gap:2px !important}
+#game.dense .teaser{padding:5px 10px 6px !important;gap:1px !important}
+#game.dense #teaserLabel{display:none}
+#game.dense .teaser .tx{font-size:13px !important;line-height:1.28 !important}
+#game.dense .evwarn{padding:3px 12px;font-size:11.5px;margin:0 auto}
+#game.dense .bossbar{padding-top:3px;padding-bottom:3px}
+
+/* phrase à compléter : plume, cadre vert/rouge */
+.cloze{border:2px solid transparent;transition:box-shadow .3s,border-color .3s}
+.cloze .cl{font:italic 600 19px/1.5 Georgia,serif !important}
+.cloze .cl u.hole{border-bottom:2px dashed #b9461a;padding:0 10px}
+.cloze .cl u.typing{font-family:'Segoe Script','Bradley Hand','Snell Roundhand','Apple Chancery','Lucida Handwriting','Brush Script MT','Comic Sans MS',cursive !important;font-style:normal !important;font-weight:700 !important;font-size:21px;color:#1f2f73;border-bottom:2px solid #c9972e;letter-spacing:.02em}
+.cloze .cl u.typing.bad{color:#b3261e !important;border-color:#b3261e !important} .cloze .cl u.typing.good{color:#1f6f3a !important;border-color:#2a7a3a !important}
+.cloze.ok{border-color:#3fbf63 !important;box-shadow:inset 0 0 0 2px #3fbf6366,0 0 18px #3fbf6366 !important}
+.cloze.ko{border-color:#d9412c !important;box-shadow:inset 0 0 0 2px #d9412c66,0 0 18px #d9412c88 !important;background:linear-gradient(#fff0e8,#f6d0c4) !important}
+.cloze.fixed{border-color:#e0a21c !important}
+.cloze .clt{font-size:13px !important}
+/* cadeau de fin de niveau : compact, en ligne */
+.gain.chest:not(.open) .chestbtn{flex-direction:row !important;gap:12px;padding:10px 16px !important;text-align:left;justify-content:flex-start}
+.chestbtn .cico{font-size:40px !important;flex:none} .chestbtn .chand{font-size:24px !important;margin:0 0 0 auto;flex:none}
+.gain.chest:not(.open) .chestbtn b{font-size:17px} .gain.chest:not(.open) .chestbtn small{font-size:12px !important}
+.chestbtn .cht{display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+.rdc.qcard .qskip{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:700 11px system-ui;letter-spacing:.08em;text-transform:uppercase;color:#8a6a2a;opacity:.7;animation:qsk 1.6s ease-in-out infinite alternate} @keyframes qsk{to{opacity:.25}}
+.rdc.qcard{position:relative}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
@@ -3355,14 +3382,15 @@ function buildCloze(rec, seed, only){
   G.cloze = {before: ws.slice(0, ix).join(' ') + (pre ? ' ' + pre : ' '), after: suf + ' ' + ws.slice(ix + 1).join(' '), ans: ans, opts: opts, done: false};
 }
 function clozeCard(){
-  var z = G.cloze; if (!z || z.done) return null; var bs = [], res = h('small', {class:'cres'}), card, hole = h('u', {text:'……'});
-  function typeIn(word, cls, cb){ hole.className = 'typing ' + (cls || ''); hole.textContent = ''; var i = 0, t = setInterval(function(){ i++; hole.textContent = word.slice(0, i); tone(700 + i * 40, 0.05, 0.04, 'triangle'); if (i >= word.length) { clearInterval(t); if (cb) setTimeout(cb, 150); } }, 70); }
-  var line = h('p', {class:'cl'}, document.createTextNode('« ' + z.before.replace(/\s+$/, '') + ' '), hole, document.createTextNode(' ' + z.after.replace(/^\s+/, '') + ' »'));
+  var z = G.cloze; if (!z || z.done) return null; var bs = [], res = h('small', {class:'cres'}), card, hole = h('u', {class:'hole', text:'……'}), qm = calm();
+  function typeIn(word, cls, cb){ hole.className = 'typing ' + (cls || ''); hole.textContent = ''; var i = 0, t = setInterval(function(){ i++; hole.textContent = word.slice(0, i); tone(700 + i * 40, 0.04, 0.035, 'triangle'); if (i >= word.length) { clearInterval(t); if (cb) setTimeout(cb, 180); } }, qm ? 20 : 85); }
+  function eraseOut(cb){ var t = setInterval(function(){ var s = hole.textContent; if (!s.length) { clearInterval(t); if (cb) setTimeout(cb, 220); return; } hole.textContent = s.slice(0, -1); tone(300, 0.03, 0.03, 'sawtooth'); }, qm ? 15 : 55); }
+  var line = h('p', {class:'cl'}, document.createTextNode('« ' + z.before.replace(/\s+$/, '') + ' '), hole, document.createTextNode(' ' + z.after.replace(/^\s+/, '').replace(/\s+$/, '') + '\u00a0»'));
   z.opts.forEach(function(w){ bs.push(h('button', {class:'clopt', text:w, onclick:function(){
     if (z.done) return; z.done = true; var ok = w === z.ans; bs.forEach(function(b){ b.disabled = true; if (b.textContent === z.ans) b.classList.add('good'); else if (b === this) b.classList.add('bad'); }, this);
-    if (ok) { card.classList.add('okfx'); var stf = h('div', {class:'clstar'}, ic('i-star', ''), h('b', {text:'+1'})); card.appendChild(stf); setTimeout(function(){ stf.remove(); }, 1800); S.stars += 1; save(); res.textContent = 'Bien lu ! +1 étoile'; try { $('wallet2').lastChild.textContent = S.stars; $('wallet3').lastChild.textContent = S.stars; } catch (e) {} tone(988, 0.15, 0.08, 'triangle'); tone(1319, 0.25, 0.07, 'triangle', 0.1); var r = this.getBoundingClientRect(); burst(r.left + r.width / 2, r.top, '#ffd66e', 14, 260, 3); }
-    else { card.classList.add('kofx'); res.textContent = ''; } typeIn(w, ok ? 'good' : 'bad', function(){ if (!ok) { res.textContent = 'C’était « ' + z.ans + ' ».'; setTimeout(function(){ typeIn(z.ans, 'good'); }, 450); } }); }})); });
-  card = h('div', {class:'cloze'}, h('small', {class:'clt', text:'Complétez la phrase de votre livre'}), line, h('div', {class:'clopts'}, bs), res); return card;
+    if (ok) { var stf = h('div', {class:'clstar'}, ic('i-star', ''), h('b', {text:'+1'})); S.stars += 1; save(); try { $('wallet2').lastChild.textContent = S.stars; $('wallet3').lastChild.textContent = S.stars; } catch (e) {} var r = this.getBoundingClientRect(); typeIn(w, 'good', function(){ card.classList.add('okfx', 'ok'); card.appendChild(stf); setTimeout(function(){ stf.remove(); }, 1800); res.textContent = 'Bien lu ! +1 étoile'; tone(988, 0.15, 0.08, 'triangle'); tone(1319, 0.25, 0.07, 'triangle', 0.1); burst(r.left + r.width / 2, r.top, '#ffd66e', 14, 260, 3); }); }
+    else { typeIn(w, 'bad', function(){ card.classList.add('kofx', 'ko'); tone(180, 0.3, 0.08, 'sawtooth'); vib([30, 30]); setTimeout(function(){ res.textContent = 'Oups… ce n’est pas le bon mot.'; eraseOut(function(){ typeIn(z.ans, 'good', function(){ card.classList.remove('ko'); card.classList.add('fixed'); res.textContent = 'C’était « ' + z.ans + ' ».'; tone(660, 0.2, 0.06, 'triangle'); }); }); }, qm ? 100 : 650); }); } }})); });
+  card = h('div', {class:'cloze'}, h('small', {class:'clt', text:'✎ Complétez la phrase de votre livre'}), line, h('div', {class:'clopts'}, bs), res); return card;
 }
 function loadTeaser(run){
   var k = S.book, q;
@@ -3559,7 +3587,7 @@ function introAnim(def, special, insp){
     t2 = setTimeout(function(){ phase2(1); }, 1450 + items.length * 90);
   });
 }
-function cleanFx(){ G.sand = []; G.evl = []; G.fogEv = {}; G.vineEv = {}; try { evlWipe(); } catch (e) {} lastMoveFx(false); if (typeof boostReset === 'function') boostReset(); $('game').classList.remove('gameover'); $('game').classList.remove('slowmo'); musicAmb('home'); ROWS = 8;  G.finMul = 1; bossClear(); if (typeof COMBOEL !== 'undefined' && COMBOEL) COMBOEL.className = 'combochip'; clearTimeout(G.comboT); Array.prototype.forEach.call(document.querySelectorAll('.fmul,.finov,.combochip.on,.cheer,.qpop,.evb,.evclip'), function(e){ if (e.classList.contains('combochip')) e.className = 'combochip'; else e.remove(); }); $('moves').style.visibility = ''; G.holdTxt = null; G.cheerUntil = 0; var tb = $('teaserText') && $('teaserText').parentNode; if (tb) tb.classList.remove('spot', 'hit', 'pulse'); board.classList.remove('grand', 'hot'); }
+function cleanFx(){ G.sand = []; G.evl = []; G.fogEv = {}; G.vineEv = {}; try { evlWipe(); } catch (e) {} lastMoveFx(false); if (typeof boostReset === 'function') boostReset(); $('game').classList.remove('gameover'); $('game').classList.remove('dense'); $('game').classList.remove('slowmo'); musicAmb('home'); ROWS = 8;  G.finMul = 1; bossClear(); if (typeof COMBOEL !== 'undefined' && COMBOEL) COMBOEL.className = 'combochip'; clearTimeout(G.comboT); Array.prototype.forEach.call(document.querySelectorAll('.fmul,.finov,.combochip.on,.cheer,.qpop,.evb,.evclip'), function(e){ if (e.classList.contains('combochip')) e.className = 'combochip'; else e.remove(); }); $('moves').style.visibility = ''; G.holdTxt = null; G.cheerUntil = 0; var tb = $('teaserText') && $('teaserText').parentNode; if (tb) tb.classList.remove('spot', 'hit', 'pulse'); board.classList.remove('grand', 'hot'); }
 
 /* ---------- reprise de la partie en cours ---------- */
 function saveRun(){
@@ -4642,8 +4670,8 @@ async function win(run){
   function again(){ closeModal(); G.retry = 0; startLevel(false, null, lvN); }
   var canAgain = mapLvl, keepEx = extra.filter(function(e){ return e.classList.contains('unlock') || e.classList.contains('keep'); }).sort(function(a, b){ return (b.classList.contains('chest') ? 1 : 0) - (a.classList.contains('chest') ? 1 : 0); }), moreEx = extra.filter(function(e){ return keepEx.indexOf(e) < 0; });
   openModal([h('button', {class:'btn back top', onclick:leave, text:'← Retour'}), G.duel ? avEl(G.duel.w, true) : null, rate, G.duel ? h('h2', {text:G.duel.w.nm + ' s’incline'}) : null, G.duel ? h('p', {class:'dquote', text:'« ' + G.duel.w.lose + ' »'}) : null, G.duel ? null : h('h2', {text: G.boss && mapLvl ? 'Boss vaincu !' : daily ? (G.duel ? 'Duel gagné !' : 'Défi relevé') : sp ? 'Livre débloqué' : replay ? 'Niveau ' + lvN + ' rejoué' : 'Niveau réussi'}), G.boss && mapLvl ? h('div', {class:'bossline', text:G.boss.em + ' ' + G.boss.nm + ' · ' + G.boss.die}) : null, scoreLn, hint,
-    keepEx,
     clozeCard(),
+    keepEx,
     sp ? h('button', {class:'btn', onclick:function(){ leave(); openReader(sp); }, text:'Lire « ' + book(sp).t + ' »'}) : null,
     replay ? h('button', {class:'btn', onclick:again, text: rating === 3 ? 'Rejouer le niveau ' + lvN : 'Rejouer pour viser plus haut'}) : h('button', {class:'btn' + (sp ? ' ghost' : ''), onclick:function(){ closeModal(); startLevel(false); }, text:'Jouer le niveau ' + S.level}),
     canAgain && !replay ? h('button', {class:'btn ghost', onclick:again, text: rating === 3 ? 'Rejouer ce niveau' : 'Rejouer pour viser le parfait'}) : null,
@@ -4768,7 +4796,7 @@ function chestEl(perfect){
     else if (r < (perfect ? 0.8 : 0.7)) { var bk = Object.keys(BOOST), bkk = bk[Math.floor(Math.random() * bk.length)]; bo()[bkk] = Math.min(9, (bo()[bkk] || 0) + 1); mm = [h('b', {text:'+1 ' + BOOST[bkk].em + ' ' + BOOST[bkk].nm}), h('small', {text:'ajouté à votre sac d’objets'})]; (function(el, k){ setTimeout(function(){ bagFlyFrom([{el:el, em:BOOST[k].em, col:BOOST[k].col}]); }, 900); })(mm[0], bkk); }
     else { S.stars += 1; mm = [h('b', {text:'+1 étoile'}), h('small', {text:'ajoutée à la maison'})]; }
     save(); clear(msg); add(msg, mm); sndWin(); tone(1047, 0.3, 0.07, 'triangle', 0.1); vib([20, 30, 60]); if (!calm()) confetti();
-  }}, h('span', {class:'cico', text:'🎁'}), h('b', {text:'Cadeau de fin de niveau'}), h('small', {text:'Touchez pour l’ouvrir'}), h('span', {class:'chand', text:'👆'}));
+  }}, h('span', {class:'cico', text:'🎁'}), h('span', {class:'cht'}, h('b', {text:'Cadeau de fin de niveau'}), h('small', {text:'Touchez pour l’ouvrir'})), h('span', {class:'chand', text:'👆'}));
   add(box, [btn, msg]); return box;
 }
 var AMBSFX = {
@@ -4864,6 +4892,7 @@ function evWarn(){
     else if (!wl && G.boss && G.phase === 2 && G.bossMax && !G.bossOut) { var thr3 = G.bossThr || 0, pf3 = (G.bossRem - thr3) / Math.max(1, G.bossMax - thr3); bars.push([pf3 <= 0.5 ? 'wild soon' : 'wild', pf3 <= 0.5 ? '🔥 Phase 3 · fureur imminente !' : '🔥 Phase 3 · fureur à 1/3 de vie']); }
     else if (wl) bars.push(['wild live', '🌪 Tornade · en cours']);
   }
+  try { var dn = !!(bars.length || G.boss), gm0 = $('game'); if (gm0 && G.open && gm0.classList.contains('dense') !== dn) { gm0.classList.toggle('dense', dn); if (G.g) layoutBoard(); } } catch (e) {}
   [el, el2].forEach(function(b, i){ var o = bars[i]; if (!o) { b.hidden = true; return; } b.hidden = false; b.className = 'evwarn' + (o[0] ? ' ' + o[0] : ''); b.textContent = o[1]; });
 }
 
@@ -4921,6 +4950,7 @@ function readMoment(z, k, rd, daily){
     var au = h('div', {class:'qau'}, h('i'), h('b', {text:z.src || ''}), h('i')); au.style.animationDelay = end + 's';
     var btn = h('button', {class:'btn', onclick:function(){ ov.classList.add('out'); setTimeout(function(){ ov.remove(); res(); }, 260); }, text:'Continuer'}); btn.style.animationDelay = (end + 0.35) + 's';
     var ov = h('div', {class:'rdm'}, h('div', {class:'rdc qcard'}, h('span', {class:'qring'}), h('small', {text:lab}), h('span', {class:'qm', text:'“'}), qt, au, btn));
+    var skip = h('div', {class:'qskip', text:'Touchez pour accélérer'}); ov.firstChild.appendChild(skip); var fast = false; ov.addEventListener('pointerdown', function(e){ if (fast || e.target === btn) return; fast = true; skip.remove(); try { ov.getAnimations({subtree:true}).forEach(function(an){ an.playbackRate = 5; }); } catch (er) {} });
     document.body.appendChild(ov); tone(659, 0.2, 0.05, 'triangle'); tone(880, 0.3, 0.05, 'triangle', 0.12);
     if (!calmQ) words.forEach(function(w, i){ if (i % 3 === 0) setTimeout(function(){ if (ov.parentNode) tone(1100 + (i % 5) * 70, 0.06, 0.015, 'sine'); }, 350 + i * step); });
   });
@@ -5843,7 +5873,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797646218', dpShown = false;
+var BUILD = '1797646803', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
