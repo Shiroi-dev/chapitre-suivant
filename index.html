@@ -1832,6 +1832,27 @@ details.more[open] summary::after{content:" ▴"}
 .stampfx{padding-top:40px !important} .stampfx .stamp{top:6px !important;right:8px !important}
 .btn.playnext{margin-top:6px;box-shadow:0 -10px 12px 2px #00000026,0 6px 16px #0006}
 #modal .rate{padding:8px 10px 12px} #modal .rate .rs{width:42px;height:42px} #modal .btn.back.top{margin-left:-4px;margin-top:-4px}
+
+/* carte de voyage d'escale */
+.gain.voyage{background:linear-gradient(#fbf1d8,#f1e0b4) !important;color:#3b2a1c;border:0 !important;border-radius:16px;padding:0 0 12px !important;overflow:hidden;position:relative;box-shadow:0 0 0 2px #c9a04a,0 6px 16px #0005;text-align:center}
+.voyage::before{content:"";display:block;height:8px;background:repeating-linear-gradient(135deg,#c5462f 0 12px,#fbf1d8 12px 20px,#2f5d8a 20px 32px,#fbf1d8 32px 40px)}
+.voyage .vtop{display:flex;justify-content:space-between;padding:8px 14px 0;font:800 10.5px system-ui;letter-spacing:.14em;text-transform:uppercase;color:#8a6a2a}
+.voyage .vtop b{font-weight:800;color:#8a3a1a}
+.voyage .vcity{padding:4px 12px 2px} .voyage .vcity big{display:block;font:800 30px/1.1 var(--title);color:#3b2a1c} .voyage .vcity small{font:italic 600 14px var(--title);color:#7a5a2a}
+.voyage .vroute{display:flex;align-items:center;gap:8px;margin:6px 16px;font:700 12px system-ui;color:#6a5030} .voyage .vroute i{flex:1;font-style:normal;text-align:center;border-top:2px dotted #b9955a;position:relative;height:0} .voyage .vroute i::before{content:"✈";position:absolute;left:50%;top:-11px;transform:translateX(-50%);background:#f6e8c3;padding:0 4px;font-size:15px}
+.voyage .vev{margin:8px 14px 4px;padding:8px 10px;border-radius:12px;background:#fff7e2;box-shadow:inset 0 0 0 2px #e0b25a;display:flex;flex-direction:column;gap:2px}
+.voyage .vev em{font:800 10px system-ui;letter-spacing:.1em;text-transform:uppercase;color:#b3561a;font-style:normal} .voyage .vev b{font:800 17px var(--title);color:#3b2a1c} .voyage .vev span{font:500 12.5px/1.3 system-ui;color:#5a4528}
+.voyage .vbk{font:800 13px system-ui;margin:8px 0 4px;color:#3b2a1c}
+.voyage .srow{justify-content:center}
+
+/* objets gagnés compacts */
+.gain.bgain{flex-direction:row !important;align-items:center;justify-content:center;gap:8px !important;padding:6px 12px !important}
+.bgain .bgbag{font-size:24px;line-height:1}
+.bgain .bgl{flex-wrap:nowrap;gap:6px}
+.bgain .bgi{display:inline-flex;align-items:center;gap:3px;padding:3px 8px !important;border-radius:11px;font-size:20px !important;line-height:1}
+.bgain .bgi small{font:800 12px system-ui;color:inherit}
+.voyage .vtop{letter-spacing:.06em;font-size:10px}
+.voyage .vtop{white-space:nowrap;font-size:9.5px;letter-spacing:.04em}.voyage .vtop span,.voyage .vtop b{white-space:nowrap}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
@@ -3882,6 +3903,7 @@ var UNLOCK = {x:1, l:3, u:5, e:7, p:9, f:13, z:24, t:27};
 var UNTXT = {x:'Un alignement en L ou en T de six pièces fait naître la Croix : elle vide sa ligne et sa colonne.', l:'Le Libraire tombe désormais en cadeau. Quand il disparaît dans un alignement, il vous offre 2 coups.', u:'La Pluie de cristaux tombe désormais en cadeau. Quand elle disparaît, deux pièces spéciales tombent sur le plateau.', e:'Le Vent tombe désormais en cadeau. Quand il disparaît, les lignes du plateau glissent et de nouveaux alignements se forment.', p:'Six pièces alignées font naître le Prisme : il efface les deux couleurs les plus nombreuses du plateau.', f:'Il tombe désormais en cadeau pendant vos parties : combos géants, niveaux parfaits.', z:'Deux alignements réussis en un seul coup font maintenant naître la foudre.', t:'Un très grand alignement en L ou en T fait maintenant naître un trou noir, bien plus puissant qu’une bombe.'};
 var THEME = {1:'fog', 2:'fog', 3:'fog', 5:'fog', 6:'web', 9:'web', 10:'sand', 11:'tide', 12:'ice', 13:'ice', 14:'web', 15:'fog', 16:'ice', 17:'ice', 18:'web', 19:'tide', 20:'web', 21:'sand', 22:'vine', 23:'sand', 25:'vine', 26:'ice', 28:'fog'};
 var MECH = {ice:'ice', fog:'fog', web:'web', sand:'fog', tide:'ice', vine:'web'};
+var THEMEX = {ice:['Glace', 'des pièces sont prises dans la glace : cassez-la avec un alignement à côté.'], fog:['Brume', 'des cases sont cachées : alignez à côté pour les révéler.'], web:['Toiles', 'des toiles bloquent des pièces : déchirez-les en alignant à côté.'], sand:['Sable', 'des cases disparaissent sous le sable : dégagez-les.'], vine:['Lianes', 'des lianes enserrent des pièces : arrachez-les.'], tide:['Marée de sel', 'le sel fige des cases en bas du plateau : libérez-les en alignant à côté.']};
 var THEMETXT = {ice:'Glace · cases gelées', fog:'Brume · cases cachées', web:'Toiles · à déchirer', sand:'Sable · cases cachées', vine:'Lianes · à arracher', tide:'Sel · cases figées'};
 function stopIdx(n){ return stopIdxLocal((n - 1) % PER); }
 function themeOf(n){ return MECH[THEME[stopIdx(n)]] || null; }
@@ -4898,7 +4920,14 @@ async function win(run){
   if (daily && !G.duel) { var rq = QUOTES[todayQuote()]; await readMoment({text:rq[0], src:rq[1]}, null, null, true); if (!G.open || G.run !== run) return; } else if (z && z.text && !sp) { await readMoment(z, k, G.rdNow, daily); if (!G.open || G.run !== run) return; }
   var gain = h('div', {class:'gain'}, lines), extra = [];
   if (daily) { var q = QUOTES[todayQuote()]; extra.push(h('div', {class:'gain keep dq'}, h('span', {class:'dqt', text: dRep ? 'Votre citation du jour' : '★ Nouvelle citation · ajoutée à votre carnet'}), h('blockquote', {text:'« ' + q[0] + ' »'}), h('small', {text:q[1]}), dRep ? null : h('span', {class:'dqs'}, ic('i-star', ''), ' +' + [0, 2, 2, 3, 4][writerOfDay().tier] + ' étoiles gagnées'), h('button', {class:'btn ghost small', onclick:function(){ leave(); openCarnet(); }, text:'Ouvrir mon carnet · ' + S.quotes.length + ' citations'}))); }
-  if (stopNow) extra.push(h('div', {class:'gain keep stampfx'}, h('span', {class:'stamp', text:stopNow.n}), h('small', {text:'Nouvelle escale · ' + stopNow.n + ', ' + stopNow.c}), THEME[STOPS.indexOf(stopNow)] ? h('div', {class:'pwc env', text:THEMETXT[THEME[STOPS.indexOf(stopNow)]]}) : null, newBooks.length ? h('div', {style:'font-weight:800', text: plural(newBooks.length, 'livre débloqué', 'livres débloqués')}) : null, h('div', {class:'srow', style:'margin-top:2px'}, stopNow.books.map(function(x){ var c = coverEl(book(x), false, true); c.style.width = '74px'; return c; }))));
+  if (stopNow) { var sIx = STOPS.indexOf(stopNow), prevS = sIx > 0 ? STOPS[sIx - 1] : null, thK = THEME[sIx], thX = thK && THEMEX[thK];
+    extra.push(h('div', {class:'gain keep voyage'},
+      h('div', {class:'vtop'}, h('span', {text:'✈ Carte de voyage'}), h('b', {text:'Escale n° ' + (sIx + 1)})),
+      h('div', {class:'vcity'}, h('big', {text:stopNow.n}), h('small', {text:stopNow.c})),
+      prevS ? h('div', {class:'vroute'}, h('span', {text:prevS.n}), h('i', {text:'✈'}), h('span', {text:stopNow.n})) : null,
+      thX ? h('div', {class:'vev'}, h('em', {text:'⚠ Événement d’escale'}), h('b', {text:thX[0]}), h('span', {text:thX[1]})) : null,
+      newBooks.length ? h('div', {class:'vbk', text:plural(newBooks.length, 'livre débloqué à cette escale', 'livres débloqués à cette escale')}) : h('div', {class:'vbk', text:'Livres de cette escale'}),
+      h('div', {class:'srow', style:'margin-top:2px'}, stopNow.books.map(function(x){ var c = coverEl(book(x), false, true); c.style.width = '74px'; return c; })))); }
   unl.forEach(function(q){ extra.unshift(h('div', {class:'gain unlock'}, h('span', {class:'newpw', text:'Nouveau pouvoir'}), h('span', {class:'pwbox'}, powTile(q, 76)), h('span', {class:'pwname', text: ITEMS[q][0]}), h('span', {class:'pwdesc', text: ITEMS[q][1]}))); });
   var bgn = boostGain(!daily && !sp && !G.replay ? (rating >= 3 ? 1 : 0) + (stopNow ? 2 : 0) : (daily && G.duel ? 1 : 0)); if (bgn) extra.push(bgn);
   if (sp) { var sc = coverEl(book(sp), true, true); sc.style.alignSelf = 'center'; sc.classList.add('keep'); extra.push(sc); }
@@ -5396,7 +5425,7 @@ function bagFlyFrom(items){
 }
 function boostGain(n){
   if (!n) return null; var b = bo(), ks = Object.keys(BOOST), got = {}, i, k; for (i = 0; i < n; i++) { k = ks[Math.floor(Math.random() * ks.length)]; b[k] = Math.min(9, (b[k] || 0) + 1); got[k] = (got[k] || 0) + 1; } save();
-  var chips = Object.keys(got).map(function(k){ return h('span', {class:'bgi', style:'--dc:' + BOOST[k].col, text:BOOST[k].em + ' ' + BOOST[k].nm + (got[k] > 1 ? ' ×' + got[k] : '')}); }), box = h('div', {class:'gain keep bgain'}, h('b', {text:'🎒 Objets gagnés'}), h('div', {class:'bgl'}, chips));
+  var chips = Object.keys(got).map(function(k){ return h('span', {class:'bgi', style:'--dc:' + BOOST[k].col, title:BOOST[k].nm, 'aria-label':BOOST[k].nm + (got[k] > 1 ? ' ×' + got[k] : '')}, h('span', {text:BOOST[k].em}), got[k] > 1 ? h('small', {text:'×' + got[k]}) : null); }), box = h('div', {class:'gain keep bgain'}, h('span', {class:'bgbag', text:'🎒'}), h('div', {class:'bgl'}, chips));
   setTimeout(function(){ var its = []; Object.keys(got).forEach(function(k, j){ for (var q = 0; q < got[k]; q++) its.push({el:chips[j], em:BOOST[k].em, col:BOOST[k].col}); }); bagFlyFrom(its); }, 1400);
   return box;
 }
@@ -6127,7 +6156,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797648606', dpShown = false;
+var BUILD = '1797648807', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
