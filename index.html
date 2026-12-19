@@ -1889,6 +1889,44 @@ details.more[open] summary::after{content:" ▴"}
 /* boss : la barre de PV est l'objectif, plus de pastille de but au-dessus */
 #game.bosslv #goals{display:none}
 #game.bosslv #infozone{height:calc(var(--iz,112px) + 51px)}
+
+/* ===== tableau de fin : 3 zones (en-tête · contenu · actions) sur tout l'écran ===== */
+#modal:has(.ehd){padding:max(6px,env(safe-area-inset-top)) 6px max(6px,env(safe-area-inset-bottom)) !important;align-items:stretch !important}
+#modal:has(.ehd):has(.sheet .rate) .sheet{height:100% !important;max-height:100% !important;width:100%;max-width:430px;margin:0 auto;padding:0 !important;gap:0 !important;overflow:hidden !important;border-radius:22px;background:#fbf3df;box-shadow:0 0 0 3px #d9a93c,0 14px 40px #000a}
+.ehd{flex:none;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 12px 10px;background:linear-gradient(#3a2a1b,#241810);border-bottom:3px solid #d9a93c;box-shadow:0 4px 12px #0005;z-index:2}
+.ehd .btn.back.top{position:absolute !important;left:8px;top:8px;margin:0 !important;padding:5px 11px !important;font-size:12.5px !important;width:auto !important;min-height:0 !important}
+.ehd .rate{margin:0 auto !important}
+.ehd h2{color:#fff3d6 !important;font-size:22px !important;margin:0 !important}
+.ehd .scoreln b{font-size:32px !important}
+.ehd .scoreln small,.ehd .dquote{color:#e8c875 !important}
+.ehd .bossline{color:#ffd9c0 !important}
+.ehd p.meta{color:#f3dc9b !important;background:#ffffff14 !important;border-radius:999px;padding:3px 12px !important;font-size:12px}
+.ehd .av{width:48px;height:48px}
+.ebd{flex:1;min-height:0;overflow-y:auto;padding:10px 12px 12px;display:flex;flex-direction:column;gap:9px;-webkit-overflow-scrolling:touch}
+.ebd>*{flex:none}
+.eft{flex:none;display:flex;flex-direction:column;gap:7px;padding:9px 12px max(10px,env(safe-area-inset-bottom));background:linear-gradient(#f3e4bd,#ead6a2);border-top:3px solid #d9a93c;box-shadow:0 -8px 16px #0003;z-index:2}
+.eft .btn{margin:0 !important;width:100%}
+.eft .btn.playnext{padding:14px 12px;font-size:18px;box-shadow:0 4px 0 #14502e,0 8px 14px #0004 !important}
+.eft .erow{display:flex;gap:7px}
+.eft .erow .btn{flex:1 1 0;min-height:0;padding:10px 6px;font-size:13.5px;border-radius:14px}
+/* cadeau : une ligne, pas tout l'écran */
+.ebd .gain.chest:not(.open){animation:none !important;box-shadow:0 0 0 2px #e0a21c,0 0 14px 2px #ffd66e99;border-radius:16px}
+.ebd .gain.chest:not(.open) .chestbtn{flex-direction:row;align-items:center;text-align:left;gap:12px;padding:9px 14px}
+.ebd .chestbtn .cico{font-size:38px;animation:chand 1.2s ease-in-out infinite}
+.ebd .chestbtn .cht{align-items:flex-start;flex:1}
+.ebd .chestbtn b{font-size:17px}
+.ebd .chestbtn .chand{font-size:24px;margin:0}
+.ebd .gain.chest.open{border-radius:16px}
+/* défi du jour : une ligne */
+.ebd .dnudge{flex-direction:row !important;flex-wrap:nowrap;text-align:left;padding:8px 10px !important;gap:8px;border-radius:14px}
+.ebd .dnudge .av{width:38px;height:38px;flex:none;font-size:14px}
+.ebd .dnudge b{font-size:14px}.ebd .dnudge small{font-size:12px}
+.ebd .dnudge .btn.small{width:auto !important;flex:none;padding:8px 12px;font-size:13px}
+.ebd .more{margin-top:2px}
+
+.ebd .dnudge>div{min-width:0}.ebd .dnudge small{display:block;color:#ffd9c8}
+.ebd .gain.unlock{display:grid !important;grid-template-columns:62px 1fr;grid-template-areas:"t t" "b n" "b d";column-gap:12px;row-gap:1px;text-align:left;align-items:center;padding:8px 12px !important}
+.ebd .unlock .newpw{grid-area:t;text-align:left}.ebd .unlock .pwbox{grid-area:b;margin:0;zoom:.8}.ebd .unlock .pwname{grid-area:n;font-size:18px}.ebd .unlock .pwdesc{grid-area:d;font-size:13px}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
@@ -4388,9 +4426,9 @@ async function bossTurn(run){
 async function bossExplode(run){
   var b = G.boss, alive = function(){ return G.open && G.run === run; }, bw = $('boardWrap'); G.bossOut = true; G.bossKill = false; G.sealZ = []; drawSeal(); bossClear(); G.bossOut = true;
   /* 1. coup de grâce : le joueur porte le dernier coup */
-  var ov = h('div', {class:'cgrace'}, h('small', {text:b.nm + ' vacille…'}), h('button', {class:'cgbtn', text:'⚔ COUP DE GRÂCE'}), h('small', {class:'cgh', text:'Touchez pour frapper'}));
+  var ov = h('div', {class:'cgrace'}, h('small', {text:b.nm + ' vacille…'}), h('button', {class:'cgbtn', text:'⚔ COUP DE GRÂCE'}), h('small', {class:'cgh', text:''}));
   bw.appendChild(ov); tone(110, 0.6, 0.1, 'sawtooth'); vib([30, 60, 30]);
-  await new Promise(function(res){ var dn = false; function go(){ if (dn) return; dn = true; res(); } ov.addEventListener('pointerdown', function(e){ e.preventDefault(); e.stopPropagation(); go(); }); setTimeout(go, 6000); });
+  await new Promise(function(res){ var dn = false; function go(){ if (dn) return; dn = true; res(); } ov.addEventListener('pointerdown', function(e){ e.preventDefault(); e.stopPropagation(); go(); }); setTimeout(go, calm() ? 700 : 1700); });
   ov.remove(); if (!alive()) return false;
   /* 2. ralenti : le boss se brise */
   var gm = $('game'), bm = $('bossbar') && $('bossbar').querySelector('.bm'), bp = bossPt(); if (!calm()) gm.classList.add('slowmo'); if (bm) bm.classList.add('shatter');
@@ -4665,7 +4703,7 @@ async function showClearOne(res, depth, quick, cont){
   if (depth >= 5 && !G.qShown && !calm()) { G.qShown = true; var bk0 = S.book && book(S.book), qq = (bk0 && G.sents && G.sents.length) ? [G.sents[Math.floor(Math.random() * G.sents.length)], bk0.t] : QUOTES[Math.floor(Math.random() * QUOTES.length)]; var qe = h('div', {class:'qpop'}, h('i', {text:'« ' + qq[0] + ' »'}), h('small', {text:qq[1]})); var gm0 = $('game'), tz0 = document.querySelector('.teaser'), gr0 = gm0.getBoundingClientRect(), tr0 = tz0 && tz0.offsetHeight ? tz0.getBoundingClientRect() : null, qd = Math.max(5500, Math.min(10000, qq[0].split(/\s+/).length * 480 + 2500)); qe.style.cssText = 'position:absolute;z-index:45;left:' + (tr0 ? tr0.left - gr0.left : 10) + 'px;width:' + (tr0 ? tr0.width : gr0.width - 20) + 'px;top:' + (tr0 ? tr0.top - gr0.top : 150) + 'px;min-height:' + (tr0 ? tr0.height : 70) + 'px;bottom:auto;right:auto;animation-duration:' + qd + 'ms;display:flex;flex-direction:column;justify-content:center'; gm0.appendChild(qe); setTimeout(function(){ qe.remove(); }, qd + 100); }
   while (G.bonus < MAXBONUS && G.pts >= STEPS[G.bonus + 1]) { G.bonus++; litStar(G.bonus); }
   revealTeaser(); renderHud();
-  await sleep((quick ? 90 : 140) + (special ? 40 : 0) + (G.fxWait || 0)); G.fxWait = 0;
+  await sleep(G.finFast ? 30 : (quick ? 90 : 140) + (special ? 40 : 0) + (G.fxWait || 0)); G.fxWait = 0;
   res.cleared.forEach(function(o){ if (o.id > 0 && G.els[o.id]) { G.els[o.id].remove(); delete G.els[o.id]; } });
 }
 function goalsMet(){ return G.def.goals.every(function(x){ return G.left[x.t] <= 0; }) && (!G.def.obs || obsLeft() === 0); }
@@ -4676,7 +4714,7 @@ async function cascade(res, run, quick){
   var depth = 0;
   while (res) {
     depth++; comboNote(depth); res.effects.forEach(function(f){ if (HV[f.k]) vib(HV[f.k]); }); if (G.tele) bossCount(res.cleared); if (G.duel) duelHit(res.cleared.length, depth); await wFrames(res); if (!G.open) return; await showClear(res, depth, quick);
-    collapse(G.g, G.rng, G.def.K, depth >= 4 ? 0 : (G.dry >= 2 ? LUCK_HI : LUCK), depth >= 7 ? 'calm' : (depth >= 4 ? false : undefined)); syncBoard(true); await sleep(quick ? 210 : 260);
+    collapse(G.g, G.rng, G.def.K, depth >= 4 ? 0 : (G.dry >= 2 ? LUCK_HI : LUCK), depth >= 7 ? 'calm' : (depth >= 4 ? false : undefined)); syncBoard(true); await sleep(G.finFast ? 50 : quick ? 210 : 260);
     if (!G.open || G.run !== run) return false;
     if (G.post.length && !(await postFx(run))) return false;
     var ak = []; for (var ay = 0; ay < ROWS; ay++) for (var ax = 0; ax < COLS; ax++) { var ac = G.g[ay][ax]; if (ac && ac.armed) { ac.armed = false; ac.go = 1; ak.push(ay * COLS + ax); } }
@@ -4715,17 +4753,24 @@ async function finale(run){ lastMoveFx(false);
   var host = $('game'), calmM = calm(), total = G.moves, ov = fOverlay(), alive = function(){ return G.open && G.run === run; };
   vib([40, 60, 40, 60, 80]); G.fin = true; await evClear(calmM); if (!alive()) return;
   if (G.boss) bossDie();
-  /* 1. victoire : un grand badge */
-  if (!calmM) {
+  /* tap = accélère le bouquet */
+  if (G._ft) host.removeEventListener('pointerdown', G._ft, true); G.finFast = false; var fastTap = G._ft = function(){ G.finFast = true; }; host.addEventListener('pointerdown', fastTap, true);
+  var fsl = function(ms){ return sleep(G.finFast ? Math.min(ms, 40) : ms); };
+  var certDone = false;
+  /* le certificat arrive à la fin, avec la phrase révélée, quand toutes les étoiles sont gagnées */
+  async function showCert(){
+    if (certDone || calmM) { certDone = true; return true; } certDone = true;
     var badge = h('div', {class:'vbadge cert'}); badge.innerHTML = certSVG(); ov.appendChild(badge);
     if (badge.animate) { badge.animate([{transform:'scale(0) rotate(-40deg)', opacity:0}, {transform:'scale(1.12) rotate(3deg)', opacity:1, offset:.5}, {transform:'scale(1) rotate(0)', opacity:1}], {duration:650, easing:'cubic-bezier(.3,1.4,.5,1)', fill:'forwards'}); }
     [523, 659, 784, 1047].forEach(function(f, i){ tone(f, 0.28, 0.09, 'triangle', i * 0.1); });
     ringFx(board.offsetLeft + board.offsetWidth / 2, board.offsetTop + board.offsetHeight * 0.4, '#ffe9a0', 420); wave();
     sparkle($('goals'), 14, ['#ffd66e', '#ffffff']); shake(8);
-    await sleep(1800); if (!alive()) { ov.remove(); return false; }
+    await fsl(1800); if (!alive()) return false;
     if (badge.animate) badge.animate([{transform:'scale(1)', opacity:1}, {transform:'scale(1.6)', opacity:0}], {duration:380, fill:'forwards'});
+    await fsl(260); return alive();
   }
-  if (total <= 0) { await sleep(calmM ? 0 : 250); ov.remove(); return true; }
+  function endFin(){ host.removeEventListener('pointerdown', fastTap, true); G.finFast = false; }
+  if (total <= 0) { if (!(await showCert())) { endFin(); ov.remove(); return false; } endFin(); ov.remove(); return true; }
   /* 2. les coups restants s'envolent du compteur et deviennent des pièces spéciales */
   var tx0 = 0, ty0 = 0, mv = $('moves'), hr = host.getBoundingClientRect(), mr = mv.getBoundingClientRect(), br = board.getBoundingClientRect(), cl = null, cx = br.left - hr.left + br.width / 2, cy = br.top - hr.top + br.height * 0.40;
   var pool = ['h', 'v', 'b'].concat(total >= 6 ? ['c'] : [], openGifts().filter(function(q){ return q === 'f' || q === 't' || q === 'z'; }), ['x', 'p'].filter(itemOn)), keys = [], tries = 0, fast = total > 10, k = 0, nmax = Math.min(18, total);
@@ -4765,7 +4810,7 @@ async function finale(run){ lastMoveFx(false);
   }
   function shoot(r, c, idx, kind, taken){
     return new Promise(function(done){
-      var dur = Math.max(210, 320 - idx * 12);
+      var dur = G.finFast ? 50 : Math.max(210, 320 - idx * 12);
       if (cl && cl.animate) {
         var t = fPos(host, r, c), orb = h('div', {class:'orb'}); orb.style.left = (ox - 11) + 'px'; orb.style.top = (oy - 11) + 'px'; ov.appendChild(orb);
         var dx = t[0] - ox, dy = t[1] - oy, side = (idx % 2 ? 1 : -1) * 50;
@@ -4780,23 +4825,23 @@ async function finale(run){ lastMoveFx(false);
   /* plus il reste de coups, plus le bouquet est riche : des salves de 1 à 4 missiles, sur un temps qui grandit un peu avec les coups */
   var vol = total <= 6 ? 1 : total <= 11 ? 2 : total <= 17 ? 3 : 4, tBud = Math.min(6400, 1600 + total * 200);
   G.noChain = true;
-  while (G.moves > 1 && k < nmax - 1 && (calmM || Date.now() - tFin < tBud)) {
+  while (G.moves > 1 && k < nmax - 1 && !G.finFast && (calmM || Date.now() - tFin < tBud)) {
     var sz = Math.min(vol, G.moves - 1, nmax - 1 - k), landed = [], taken = [], shots = [];
     for (var vi = 0; vi < sz; vi++) {
       (function(vi){
         var r0 = Math.floor(Math.random() * ROWS), c0 = Math.floor(Math.random() * COLS), kind0 = pool[Math.floor(Math.random() * pool.length)], idx0 = k++;
         G.moves--; if (cl) cl.lastChild.textContent = G.moves; else $('moves').lastChild.textContent = G.moves;
-        shots.push(sleep(calmM ? 0 : vi * 110).then(function(){ return shoot(r0, c0, idx0, kind0, taken); }).then(function(cell){ if (cell) { taken.push(cell); landed.push(cell); } }));
+        shots.push(sleep(calmM || G.finFast ? 0 : vi * 110).then(function(){ return shoot(r0, c0, idx0, kind0, taken); }).then(function(cell){ if (cell) { taken.push(cell); landed.push(cell); } }));
       })(vi);
     }
     await Promise.all(shots); if (!alive()) { G.noChain = false; mv.style.visibility = ''; ov.remove(); mul.remove(); return false; }
     detonate(landed);
     await chain; if (!alive()) { G.noChain = false; mv.style.visibility = ''; ov.remove(); mul.remove(); return false; }
-    await sleep(calmM ? 0 : 140);
+    await fsl(calmM ? 0 : 140);
   }
   G.noChain = false;
   if (G.moves > 1) { var rest = G.moves - 1; G.moves = 1; if (cl) cl.lastChild.textContent = 1; ptsPop(board.offsetWidth / 2, board.offsetHeight / 2, rest * 400, true); G.pts += rest * 400; }
-  await sleep(calmM ? 0 : 200); await chain; if (!alive()) { mv.style.visibility = ''; ov.remove(); mul.remove(); return false; }
+  await fsl(calmM ? 0 : 200); await chain; if (!alive()) { mv.style.visibility = ''; ov.remove(); mul.remove(); return false; }
   /* 3. le dernier coup : la grande boule bleue, puis tout le plateau explose du centre vers les bords */
   G.moves = 0; if (cl) cl.lastChild.textContent = 0; else $('moves').lastChild.textContent = 0;
   var ccx = br.left - hr.left + br.width / 2, ccy = br.top - hr.top + br.height / 2;
@@ -4806,7 +4851,7 @@ async function finale(run){ lastMoveFx(false);
     tone(150, 0.5, 0.1, 'sawtooth'); tone(300, 0.5, 0.08, 'sine', 0.1); vib([30, 40, 30]);
     big.animate([{transform:'translate(0,0) scale(.8)'}, {transform:'translate(' + (ccx - ox) + 'px,' + (ccy - oy) + 'px) scale(1.7)'}], {duration:420, easing:'cubic-bezier(.5,0,.9,.6)', fill:'forwards'});
     for (var tr0 = 0; tr0 < 6; tr0++) (function(tr0){ setTimeout(function(){ var q0 = [ox + (ccx - ox) * tr0 / 6, oy + (ccy - oy) * tr0 / 6]; burst(q0[0] + hr.left, q0[1] + hr.top, '#9fd8ff', 4, 120, 2); }, tr0 * 65); })(tr0);
-    await sleep(420); if (!alive()) { ov.remove(); mul.remove(); return false; }
+    await fsl(420); if (!alive()) { ov.remove(); mul.remove(); return false; }
     var ip = cellXY(Math.floor((ROWS - 1) / 2), Math.floor((COLS - 1) / 2)); ringFx(ip[0], ip[1], '#ffffff', 420); burst(ip[0], ip[1], '#bfe6ff', 16, 380, 2);
     big.remove();
   }
@@ -4821,9 +4866,10 @@ async function finale(run){ lastMoveFx(false);
     rr.effects.push({k:'all', st: 0});
     G.noChain = true; try { ok = await cascade(rr, run, true); } finally { G.noChain = false; }
   }
+  if (ok && alive()) { mul.classList.add('fade'); ok = await showCert(); }
   tzBox.classList.remove('spot', 'hit');
-  if (ok && !calmM) { var fq = cellXY(Math.floor(ROWS / 2), Math.floor(COLS / 2)); ringFx(fq[0], fq[1], '#ffe9a0', 300); burst(fq[0], fq[1], '#ffd66e', 14, 300, 2); tone(880, 0.2, 0.06, 'triangle'); tone(1175, 0.25, 0.05, 'triangle', 0.1); await sleep(380); }
-  var fin = ok && alive(); G.finMul = 1; mul.classList.add('fade'); setTimeout(function(){ mul.remove(); }, 320); ov.remove(); mv.style.visibility = ''; board.classList.remove('grand');
+  if (ok && !calmM) { var fq = cellXY(Math.floor(ROWS / 2), Math.floor(COLS / 2)); ringFx(fq[0], fq[1], '#ffe9a0', 300); burst(fq[0], fq[1], '#ffd66e', 14, 300, 2); tone(880, 0.2, 0.06, 'triangle'); tone(1175, 0.25, 0.05, 'triangle', 0.1); await fsl(380); }
+  endFin(); var fin = ok && alive(); G.finMul = 1; mul.classList.add('fade'); setTimeout(function(){ mul.remove(); }, 320); ov.remove(); mv.style.visibility = ''; board.classList.remove('grand');
   return fin;
 }
 function immWhy(r, c){ var q = G.g[r] && G.g[r][c]; if (!q) return null; if (sealedAt(r, c)) return ['Zone scellée', 'jouez ailleurs']; if (webAt(r, c)) return ['Prise dans la toile', 'alignez-la depuis les cases voisines']; if (q.x) return ['Case fixe', 'cette pièce ne bouge pas']; if (q.lock) return ['Pièce verrouillée', 'cassez-la avec un alignement voisin']; return null; }
@@ -4982,19 +5028,19 @@ async function win(run){
   function again(){ closeModal(); G.retry = 0; startLevel(false, null, lvN); }
   var canAgain = mapLvl, keepEx = extra.filter(function(e){ return e.classList.contains('unlock') || e.classList.contains('keep'); }).sort(function(a, b){ return (b.classList.contains('chest') ? 1 : 0) - (a.classList.contains('chest') ? 1 : 0); }), moreEx = extra.filter(function(e){ return keepEx.indexOf(e) < 0; });
   G.clozeNext = (k && !sp && !G.duel) ? function(){ leave(); openReader(k); } : null;
-  openModal([h('button', {class:'btn back top', onclick:leave, text:'← Retour'}), G.duel ? avEl(G.duel.w, true) : null, rate, G.duel ? h('h2', {text:G.duel.w.nm + ' s’incline'}) : null, G.duel ? h('p', {class:'dquote', text:'« ' + G.duel.w.lose + ' »'}) : null, G.duel ? null : h('h2', {text: G.boss && mapLvl ? 'Boss vaincu !' : daily ? (G.duel ? 'Duel gagné !' : 'Défi relevé') : sp ? 'Livre débloqué' : replay ? 'Niveau ' + lvN + ' rejoué' : 'Niveau réussi'}), G.boss && mapLvl ? h('div', {class:'bossline', text:G.boss.em + ' ' + G.boss.nm + ' · ' + G.boss.die}) : null, scoreLn, hint,
-    clozeCard(),
-    keepEx,
-    sp ? h('button', {class:'btn', onclick:function(){ leave(); openReader(sp); }, text:'Lire « ' + book(sp).t + ' »'}) : null,
-    replay ? h('button', {class:'btn', onclick:again, text: rating === 3 ? 'Rejouer le niveau ' + lvN : 'Rejouer pour viser plus haut'}) : h('button', {class:'btn playnext' + (sp ? ' ghost' : ''), onclick:function(){ closeModal(); startLevel(false); }, text:'Jouer le niveau ' + S.level}),
-    canAgain && !replay ? h('button', {class:'btn ghost', onclick:again, text: rating === 3 ? 'Rejouer ce niveau' : 'Rejouer pour viser le parfait'}) : null,
-    replay && lvN + 1 < S.level ? h('button', {class:'btn playnext', onclick:function(){ closeModal(); G.retry = 0; startLevel(false, null, lvN + 1); }, text:'Niveau suivant · ' + (lvN + 1)}) : null,
-    replay ? h('button', {class:'btn ghost', onclick:function(){ closeModal(); G.retry = 0; startLevel(false); }, text:'Reprendre au niveau en cours · ' + S.level}) : null,
-    replay && k && !sp ? h('button', {class:'btn ghost', onclick:function(){ leave(); openReader(k); }, text:'Continuer la lecture →'}) : null,
-    sp || replay || (k && G.cloze) ? null : h('button', {class:'btn ghost', onclick:function(){ leave(); if (k) openReader(k); else goTab('lib'); }, text: k ? 'Lire la suite' : 'Choisir un livre'}),
-    h('button', {class:'btn back', onclick:leave, text:'← Retour'}),
-    h('button', {class:'link', style:'color:var(--muted)', onclick:function(){ leave(); goTab('map'); }, text: stopNow ? 'Voir l’escale et ses livres' : 'Voir la carte du voyage'}),
-    h('details', {class:'more'}, h('summary', null, 'Détail des gains · ', stN(total)), h('p', null, 'Vos étoiles : ', stN(S.stars)), gain, moreEx)]);
+  var nextRp = replay && lvN + 1 < S.level, secs = [];
+  var prim = sp ? h('button', {class:'btn playnext', onclick:function(){ leave(); openReader(sp); }, text:'Lire « ' + book(sp).t + ' »'})
+    : replay ? (nextRp ? h('button', {class:'btn playnext', onclick:function(){ closeModal(); G.retry = 0; startLevel(false, null, lvN + 1); }, text:'Niveau suivant · ' + (lvN + 1)}) : h('button', {class:'btn playnext', onclick:function(){ closeModal(); G.retry = 0; startLevel(false); }, text:'Jouer le niveau ' + S.level}))
+    : h('button', {class:'btn playnext', onclick:function(){ closeModal(); startLevel(false); }, text:'Jouer le niveau ' + S.level});
+  if (canAgain) secs.push(h('button', {class:'btn ghost', onclick:again, text: rating === 3 ? '↻ Rejouer' : '↻ Viser le parfait'}));
+  if (replay && nextRp) secs.push(h('button', {class:'btn ghost', onclick:function(){ closeModal(); G.retry = 0; startLevel(false); }, text:'Niveau en cours · ' + S.level}));
+  if (replay && k && !sp) secs.push(h('button', {class:'btn ghost', onclick:function(){ leave(); openReader(k); }, text:'Continuer la lecture →'}));
+  if (!(sp || replay || (k && G.cloze))) secs.push(h('button', {class:'btn ghost', onclick:function(){ leave(); if (k) openReader(k); else goTab('lib'); }, text: k ? '📖 Lire la suite' : '📚 Choisir un livre'}));
+  if (sp) secs.push(h('button', {class:'btn ghost', onclick:function(){ closeModal(); startLevel(false); }, text:'Jouer le niveau ' + S.level}));
+  openModal([
+    h('div', {class:'ehd'}, h('button', {class:'btn back top', onclick:leave, text:'← Retour'}), G.duel ? avEl(G.duel.w, true) : null, rate, G.duel ? h('h2', {text:G.duel.w.nm + ' s’incline'}) : null, G.duel ? h('p', {class:'dquote', text:'« ' + G.duel.w.lose + ' »'}) : null, G.duel ? null : h('h2', {text: G.boss && mapLvl ? 'Boss vaincu !' : daily ? (G.duel ? 'Duel gagné !' : 'Défi relevé') : sp ? 'Livre débloqué' : replay ? 'Niveau ' + lvN + ' rejoué' : 'Niveau réussi'}), G.boss && mapLvl ? h('div', {class:'bossline', text:G.boss.em + ' ' + G.boss.nm + ' · ' + G.boss.die}) : null, scoreLn, hint,),
+    h('div', {class:'ebd'}, clozeCard(), keepEx, h('button', {class:'link', style:'color:var(--muted)', onclick:function(){ leave(); goTab('map'); }, text: stopNow ? 'Voir l’escale et ses livres' : 'Voir la carte du voyage'}), h('details', {class:'more'}, h('summary', null, 'Détail des gains · ', stN(total)), h('p', null, 'Vos étoiles : ', stN(S.stars)), gain, moreEx)),
+    h('div', {class:'eft'}, prim, secs.length ? h('div', {class:'erow'}, secs) : null)]);
 }
 
 var LOSEL = ['Chaque essai affine votre œil.', 'Le prochain sera le bon.', 'Respirez, regardez le plateau, repartez.', 'Les plus belles lectures se méritent.', 'Un peu plus de patience, et ça tombe.'];
@@ -6197,7 +6243,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797650007', dpShown = false;
+var BUILD = '1797650707', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
