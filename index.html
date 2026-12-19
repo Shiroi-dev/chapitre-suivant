@@ -1753,6 +1753,33 @@ details.more[open] summary::after{content:" ▴"}
 /* brume de boss : voile léger, la couleur reste lisible */
 .fog[class*="st-"]{opacity:.5}
 .fog[class*="st-"].gone{opacity:0}
+/* effets de boss biseautés */
+.bandz{--ch:12px;border-radius:0 !important;clip-path:polygon(var(--ch) 0,calc(100% - var(--ch)) 0,100% var(--ch),100% calc(100% - var(--ch)),calc(100% - var(--ch)) 100%,var(--ch) 100%,0 calc(100% - var(--ch)),0 var(--ch));box-shadow:none !important}
+.bandz::before,.bandz::after{content:"";position:absolute;inset:0;pointer-events:none}
+.bandz::before{padding:3px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.bandz::after{background:linear-gradient(105deg,transparent 35%,#ffffff55 50%,transparent 65%);background-size:260% 100%;animation:bzsweep 1.6s linear infinite;mix-blend-mode:screen}
+@keyframes bzsweep{from{background-position:130% 0}to{background-position:-130% 0}}
+.bandz .bz-t{position:relative;z-index:2;border-radius:0 !important;clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px)}
+.bandz.tele{background:radial-gradient(ellipse at 50% 50%,#ff3a1a40,#ff3a1a14 70%),repeating-linear-gradient(135deg,#ff3a1a2a 0 9px,#ff3a1a0c 9px 18px);animation:bztel2 .9s ease-in-out infinite alternate}
+.bandz.tele::before{background:linear-gradient(135deg,#ffb070,#ff3a1a 40%,#ff7a4a 70%,#ffd0a0)}
+@keyframes bztel2{from{filter:brightness(.9)}to{filter:brightness(1.35) saturate(1.2)}}
+.bandz.tele.parry,.bandz.tele.fire,.bandz.tele.hurt{animation-name:none}
+.bandz.tele.parry{animation:bzparry .7s forwards !important}.bandz.tele.fire{animation:bzfire .65s forwards !important}
+.bandz.seal{background:radial-gradient(ellipse at 50% 50%,#2a1f1499,#14100ccc),repeating-linear-gradient(45deg,#3a2e2288 0 6px,#1a141088 6px 12px)}
+.bandz.seal::before{background:linear-gradient(135deg,#ffe9a0,#c9972e 45%,#ffd66e 80%,#9a7424)}
+.bandz.seal::after{background:linear-gradient(105deg,transparent 40%,#ffd66e55 50%,transparent 60%);background-size:260% 100%;animation-duration:3s}
+/* brume de boss : volutes chanfreinées */
+.fog[class*="st-"]{border-radius:0 !important;clip-path:polygon(22% 0,78% 0,100% 22%,100% 78%,78% 100%,22% 100%,0 78%,0 22%);opacity:.62;background-size:200% 200%;animation:fogdrift 4s ease-in-out infinite alternate;filter:blur(.3px)}
+@keyframes fogdrift{from{background-position:0% 30%;transform:scale(1)}to{background-position:100% 70%;transform:scale(1.05)}}
+.fog.st-gas{background:conic-gradient(from 20deg at 50% 50%,#d2f08a,#6aa82e,#e8ffb0,#4a8a22,#d2f08a) !important}
+.fog.st-smoke{background:conic-gradient(from 60deg at 50% 50%,#9a9aa4,#44444c,#c4c4ce,#34343a,#9a9aa4) !important}
+.fog.st-shadow{background:conic-gradient(from 0deg at 50% 50%,#6a4aa8,#1a1030,#8a6ad0,#0e0820,#6a4aa8) !important;box-shadow:inset 0 0 14px #b98cff88,0 0 12px #7a4ad099}
+.fog.st-ink{clip-path:polygon(22% 0,78% 0,100% 22%,100% 78%,78% 100%,22% 100%,0 78%,0 22%)}
+.fog[class*="st-"]::after{opacity:.9;text-shadow:0 0 8px #fff8}
+.fog[class*="st-"].gone{animation:none;opacity:0;transform:scale(1.5)}
+.fog.st-gas{background:radial-gradient(circle at 28% 30%,#e6ffb0cc 0,transparent 58%),radial-gradient(circle at 72% 72%,#4a8a22cc 0,transparent 60%),#9fd04e !important}
+.fog.st-smoke{background:radial-gradient(circle at 28% 30%,#d8d8e2cc 0,transparent 58%),radial-gradient(circle at 72% 72%,#2c2c32cc 0,transparent 60%),#6a6a74 !important}
+.fog.st-shadow{background:radial-gradient(circle at 28% 30%,#a98ae0cc 0,transparent 58%),radial-gradient(circle at 72% 72%,#0e0820cc 0,transparent 60%),#3a2760 !important}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
@@ -6048,7 +6075,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797647888', dpShown = false;
+var BUILD = '1797648197', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
