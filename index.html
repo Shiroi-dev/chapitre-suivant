@@ -1854,6 +1854,21 @@ details.more[open] summary::after{content:" ▴"}
 .voyage .vtop{letter-spacing:.06em;font-size:10px}
 .voyage .vtop{white-space:nowrap;font-size:9.5px;letter-spacing:.04em}.voyage .vtop span,.voyage .vtop b{white-space:nowrap}
 .beamglow{display:none !important}
+
+/* barre de vie du boss */
+.bossbar{padding:6px 12px 6px 6px !important;gap:10px}
+.bossbar .bn{align-items:center;justify-content:space-between;gap:6px}
+.bossbar .bn b{overflow:hidden;text-overflow:ellipsis}
+.bossbar .bpv{margin-left:auto;font:800 11px/1 system-ui;font-variant-numeric:tabular-nums;color:#ffd9c9;letter-spacing:.03em;flex:none}
+.bossbar .hp{height:15px !important;margin-top:4px !important;border-radius:0 !important;clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 50%,calc(100% - 6px) 100%,6px 100%,0 50%);background:#150a0c !important;box-shadow:none !important;border:0}
+.bossbar .hp i{border-radius:0 !important;background:linear-gradient(#ffb09a,#e8462f 55%,#a82a18) !important}
+.bossbar.ph2 .hp i{background:linear-gradient(#ffd98a,#f0a030 55%,#b86a10) !important}
+.bossbar.ph3 .hp i,.bossbar.rage .hp i{background:linear-gradient(#ff9a9a,#d81f1f 55%,#7a0c0c) !important;animation:bsb .6s ease-in-out infinite alternate}
+.bossbar .hp s.tk{width:4px !important;margin-left:-2px;background:#150a0c !important;box-shadow:-1px 0 0 #ffffff88,1px 0 0 #ffffff88 !important;z-index:3}
+.bossbar .bphs{display:flex;margin-top:2px;font:800 8.5px/1 system-ui;letter-spacing:.08em;text-transform:uppercase;color:#ffffff66}
+.bossbar .bphs span{flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .3s}
+.bossbar:not(.ph2):not(.ph3) .bphs .p1,.bossbar.ph2:not(.ph3) .bphs .p2,.bossbar.ph3 .bphs .p3{color:#ffe9a0;text-shadow:0 0 6px #ffb347}
+.bossbar.ph2 .bphs .p1,.bossbar.ph3 .bphs .p1,.bossbar.ph3 .bphs .p2{color:#ffffff33;text-decoration:line-through}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
@@ -4126,7 +4141,7 @@ function bossSetup(){
   G.bmod = (G.boss && !G.duel && S.diff !== 'doux') ? bmodOf(G.def.n) : null;
   var el = $('bossbar'), b = G.boss; if (!b) { el.hidden = true; el.textContent = ''; return; }
   el.textContent = ''; el.hidden = false; el.className = 'bossbar'; G.bossMax = G.need + (G.def.obs ? obsLeft() : 0); G.bossRem = G.bossMax; G.bossSaid = 0; G.bossLast = G.moves; clearTimeout(G.bossU); bossClear();
-  add(el, [h('div', {class:'bm', text:b.em}), h('div', {class:'bi'}, h('div', {class:'bn'}, h('b', {text:b.nm}), h('small', {class:'bph', text:'Phase 1/3' + (G.bmod ? ' · ' + BMODS[G.bmod][0] : '')})), h('div', {class:'hp'}, h('u'), h('i'), h('s', {class:'tk a'}), h('s', {class:'tk b'})), h('div', {class:'bnext'})), h('div', {class:'bsay', hidden:true})]);
+  add(el, [h('div', {class:'bm', text:b.em}), h('div', {class:'bi'}, h('div', {class:'bn'}, h('b', {text:b.nm}), h('small', {class:'bph', text:'Phase 1/3' + (G.bmod ? ' · ' + BMODS[G.bmod][0] : '')}), h('span', {class:'bpv'})), h('div', {class:'hp'}, h('u'), h('i'), h('s', {class:'tk a'}), h('s', {class:'tk b'})), h('div', {class:'bphs'}, h('span', {class:'p1', text:'I'}), h('span', {class:'p2', text:'II · tornade'}), h('span', {class:'p3', text:'III · rage'})), h('div', {class:'bnext'})), h('div', {class:'bsay', hidden:true})]);
   if (G.bmod === 'veilleur') { var vf = 0, vt = 0; G.fogEv = G.fogEv || {}; while (vf < 7 && vt++ < 200) { var vk = Math.floor(Math.random() * ROWS * COLS); if (!G.fog[vk] && !G.ink[vk]) { G.fog[vk] = 'e'; vf++; } } drawFog(); }
 }
 
@@ -4193,7 +4208,7 @@ function bossRebase(){
 function bossUpdate(){
   var b = G.boss; if (!b || !G.bossMax) return; var rem = 0; G.def.goals.forEach(function(goal){ rem += Math.max(0, G.left[goal.t]); }); if (G.def.obs) rem += obsLeft();
   var el = $('bossbar'), hp = el.querySelector('.hp i'), lag = el.querySelector('.hp u'), nx = el.querySelector('.bnext'); if (!hp) return; if (rem > G.bossMax) G.bossMax = rem; var was = G.bossRem; G.bossRem = rem;
-  var thr = G.bossThr || 0, bf = function(v){ return Math.max(0, 100 * (v - thr) / Math.max(1, G.bossMax - thr)); }; hp.style.width = bf(rem) + '%'; el.classList.toggle('low', rem / G.bossMax < 0.45); if (!G.bossOut && rem <= thr && rem > 0) G.bossKill = true;
+  var thr = G.bossThr || 0, bf = function(v){ return Math.max(0, 100 * (v - thr) / Math.max(1, G.bossMax - thr)); }; hp.style.width = bf(rem) + '%'; var pvE = el.querySelector('.bpv'); if (pvE) pvE.textContent = 'PV ' + Math.max(0, rem - thr) + ' / ' + Math.max(1, G.bossMax - thr); el.classList.toggle('low', rem / G.bossMax < 0.45); if (!G.bossOut && rem <= thr && rem > 0) G.bossKill = true;
   if (rem < was) {
     clearTimeout(G.bossU); G.bossU = setTimeout(function(){ if (lag) lag.style.width = bf(G.bossRem) + '%'; }, 520);
     bossHurt(was - rem);
@@ -4367,6 +4382,9 @@ async function bossExplode(run){
   var keys = [], r, c; for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) if (G.g[r][c]) keys.push(r * COLS + c);
   var res = applyClear(G.g, keys); res.effects.push({k:'all'}); G.fin = false;
   if (!(await cascade(res, run, false))) return false;
+  /* le boss est mort : ses points de vie tombent à 0, il ne reste rien à battre */
+  G.def.goals.forEach(function(gl, gi){ if (G.left[gl.t] > 0) { G.left[gl.t] = 0; try { goalDone(gi); } catch (e) {} } }); if (G.def.obs && G.fog) { /* obstacles de boss : aucun */ }
+  try { renderHud(); bossUpdate && bossUpdate(); } catch (e) {}
   board.classList.remove('evt'); return alive();
 }
 async function bossPhaseShift(run, ph){
@@ -5171,7 +5189,7 @@ function evWarn(){
     else if (!wl && G.boss && G.phase === 2 && G.bossMax && !G.bossOut) { var thr3 = G.bossThr || 0, pf3 = (G.bossRem - thr3) / Math.max(1, G.bossMax - thr3); bars.push([pf3 <= 0.5 ? 'wild soon' : 'wild', pf3 <= 0.5 ? '🔥 Phase 3 · fureur imminente !' : '🔥 Phase 3 · fureur à 1/3 de vie']); }
     else if (wl) bars.push(['wild live', '🌪 Tornade · en cours']);
   }
-  try { var gm0 = $('game'), bossOn = !!(G.boss && G.open), nb = bars.length, used = 27 * nb + (bossOn ? 46 : 0) + 5 * (nb + (bossOn ? 1 : 0)), free = (($('infozone') || {}).clientHeight || 112) - used, tz = free >= 84 ? 'full' : free >= 52 ? 'compact' : 'none'; if (gm0 && gm0.getAttribute('data-tz') !== tz) gm0.setAttribute('data-tz', tz); } catch (e) {}
+  try { var gm0 = $('game'), bossOn = !!(G.boss && G.open), nb = bars.length, used = 27 * nb + (bossOn ? 60 : 0) + 5 * (nb + (bossOn ? 1 : 0)), free = (($('infozone') || {}).clientHeight || 112) - used, tz = free >= 84 ? 'full' : free >= 52 ? 'compact' : 'none'; if (gm0 && gm0.getAttribute('data-tz') !== tz) gm0.setAttribute('data-tz', tz); } catch (e) {}
   [el, el2].forEach(function(b, i){ var o = bars[i]; if (!o) { b.hidden = true; return; } b.hidden = false; b.className = 'evwarn' + (o[0] ? ' ' + o[0] : ''); b.textContent = o[1]; });
 }
 
@@ -6157,7 +6175,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797649181', dpShown = false;
+var BUILD = '1797649452', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
