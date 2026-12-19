@@ -1701,11 +1701,11 @@ details.more[open] summary::after{content:" ▴"}
 @keyframes lfl2{0%,86%{opacity:0}87%{opacity:.3}88%{opacity:.04}89.5%{opacity:.22}92%{opacity:0}100%{opacity:0}}
 #room .rain{stroke:#a9c0e0;stroke-width:.9;stroke-linecap:round;stroke-dasharray:5 12;animation:rainf .5s linear infinite;opacity:.75}
 @keyframes rainf{to{stroke-dashoffset:-17}}
-#room .flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick .7s ease-in-out infinite alternate}
-@keyframes flick{0%{transform:scale(1,1) skewX(0)}50%{transform:scale(.88,1.14) skewX(3deg)}100%{transform:scale(1.08,.9) skewX(-3deg)}}
+#room .flame{transform-box:fill-box;transform-origin:50% 100%;animation:rflick .7s ease-in-out infinite alternate}
+@keyframes rflick{0%{transform:scale(1,1) skewX(0)}50%{transform:scale(.88,1.14) skewX(3deg)}100%{transform:scale(1.08,.9) skewX(-3deg)}}
 #room .fglow{animation:fglow 1.4s ease-in-out infinite alternate}@keyframes fglow{from{opacity:.55}to{opacity:1}}
 #room .spark{opacity:0;animation:sprk 1.8s ease-out infinite}@keyframes sprk{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx,4px),-34px);opacity:0}}
-#room .lglow{opacity:.5;animation:lgl 2.4s ease-in-out infinite alternate}@keyframes lgl{to{opacity:.85}}
+#room .lglow{opacity:.5;animation:rlgl 2.4s ease-in-out infinite alternate}@keyframes rlgl{to{opacity:.85}}
 #room.night .lglow{opacity:.8}
 #room .bub{opacity:0;animation:bubr 5s ease-in infinite}@keyframes bubr{0%{transform:translateY(0);opacity:0}15%{opacity:.85}100%{transform:translateY(-46px);opacity:0}}
 #room .caus{opacity:.07;animation:caus 4s ease-in-out infinite alternate}@keyframes caus{to{opacity:.2;transform:translateX(7px)}}
@@ -1853,6 +1853,7 @@ details.more[open] summary::after{content:" ▴"}
 .bgain .bgi small{font:800 12px system-ui;color:inherit}
 .voyage .vtop{letter-spacing:.06em;font-size:10px}
 .voyage .vtop{white-space:nowrap;font-size:9.5px;letter-spacing:.04em}.voyage .vtop span,.voyage .vtop b{white-space:nowrap}
+.beamglow{display:none !important}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
@@ -6156,7 +6157,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797648807', dpShown = false;
+var BUILD = '1797649102', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
