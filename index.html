@@ -1651,6 +1651,23 @@ details.more[open] summary::after{content:" ▴"}
 .p2card.p3 b{color:#ff8a6a}
 .mini.tB{background:radial-gradient(circle at 35% 28%,#ffffff30,#0000 60%),#3a1b26} .mini .bem{font-size:20px;line-height:1}
 .bandz.tele.boxz{border-radius:10px}
+
+/* cadeaux = jokers : anneau arc-en-ciel */
+.tile.gift::after{content:"";position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(#ff5a5a,#ffd34d,#6be08a,#4aa8ff,#a56bff,#ff5a5a);z-index:-1;animation:gspin 2.4s linear infinite;opacity:.95;filter:saturate(1.2)}
+@keyframes gspin{to{transform:rotate(360deg)}}
+/* citations du récap : encre d'or */
+.gain blockquote,.chestmsg blockquote{position:relative;overflow:hidden;margin:10px 0 4px;padding:26px 18px 16px;text-align:center;border:0 !important;border-radius:14px;background:radial-gradient(120% 90% at 50% 0%,#3d2c16,#17110a 72%);box-shadow:inset 0 0 0 1px #d9a93caa,inset 0 0 0 4px #17110a,inset 0 0 0 5px #d9a93c55,0 8px 20px #0005;font:italic 600 17px/1.5 Georgia,'Palatino Linotype',serif;color:#f6d77e;text-shadow:0 0 10px #d9a93c77,0 1px 0 #5a3c0c;letter-spacing:.01em}
+.gain blockquote::before,.chestmsg blockquote::before{content:"“";position:absolute;left:50%;top:-2px;translate:-50% 0;font:700 46px/1 Georgia,serif;color:#d9a93c;text-shadow:0 0 12px #d9a93c88}
+.gain blockquote::after,.chestmsg blockquote::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,#ffe9a855 50%,transparent 60%);transform:translateX(-120%);animation:inkshine 3.2s ease-in-out .6s infinite;pointer-events:none}
+@keyframes inkshine{60%,100%{transform:translateX(120%)}}
+.gain blockquote + small,.chestmsg blockquote + small{display:block;text-align:center;font:italic 700 13px Georgia,serif;color:#8a5f12}
+.gain:has(blockquote) > small:first-child,.chestmsg > small:first-child,.gain .dqt{display:block;text-align:center;letter-spacing:.1em;text-transform:uppercase;font:800 11px/1.2 system-ui,sans-serif;color:#8a5f12}
+.gain.dq blockquote{border-radius:14px !important}
+.chestmsg,.gain:has(blockquote){display:flex !important;flex-direction:column !important;align-items:stretch !important;gap:6px;text-align:center}
+.chestmsg blockquote,.gain:has(blockquote) blockquote{width:100%;box-sizing:border-box;margin:6px 0 2px}
+.wframe{position:absolute;z-index:30;pointer-events:none;border-radius:16px;border:3px solid #ffe08a;box-shadow:0 0 0 2px #fff8,0 0 18px 4px #ffd34d,inset 0 0 14px #ffe08a88;background:linear-gradient(#ffe08a22,#ffe08a22);animation:wfin .5s cubic-bezier(.2,1.4,.4,1) both,wfpulse .35s ease-in-out .15s infinite alternate}
+@keyframes wfin{from{opacity:0;transform:scale(1.25)}to{opacity:1;transform:scale(1)}} @keyframes wfpulse{to{box-shadow:0 0 0 2px #fff,0 0 28px 8px #ffe9a0,inset 0 0 20px #ffe08acc}}
+.wframe.out{opacity:0;transition:opacity .2s}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
@@ -1941,7 +1958,8 @@ function resolve(g, hint) {
     Object.keys(set).forEach(k => keys.push(+k));
     if (kind) spawns.push({ r: pos[0], c: pos[1], sp: kind });
   });
-  return applyClear(g, keys, spawns);
+  const wruns = runs.filter(rn => rn.cells.some(([r, c]) => g[r][c] && g[r][c].gift)).map(rn => ({ dir: rn.dir, cells: rn.cells }));
+  const out = applyClear(g, keys, spawns); out.wruns = wruns; return out;
 }
 /* luck : probabilité qu'une pièce qui tombe copie sa voisine, ce qui favorise les réactions en chaîne. */
 function runsAt(g, r, c) {
@@ -3702,6 +3720,7 @@ async function dropGift(kind, banner, plain){
   var p = cellXY(r, c); tone(120, 0.25, 0.12, 'sine'); ringFx(p[0], p[1], GKC[kind] || '#fff', 200); burst(p[0], p[1], '#fff3c4', 8, 160, 2); shake(3); vib([25]);
   await sleep(calm() ? 0 : 340);
   if (G.run !== run || !G.open) { fly.remove(); mk.remove(); return false; }
+  if (!plain && !G.replay) { $('tip').textContent = 'Les cadeaux se marient avec toutes les couleurs et tous les symboles.'; if (!S.tut.gwild) { S.tut.gwild = 1; save(); setTimeout(function(){ if (G.open) cheer('Cadeau : joker', 'il s’aligne avec n’importe quelle couleur', 2); }, 600); } }
   cell.sp = kind; if (!plain) { cell.gift = true; cell.wild = true; } if (el) { tileLook(el, cell); el.classList.remove('born'); void el.offsetWidth; el.classList.add('born'); }
   fly.remove(); mk.remove(); tone(1480, 0.2, 0.07, 'triangle'); G.sawItem = G.sawItem || kind;
   if (!plain) { var r2 = resolve(G.g, null); if (r2) { await sleep(250); await cascade(r2, run, false); } }
@@ -4332,10 +4351,13 @@ async function showClearOne(res, depth, quick, cont){
   res.cleared.forEach(function(o){ if (o.id > 0 && G.els[o.id]) { G.els[o.id].remove(); delete G.els[o.id]; } });
 }
 function goalsMet(){ return G.def.goals.every(function(x){ return G.left[x.t] <= 0; }) && (!G.def.obs || obsLeft() === 0); }
+async function wFrames(res){
+if (res.wruns && res.wruns.length && !calm() && G.open) { var wfs = res.wruns.map(function(wr){ var rs = wr.cells.map(function(q){ return q[0]; }), cs2 = wr.cells.map(function(q){ return q[1]; }), r0 = Math.min.apply(null, rs), r1 = Math.max.apply(null, rs), c0 = Math.min.apply(null, cs2), c1 = Math.max.apply(null, cs2), f = h('div', {class:'wframe'}); f.style.cssText = 'left:' + (c0 * G.cell - 3) + 'px;top:' + (r0 * G.cell - 3) + 'px;width:' + ((c1 - c0 + 1) * G.cell + 6) + 'px;height:' + ((r1 - r0 + 1) * G.cell + 6) + 'px'; board.appendChild(f); var q0 = cellXY(r0, c0), q1 = cellXY(r1, c1); ringFx((q0[0] + q1[0]) / 2, (q0[1] + q1[1]) / 2, '#ffe08a', 260); return f; }); tone(880, 0.25, 0.07, 'triangle'); tone(1319, 0.3, 0.06, 'triangle', 0.09); vib([15, 25, 15]); await sleep(560); wfs.forEach(function(f){ f.classList.add('out'); setTimeout(function(){ f.remove(); }, 200); }); }
+}
 async function cascade(res, run, quick){
   var depth = 0;
   while (res) {
-    depth++; comboNote(depth); res.effects.forEach(function(f){ if (HV[f.k]) vib(HV[f.k]); }); if (G.tele) bossCount(res.cleared); if (G.duel) duelHit(res.cleared.length, depth); await showClear(res, depth, quick);
+    depth++; comboNote(depth); res.effects.forEach(function(f){ if (HV[f.k]) vib(HV[f.k]); }); if (G.tele) bossCount(res.cleared); if (G.duel) duelHit(res.cleared.length, depth); await wFrames(res); if (!G.open) return; await showClear(res, depth, quick);
     collapse(G.g, G.rng, G.def.K, depth >= 4 ? 0 : (G.dry >= 2 ? LUCK_HI : LUCK), depth >= 7 ? 'calm' : (depth >= 4 ? false : undefined)); syncBoard(true); await sleep(quick ? 210 : 260);
     if (!G.open || G.run !== run) return false;
     if (G.post.length && !(await postFx(run))) return false;
@@ -4604,7 +4626,7 @@ async function win(run){
   save(); sndWin(); confetti();
   if (daily && !G.duel) { var rq = QUOTES[todayQuote()]; await readMoment({text:rq[0], src:rq[1]}, null, null, true); if (!G.open || G.run !== run) return; } else if (z && z.text && !sp) { await readMoment(z, k, G.rdNow, daily); if (!G.open || G.run !== run) return; }
   var gain = h('div', {class:'gain'}, lines), extra = [];
-  if (daily) { var q = QUOTES[todayQuote()]; extra.push(h('div', {class:'gain keep dq'}, h('span', {class:'dqt', text: dRep ? 'Votre citation du jour' : 'Nouvelle citation dans votre carnet'}), h('blockquote', {text:'« ' + q[0] + ' »'}), h('small', {text:q[1]}), dRep ? null : h('span', {class:'dqs'}, ic('i-star', ''), ' +' + [0, 2, 2, 3, 4][writerOfDay().tier] + ' étoiles gagnées'), h('button', {class:'btn ghost small', onclick:function(){ leave(); openCarnet(); }, text:'Ouvrir mon carnet · ' + S.quotes.length + ' citations'}))); }
+  if (daily) { var q = QUOTES[todayQuote()]; extra.push(h('div', {class:'gain keep dq'}, h('span', {class:'dqt', text: dRep ? 'Votre citation du jour' : '★ Nouvelle citation · ajoutée à votre carnet'}), h('blockquote', {text:'« ' + q[0] + ' »'}), h('small', {text:q[1]}), dRep ? null : h('span', {class:'dqs'}, ic('i-star', ''), ' +' + [0, 2, 2, 3, 4][writerOfDay().tier] + ' étoiles gagnées'), h('button', {class:'btn ghost small', onclick:function(){ leave(); openCarnet(); }, text:'Ouvrir mon carnet · ' + S.quotes.length + ' citations'}))); }
   if (stopNow) extra.push(h('div', {class:'gain keep stampfx'}, h('span', {class:'stamp', text:stopNow.n}), h('small', {text:'Nouvelle escale · ' + stopNow.n + ', ' + stopNow.c}), THEME[STOPS.indexOf(stopNow)] ? h('div', {class:'pwc env', text:THEMETXT[THEME[STOPS.indexOf(stopNow)]]}) : null, newBooks.length ? h('div', {style:'font-weight:800', text: plural(newBooks.length, 'livre débloqué', 'livres débloqués')}) : null, h('div', {class:'srow', style:'margin-top:2px'}, stopNow.books.map(function(x){ var c = coverEl(book(x), false, true); c.style.width = '74px'; return c; }))));
   unl.forEach(function(q){ extra.unshift(h('div', {class:'gain unlock'}, h('span', {class:'newpw', text:'Nouveau pouvoir'}), h('span', {class:'pwbox'}, powTile(q, 76)), h('span', {class:'pwname', text: ITEMS[q][0]}), h('span', {class:'pwdesc', text: ITEMS[q][1]}))); });
   var bgn = boostGain(!daily && !sp && !G.replay ? (rating >= 3 ? 1 : 0) + (stopNow ? 2 : 0) : (daily && G.duel ? 1 : 0)); if (bgn) extra.push(bgn);
@@ -4612,7 +4634,7 @@ async function win(run){
   if (!daily && !sp && !G.replay && !G.duel) extra.push(chestEl(rating === 3));
   if (!daily && !sp && !G.duel && !dailyDone()) { var dw = writerOfDay(); extra.push(h('div', {class:'gain keep dnudge'}, avEl(dw, true), h('div', {style:'flex:1;text-align:left'}, h('b', {text:'⚔ ' + dw.nm + ' vous défie'}), h('small', {text:'Le défi du jour vous attend'})), h('button', {class:'btn small', onclick:function(){ closeModal(); cleanFx(); G.open = false; $('game').hidden = true; renderAll(); startLevel(true); }, text:'Relever'}))); }
   if (k && !daily && !sp && !G.replay) { rdAdvance(); if (G.bookEnd) { var bek = G.bookEnd; G.bookEnd = null; await bookEndMoment(bek); if (!G.open || G.run !== run) return; } }
-  if (z && z.text && !sp) extra.push(h('div', {class:'gain'}, h('small', {text: k ? 'La phrase dévoilée' : 'La citation dévoilée'}), h('blockquote', {text:'« ' + z.text + ' »'}), h('small', {text: z.src})));
+  if (z && z.text && !sp) extra.push(h('div', {class:'gain'}, h('small', {text: k ? 'La phrase dévoilée · à l’encre d’or' : 'La citation dévoilée · à l’encre d’or'}), h('blockquote', {text:'« ' + z.text + ' »'}), h('small', {text: z.src})));
   function leave(){ cleanFx(); closeModal(); G.open = false; $('game').hidden = true; renderAll(); }
   var rate = h('div', {class:'rate' + (rating === 3 ? ' perfect' : '')}, [1, 2, 3].map(function(i2){ return h('span', {class:'rs' + (i2 <= rating ? ' on' : ''), style:'animation-delay:' + (0.15 + i2 * 0.28) + 's'}, ic('i-star', '')); }));
   var scoreLn = h('div', {class:'scoreln'}, h('b', {text: fmt(endPts)}), h('small', {text: newRec ? 'Nouveau record !' : oldBs ? 'Record : ' + fmt(Math.max(oldBs, endPts)) : 'points'})); if (newRec) scoreLn.classList.add('rec');
@@ -4742,7 +4764,7 @@ function chestEl(perfect){
   var box = h('div', {class:'gain keep chest'}), msg = h('div', {class:'chestmsg'});
   var btn = h('button', {class:'chestbtn', onclick:function(){
     if (box.classList.contains('open')) return; box.classList.add('open'); var miss = QUOTES.map(function(q, i){ return i; }).filter(function(i){ return S.quotes.indexOf(i) < 0; }), r = Math.random(), mm;
-    if (r < 0.3 && miss.length) { var qi = miss[Math.floor(Math.random() * miss.length)]; S.quotes.push(qi); if (perfect) { S.gold = S.gold || []; S.gold.push(qi); } mm = [h('small', {text: perfect ? 'Citation dorée pour votre carnet' : 'Une citation pour votre carnet'}), h('blockquote', {text:'« ' + QUOTES[qi][0] + ' »'}), h('small', {text:QUOTES[qi][1]})]; }
+    if (r < 0.3 && miss.length) { var qi = miss[Math.floor(Math.random() * miss.length)]; S.quotes.push(qi); if (perfect) { S.gold = S.gold || []; S.gold.push(qi); } mm = [h('small', {text: perfect ? '★ Citation dorée · ajoutée à votre carnet' : 'Citation ajoutée à votre carnet'}), h('blockquote', {text:'« ' + QUOTES[qi][0] + ' »'}), h('small', {text:QUOTES[qi][1]})]; }
     else if (r < (perfect ? 0.8 : 0.7)) { var bk = Object.keys(BOOST), bkk = bk[Math.floor(Math.random() * bk.length)]; bo()[bkk] = Math.min(9, (bo()[bkk] || 0) + 1); mm = [h('b', {text:'+1 ' + BOOST[bkk].em + ' ' + BOOST[bkk].nm}), h('small', {text:'ajouté à votre sac d’objets'})]; (function(el, k){ setTimeout(function(){ bagFlyFrom([{el:el, em:BOOST[k].em, col:BOOST[k].col}]); }, 900); })(mm[0], bkk); }
     else { S.stars += 1; mm = [h('b', {text:'+1 étoile'}), h('small', {text:'ajoutée à la maison'})]; }
     save(); clear(msg); add(msg, mm); sndWin(); tone(1047, 0.3, 0.07, 'triangle', 0.1); vib([20, 30, 60]); if (!calm()) confetti();
@@ -5821,7 +5843,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797645938', dpShown = false;
+var BUILD = '1797646218', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
