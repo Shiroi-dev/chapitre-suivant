@@ -4951,7 +4951,7 @@ async function win(run){
     canAgain && !replay ? h('button', {class:'btn ghost', onclick:again, text: rating === 3 ? 'Rejouer ce niveau' : 'Rejouer pour viser le parfait'}) : null,
     replay && lvN + 1 < S.level ? h('button', {class:'btn', onclick:function(){ closeModal(); G.retry = 0; startLevel(false, null, lvN + 1); }, text:'Niveau suivant · ' + (lvN + 1)}) : null,
     replay ? h('button', {class:'btn ghost', onclick:function(){ closeModal(); G.retry = 0; startLevel(false); }, text:'Reprendre au niveau en cours · ' + S.level}) : null,
-    sp || replay ? null : h('button', {class:'btn ghost', onclick:function(){ leave(); if (k) openReader(k); else goTab('lib'); }, text: k ? 'Lire la suite' : 'Choisir un livre'}),
+    sp || replay || (k && G.cloze) ? null : h('button', {class:'btn ghost', onclick:function(){ leave(); if (k) openReader(k); else goTab('lib'); }, text: k ? 'Lire la suite' : 'Choisir un livre'}),
     h('button', {class:'btn back', onclick:leave, text:'← Retour'}),
     h('button', {class:'link', style:'color:var(--muted)', onclick:function(){ leave(); goTab('map'); }, text: stopNow ? 'Voir l’escale et ses livres' : 'Voir la carte du voyage'}),
     h('details', {class:'more'}, h('summary', null, 'Détail des gains · ', stN(total)), h('p', null, 'Vos étoiles : ', stN(S.stars)), gain, moreEx)]);
@@ -6157,7 +6157,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797649102', dpShown = false;
+var BUILD = '1797649181', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
