@@ -5147,10 +5147,12 @@ function readMoment(z, k, rd, daily){
     var qt = h('p', {class:'qt'}, words.map(function(w, i){ var s = h('span', {class:'qw', text:w + ' '}); s.style.animationDelay = (calmQ ? 0 : 0.35 + i * step / 1000) + 's'; return s; }));
     var end = (calmQ ? 0.2 : 0.35 + words.length * step / 1000 + 0.2);
     var au = h('div', {class:'qau'}, h('i'), h('b', {text:z.src || ''}), h('i')); au.style.animationDelay = end + 's';
-    var btn = h('button', {class:'btn', onclick:function(){ ov.classList.add('out'); setTimeout(function(){ ov.remove(); res(); }, 260); }, text:'Continuer'}); btn.style.animationDelay = (end + 0.35) + 's';
+    var ready = false, lastTap = 0, btn = h('button', {class:'btn', onclick:function(){ if (!ready || Date.now() - lastTap < 600) return; ov.classList.add('out'); setTimeout(function(){ ov.remove(); res(); }, 260); }, text:'Continuer'}); btn.style.animationDelay = (end + 0.35) + 's';
     var ov = h('div', {class:'rdm'}, h('div', {class:'rdc qcard'}, h('span', {class:'qring'}), h('small', {text:lab}), h('span', {class:'qm', text:'“'}), qt, au, btn));
-    var skip = h('div', {class:'qskip', text:'Touchez pour accélérer'}); ov.firstChild.appendChild(skip); var fast = false; ov.addEventListener('pointerdown', function(e){ if (fast || e.target === btn) return; fast = true; skip.remove(); try { ov.getAnimations({subtree:true}).forEach(function(an){ an.playbackRate = 5; }); } catch (er) {} });
+    var skip = h('div', {class:'qskip', text:'Touchez pour accélérer'}); ov.firstChild.appendChild(skip); var fast = false; ov.addEventListener('pointerdown', function(e){ if (e.target !== btn) lastTap = Date.now(); if (fast || e.target === btn) return; fast = true; skip.remove(); try { ov.getAnimations({subtree:true}).forEach(function(an){ an.playbackRate = 5; }); } catch (er) {} });
     document.body.appendChild(ov); tone(659, 0.2, 0.05, 'triangle'); tone(880, 0.3, 0.05, 'triangle', 0.12);
+    try { Promise.all(btn.getAnimations().map(function(a){ return a.finished; })).then(function(){ setTimeout(function(){ ready = true; }, 250); }); } catch (er) { setTimeout(function(){ ready = true; }, (end + 1.2) * 1000); }
+    setTimeout(function(){ ready = true; }, (end + 5) * 1000);
     if (!calmQ) words.forEach(function(w, i){ if (i % 3 === 0) setTimeout(function(){ if (ov.parentNode) tone(1100 + (i % 5) * 70, 0.06, 0.015, 'sine'); }, 350 + i * step); });
   });
 }
@@ -6075,7 +6077,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797648197', dpShown = false;
+var BUILD = '1797648240', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
