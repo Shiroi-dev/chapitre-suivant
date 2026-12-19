@@ -1749,6 +1749,10 @@ details.more[open] summary::after{content:" ▴"}
 #modal h2{letter-spacing:.01em}
 #modal p.meta:has(.i-star),#modal p.meta:has(svg){align-self:center;font:600 12px/1 var(--title);font-style:italic;color:#8a6a2a;background:#c9972e1c;border:1px solid #c9972e55;padding:5px 12px;border-radius:99px;display:inline-flex;align-items:center;gap:5px}
 #modal p.meta svg{width:13px;height:13px;fill:#d9a02b}
+
+/* brume de boss : voile léger, la couleur reste lisible */
+.fog[class*="st-"]{opacity:.5}
+.fog[class*="st-"].gone{opacity:0}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
@@ -4561,9 +4565,17 @@ function certSVG(){
 }
 function fOverlay(){ var host = $('game'), ov = h('div', {class:'finov'}); host.appendChild(ov); return ov; }
 function fPos(host, r, c){ var hr = host.getBoundingClientRect(), br = board.getBoundingClientRect(); return [br.left - hr.left + (c + 0.5) * G.cell, br.top - hr.top + (r + 0.5) * G.cell]; }
+async function evClear(quick){
+  Array.prototype.forEach.call(document.querySelectorAll('#board .fog,#board .evov,.bandz,.evwarn,.evwarn2,#evchip'), function(e){ e.style.transition = 'opacity .3s'; e.style.opacity = '0'; });
+  await sleep(quick ? 60 : 330);
+  G.evl = []; try { evlWipe(); } catch (e) {} G.fog = {}; G.fogS = {}; G.fogEv = {}; G.vineEv = {}; G.sand = []; G.ink = {}; G.inkE = {};
+  try { drawFog(); drawInk(); } catch (e) {} bossClear(); G.evDone = true; G.wevDone = true;
+  ['frost', 'tidal', 'evt', 'hot'].forEach(function(c){ board.classList.remove(c); }); $('game').classList.remove('sandR', 'sandL');
+  try { evWarn(); } catch (e) {}
+}
 async function finale(run){ lastMoveFx(false);
   var host = $('game'), calmM = calm(), total = G.moves, ov = fOverlay(), alive = function(){ return G.open && G.run === run; };
-  vib([40, 60, 40, 60, 80]); G.fin = true;
+  vib([40, 60, 40, 60, 80]); G.fin = true; await evClear(calmM); if (!alive()) return;
   if (G.boss) bossDie();
   /* 1. victoire : un grand badge */
   if (!calmM) {
@@ -6036,7 +6048,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797647740', dpShown = false;
+var BUILD = '1797647888', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
