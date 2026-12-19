@@ -1481,6 +1481,9 @@ details.more[open] summary::after{content:" ▴"}
 @keyframes evsp{from{transform:translateY(-2px)}to{transform:translateY(2px)}}
 .evchip{position:absolute;left:50%;top:-4px;transform:translateX(-50%);z-index:30;padding:3px 12px;border-radius:999px;background:#241d12cc;color:#f6ead2;font:700 12px system-ui;pointer-events:none;white-space:nowrap}
 .evov.toile{z-index:12!important}
+
+.mini.tS,.mini.tC,.mini.tP{background:linear-gradient(160deg,#ffe08a,#d99a1b);color:#5a3a00}
+.mini.tS svg,.mini.tC svg,.mini.tP svg{fill:currentColor}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
@@ -1954,7 +1957,10 @@ function levelDef(n, dailyKey) {
   const rng = mulberry(dailyKey ? hashStr('defi-' + dailyKey) : hashStr('niveau-' + n));
   const lv = dailyKey ? 30 : n, t = Math.min(1, (lv - 1) / 59);
   const boss = !dailyKey && n >= 5 && n % 5 === 0, rest = !dailyKey && n > 5 && n % 5 === 1;
-  let K = 5; if (!dailyKey && n >= 15 && n % 3 === 0 && !boss) K = 6;
+  const relax = DIFFN === 'doux', slot = n % 5;
+  let K = 5;
+  if (!dailyKey) { if (n <= 6) K = 4; else if (!boss && !rest) { if (n >= 50) K = 6; else if (n >= 30 && slot >= 3) K = 6; else if (n >= 15 && n % 3 === 0) K = 6; } }
+  if (relax) K = n < 20 ? 4 : 5;
   let nGoals = lv <= 2 ? 1 : lv <= 8 ? 2 : (rng() < 0.3 + 0.5 * t ? 3 : 2);
   if (dailyKey) nGoals = 3;
   let obs = null;
@@ -1964,18 +1970,30 @@ function levelDef(n, dailyKey) {
     nGoals = Math.max(1, nGoals - 1);
   }
   const types = []; while (types.length < nGoals) { const x = Math.floor(rng() * K); if (types.indexOf(x) < 0) types.push(x); }
-  const moves = Math.round(18 + 14 * t) + Math.floor(rng() * 4) + (boss ? 2 : 0);
+  let moves = Math.round(18 + 14 * t) + Math.floor(rng() * 4) + (boss ? 2 : 0);
+  if (relax) moves = Math.round(moves * 1.5) + 4;
   let tight = TIGHT0 + (TIGHT1 - TIGHT0) * Math.min(1, (lv - 1) / 44);
   if (boss) tight += BOSS; if (rest) tight -= 0.14;
   const perMove = (K === 6 ? PER6 : 2.0) * tight;
   const total = moves * perMove * (nGoals === 1 ? 0.5 : nGoals === 2 ? 0.86 : 1.0) * (obs ? OBSEASE : 1);
-  const goals = types.map(x => ({ t: x, need: Math.max(8, Math.round(total / nGoals + (rng() * 4 - 2))) }));
+  let goals = types.map(x => ({ t: x, need: Math.max(8, Math.round(total / nGoals + (rng() * 4 - 2))) }));
+  if (relax) goals.forEach(g => { g.need = Math.max(8, Math.round(g.need * 0.7)); });
+  /* objectifs variés : pièces spéciales, réactions en chaîne, score */
+  let alt = null;
+  if (!dailyKey && !relax && !boss && !rest && !obs) { if (slot === 2 && n >= 12) alt = (n >= 22 && n % 10 === 2) ? 'P' : 'S'; else if (slot === 3 && n >= 18) alt = 'C'; }
+  if (alt) {
+    const tt = Math.min(1, (n - 1) / 60), Bs = 300 * moves * 1.6 * (1 + 0.7 * tt);
+    const need = alt === 'S' ? Math.round(3 + 3 * t) : alt === 'C' ? Math.round(3 + 3 * t) : Math.round(Bs * 0.9 / 50) * 50;
+    goals = [{ t: goals[0].t, need: Math.round(total * 0.62) }, { t: alt, need: need }];
+  }
+  if (relax && obs) obs.n = Math.max(3, Math.round(obs.n * 0.7));
   return { n: n, K: K, moves: moves, goals: goals, seed: Math.floor(rng() * 1e9), daily: !!dailyKey, boss: boss, obs: obs };
 }
 let TIGHT0 = 2.0, TIGHT1 = 3.1, PER6 = 1.45, OBS = [13, 11, 4, 4, 8, 6], OBSEASE = 0.95, BOSS = 0.4;
 const LEVELS = { doux: [1.45, 2.25, 1.32, [10, 8, 4, 3, 6, 5], 0.8, 0.14], corse: [1.8, 2.8, 1.05, [12, 10, 4, 3, 7, 6], 0.9, 0.3], expert: [1.88, 2.92, 1.1, [13, 11, 4, 3, 8, 6], 0.84, 0.35] };
 let ALLOW = { t: true, z: true, x: true, p: true }; function setAllow(a) { ALLOW = Object.assign({ t: true, z: true, x: true, p: true }, a); }
-function setDifficulty(name) { const p = LEVELS[name] || LEVELS.expert; TIGHT0 = p[0]; TIGHT1 = p[1]; PER6 = p[2]; OBS = p[3]; OBSEASE = p[4]; BOSS = p[5]; }
+let DIFFN = 'expert';
+function setDifficulty(name) { DIFFN = name; const p = LEVELS[name] || LEVELS.expert; TIGHT0 = p[0]; TIGHT1 = p[1]; PER6 = p[2]; OBS = p[3]; OBSEASE = p[4]; BOSS = p[5]; }
 function tuneObs(a, b) { OBS = a; OBSEASE = b; }
 function tune(a, b, c) { TIGHT0 = a; TIGHT1 = b; PER6 = c; }
 function starsFor(movesLeft, moves) { const q = movesLeft / moves; return q >= 0.28 ? 3 : q >= 0.1 ? 2 : 1; }
@@ -2436,10 +2454,14 @@ function renderChips(){
   ]);
   $('wallet2').lastChild.textContent = S.stars; $('wallet3').lastChild.textContent = S.stars;
 }
+function readStats(){
+  var started = BOOKS.filter(function(b){ var c = S.rd && S.rd[b.k]; return !isDone(b.k) && (readN(b.k) > 0 || (c && (c.n > 0 || c.p > 0))); });
+  return {done: S.done.length, started: started.length, cur: S.book ? book(S.book) : null};
+}
 function openStats(){
   var pages = 0, k, perf = 0, i2; for (k in S.read) pages += S.read[k] || 0; for (i2 in (S.best || {})) if (S.best[i2] >= 3) perf++;
   function cell(n, t){ return h('div', null, h('b', {text: String(n)}), h('small', {text: t})); }
-  openModal([h('h2', {text:'Ma bibliothèque en chiffres'}), h('div', {class:'statgrid'}, cell(S.done.length, 'livres terminés'), cell(pages, 'pages lues'), cell(Math.max(0, (S.level || 1) - 1), 'niveaux gagnés'), cell(perf, 'niveaux parfaits'), cell(Object.keys(S.bosses || {}).length, 'boss vaincus'), cell(streakNow(), 'jours de suite'), cell(S.stars, 'étoiles')), h('button', {class:'btn', onclick:closeModal, text:'Fermer'})]);
+  openModal([h('h2', {text:'Ma bibliothèque en chiffres'}), h('div', {class:'statgrid'}, cell(S.done.length, S.done.length > 1 ? 'livres lus (terminés)' : 'livre lu (terminé)'), cell(readStats().started, readStats().started > 1 ? 'livres en cours' : 'livre en cours'), cell(pages, 'pages lues'), cell(Math.max(0, (S.level || 1) - 1), 'niveaux gagnés'), cell(perf, 'niveaux parfaits'), cell(Object.keys(S.bosses || {}).length, 'boss vaincus'), cell(streakNow(), 'jours de suite'), cell(S.stars, 'étoiles')), readStats().cur ? h('p', {class:'meta', text:'En ce moment : « ' + readStats().cur.t + ' »'}) : null, h('button', {class:'btn', onclick:closeModal, text:'Fermer'})]);
 }
 function openStarsHelp(){
   function row(a, b){ return h('div', null, ic('i-star'), h('span', {style:'flex:1', text:a}), h('b', {text:b})); }
@@ -2458,7 +2480,7 @@ function renderHome(){
     add(body, h('div', {class:'card'}, h('div', {class:'eyebrow', text:'Bienvenue'}), h('h2', {style:'font-size:23px;font-weight:700;line-height:1.15', text:'Lire ou jouer, selon l’envie'}), h('p', {class:'meta', style:'font-size:15.5px', text:'Lisez et jouez à votre rythme : le jeu vous fait voyager d’escale en escale et débloque de nouveaux livres. Dites-nous d’abord ce que vous aimez lire.'}), h('button', {class:'btn', onclick:function(){ openTastes(true); }, text:'Choisir mes goûts'})));
     return;
   }
-  add(body, zone('g0', 'Lire', openCount() + ' livres ouverts sur ' + BOOKS.length));
+  add(body, zone('g0', 'Lire', (function(){ var s = readStats(); return plural(s.done, 'livre lu', 'livres lus') + ' · ' + plural(s.started, 'en cours', 'en cours'); })()));
   if (S.book) {
     rdSync(S.book);
     var b = book(S.book), tot = COUNTS[b.k], n = readN(b.k), p = pos(b.k), done = isDone(b.k);
@@ -2650,9 +2672,9 @@ function renderLibList(){
   if (L.th === 'all' && hasTastes()) list = list.filter(likes).concat(list.filter(function(b){ return !likes(b); }));
   var nOpen = list.filter(function(b){ return isOpen(b.k); }).length;
   list = list.filter(function(b){ return isOpen(b.k); }).concat(list.filter(function(b){ return !isOpen(b.k); }));
-  $('libSub').textContent = openCount() + ' livres ouverts sur ' + BOOKS.length + '. Les autres se débloquent à chaque escale du voyage.';
+  $('libSub').textContent = openCount() + ' livres disponibles sur ' + BOOKS.length + '. Les autres se débloquent à chaque escale du voyage.';
   if (!words.length && (L.th === 'all' || L.th === 'mine')) { var wk0 = weekCard(); if (wk0) body.appendChild(wk0); }
-  body.appendChild(h('div', {class:'count', 'aria-live':'polite', text: list.length ? (nOpen === list.length ? plural(list.length, 'livre', 'livres') : plural(nOpen, 'livre ouvert', 'livres ouverts') + ' sur ' + list.length + ', les autres à débloquer') : ''}));
+  body.appendChild(h('div', {class:'count', 'aria-live':'polite', text: list.length ? (nOpen === list.length ? plural(list.length, 'livre', 'livres') : plural(nOpen, 'livre disponible', 'livres disponibles') + ' sur ' + list.length + ', les autres à débloquer') : ''}));
   if (list.length) body.appendChild(shelves(list));
   else body.appendChild(h('div', {class:'card'}, h('p', {class:'meta', style:'font-size:15.5px', text:'Aucun livre ne correspond à « ' + L.q.trim() + ' »' + (L.th !== 'all' ? ' dans ce thème' : '') + '.'}),
     h('button', {class:'btn ghost small', onclick:function(){ L.q = ''; $('q').value = ''; L.th = 'all'; renderLibChips(); renderLibList(); }, text:'Revoir tous les livres'})));
@@ -3097,7 +3119,13 @@ function setTeaser(label, text, src){
   G.tz = {order: order, shown: 0, text: text, src: src || ''};
   revealTeaser();
 }
-function progress(){ var left = G.def.obs ? obsLeft() : 0; G.def.goals.forEach(function(x){ left += Math.max(0, G.left[x.t]); }); return 1 - left / G.need; }
+var GX = {S:{ic:'i-star', nm:'pièces spéciales', verb:'Créez'}, C:{ic:'i-star', nm:'réactions en chaîne', verb:'Enchaînez'}, P:{ic:'i-star', nm:'points', verb:'Atteignez'}};
+function gnm(t){ return GX[t] ? GX[t].nm : G.set.nm[t]; }
+function gic(t){ return GX[t] ? GX[t].ic : G.set.ic[t]; }
+function gwt(x, left){ return x.t === 'P' ? Math.round(50 * left / x.need) : left; }
+function gwn(x){ return x.t === 'P' ? 50 : x.need; }
+function goalText(def){ var cs = def.goals.filter(function(x){ return !GX[x.t]; }), al = def.goals.filter(function(x){ return GX[x.t]; }), parts = []; if (cs.length) parts.push('Récoltez ' + cs.map(function(x){ return x.need + ' ' + G.set.nm[x.t]; }).join(', ')); al.forEach(function(x){ parts.push(GX[x.t].verb + ' ' + fmt(x.need) + ' ' + GX[x.t].nm + (x.t === 'C' ? ' (3 d’un coup)' : '')); }); return parts.join(' · '); }
+function progress(){ var left = G.def.obs ? obsLeft() : 0; G.def.goals.forEach(function(x){ left += gwt(x, Math.max(0, G.left[x.t])); }); return 1 - left / G.need; }
 function revealTeaser(all){
   var z = G.tz; if (!z) return; var n = all ? z.order.length : Math.floor(progress() * z.order.length * 0.999);
   var was = z.shown;
@@ -3114,7 +3142,7 @@ var SCENES = {
 };
 function sceneText(){
   var k = S.book, b = k && book(k); if (!b || G.def.daily || G.special) return '';
-  var g = 'Récoltez ' + G.def.goals.map(function(x){ return x.need + ' ' + G.set.nm[x.t]; }).join(' et '), t = SCENES[k] || ('Pour avancer dans « ' + b.t + ' ». {g}.');
+  var g = goalText(G.def), t = SCENES[k] || ('Pour avancer dans « ' + b.t + ' ». {g}.');
   return t.replace('{g}', g);
 }
 function sentencesOf(rec){
@@ -3193,7 +3221,7 @@ function tutSwipe(){
 function tutDone(){ if (G.finger) { G.finger.remove(); G.finger = null; } if (!S.tut.swipe) { S.tut.swipe = 1; save(); $('tip').textContent = 'Bravo. Trois pièces identiques alignées disparaissent.'; } }
 function renderHud(){
   var m = $('moves'); m.lastChild.textContent = G.moves; m.classList.toggle('warn', G.moves <= 5 && G.moves > 3); m.classList.toggle('low', G.moves <= 3);
-  G.def.goals.forEach(function(goal, i){ var e = $('goals').children[i], n = Math.max(0, G.left[goal.t]); e.querySelector('.n').textContent = n; e.classList.toggle('done', n === 0); });
+  G.def.goals.forEach(function(goal, i){ var e = $('goals').children[i], n = Math.max(0, G.left[goal.t]); e.querySelector('.n').textContent = goal.t === 'P' ? fmt(n) : n; e.classList.toggle('done', n === 0); });
   if (G.def.obs) { var oe = $('goals').lastChild, on = obsLeft(); oe.querySelector('.n').textContent = on; if (on === 0 && !oe.classList.contains('done')) { oe.classList.add('done'); goalDone(G.def.goals.length); } }
   bossUpdate(); evWarn();
   $('gStars').lastChild.textContent = G.shown;
@@ -3253,18 +3281,18 @@ function startLevel(daily, special, replay, snap){
   var pw = (!snap && !G.replay && S.pw && S.pw.length) ? S.pw.splice(0, 2) : []; if (pw.length) save();
   G.dropQ = pw.slice();
   G.pw = pw.length;
-  def.goals.forEach(function(x){ G.left[x.t] = x.need; G.need += x.need; });
+  def.goals.forEach(function(x){ G.left[x.t] = x.need; G.need += gwn(x); });
   var B = 300 * def.moves * 1.6 * (1 + 0.7 * Math.min(1, (def.n - 1) / 60)); STEPS = [0, 0.7, 1.1, 1.7].map(function(v){ return Math.round(v * B / 50) * 50; }); G.shownPts = 0;
   clear(board); board.className = ''; G.els = {}; FX.ps.length = 0;
   $('lvlName').textContent = daily ? 'Défi du jour' : special ? 'Défi du livre' : 'Niveau ' + def.n + (def.boss ? ' · boss' : '') + (G.replay ? ' · rejeu' : '');
-  $('lvlSub').textContent = 'Récoltez : ' + def.goals.map(function(x){ return x.need + ' ' + G.set.nm[x.t]; }).join(', ');
+  $('lvlSub').textContent = goalText(def);
   if (def.obs) G.need += def.obs.n;
   if (def.obs && def.obs.kind === 'ink') { var lf0 = def.obs.n, tr0 = 0; while (lf0 > 0 && tr0++ < 400) { var rr0 = Math.floor(G.rng() * ROWS), cc0 = Math.floor(G.rng() * COLS), c0 = G.g[rr0][cc0]; if (c0 && !c0.ink && !c0.sp && !c0.x && !c0.lock) { c0.ink = 1; lf0--; } } }
   if (def.obs && def.obs.kind === 'web') { var left = def.obs.n; while (left > 0) { var ik = Math.floor(G.rng() * ROWS * COLS); if (!G.ink[ik]) { G.ink[ik] = def.obs.kind === 'web' ? 2 : 1; left--; } } }
   if (def.obs && def.obs.kind === 'fog') { var lf = def.obs.n; while (lf > 0) { var fk = Math.floor(G.rng() * ROWS * COLS); if (!G.fog[fk]) { G.fog[fk] = 'o'; lf--; } } }
   if (snap) applySnap(snap);
   var gl = clear($('goals'));
-  def.goals.forEach(function(x){ add(gl, h('div', {class:'goal'}, h('div', {class:'mini t' + x.t}, ic(G.set.ic[x.t], '')), h('span', {class:'n', text:x.need}), ic('i-check', 'ok'))); });
+  def.goals.forEach(function(x){ add(gl, h('div', {class:'goal'}, h('div', {class:'mini t' + x.t}, ic(gic(x.t), '')), h('span', {class:'n', text:x.need}), ic('i-check', 'ok'))); });
   if (def.obs) add(gl, h('div', {class:'goal'}, h('div', {class:'mini o-' + def.obs.kind}, def.obs.kind === 'lock' ? ic('i-lock', '') : null), h('span', {class:'n', text:def.obs.n}), ic('i-check', 'ok')));
   $('tip').textContent = G.pw ? plural(G.pw, 'cadeau tombe', 'cadeaux tombent') + ' du ciel : jouez sur leur case.' : insp ? 'Votre lecture vous offre ' + plural(insp, 'pièce spéciale', 'pièces spéciales') + '.' : gift ? 'Nouvel essai : ' + gift + ' coups offerts.' : 'Remplissez l’objectif avant d’être à court de coups.';
   var run0s = G.run; $('game').hidden = false; G.open = true; G.undoLeft = snap ? snap.ul : 1; G.plumeUsed = false; UNDO = null; if (snap) { $('tip').textContent = 'Partie reprise là où vous l’aviez laissée.'; setTimeout(function(){ if (G.run === run0s) { sandBandDraw(); if (typeof evlDraw === 'function') evlDraw(); } }, 60); } $('game').classList.remove('tense'); toolsRender();
@@ -4038,7 +4066,9 @@ async function showClearOne(res, depth, quick, cont){
   });
   if (res.spawned.length) { res.spawned.forEach(function(sp){ if (ITEMS[sp.sp]) G.sawItem = G.sawItem || sp.sp; else G.sawSp = true; }); }
   res.spawned.forEach(function(sp){ var cell = G.g[sp.r][sp.c], el = cell && G.els[cell.id], p = cellXY(sp.r, sp.c); if (el) { tileLook(el, cell); el.classList.add('born'); } ringFx(p[0], p[1], '#ffffff', 260); ringFx(p[0], p[1], '#ffd66e', 180); burst(p[0], p[1], '#ffe9a8', 16, 300, 2); burst(p[0], p[1], '#ffffff', 6, 200, 2); tone(1320, 0.18, 0.07, 'triangle', 0.05); tone(1760, 0.2, 0.06, 'sine', 0.12); });
-  var spB = 0; res.spawned.forEach(function(sp0){ spB += ITEMS[sp0.sp] ? 120 : 70; }); res.effects.forEach(function(f0){ if (f0.k && f0.k.length === 1 && 'hvbcxptzfeul'.indexOf(f0.k) >= 0) spB += ITEMS[f0.k] ? 90 : 50; }); var gain = Math.round((n * 14 * cmul(depth) + spB) * (G.finMul || 1)); G.pts += gain; if (n) ptsPop(sx / n, sy / n, gain, depth >= 3 || special);
+  if (res.spawned.length && G.left.S > 0) { G.left.S = Math.max(0, G.left.S - res.spawned.length); renderHud(); }
+  if (depth === 3 && G.left.C > 0) { G.left.C--; renderHud(); }
+  var spB = 0; res.spawned.forEach(function(sp0){ spB += ITEMS[sp0.sp] ? 120 : 70; }); res.effects.forEach(function(f0){ if (f0.k && f0.k.length === 1 && 'hvbcxptzfeul'.indexOf(f0.k) >= 0) spB += ITEMS[f0.k] ? 90 : 50; }); var gain = Math.round((n * 14 * cmul(depth) + spB) * (G.finMul || 1)); G.pts += gain; if (G.left.P !== undefined) { var gp0 = G.def.goals.filter(function(x){ return x.t === 'P'; })[0]; if (gp0) { G.left.P = Math.max(0, gp0.need - G.pts); renderHud(); } } if (n) ptsPop(sx / n, sy / n, gain, depth >= 3 || special);
   sndPop(depth); if (special) { boom(0.2); shake(n > 14 ? 6 : 4); board.classList.add('flash'); setTimeout(function(){ board.classList.remove('flash'); }, 110); } else if (depth >= 3) shake(3 + Math.min(4, depth)); else if (depth === 2 && board.animate && !calm()) board.animate([{transform:'scale(1)'}, {transform:'scale(1.035)'}, {transform:'scale(1)'}], {duration: 240, easing: 'ease-out'});
   board.classList.toggle('hot', depth >= 3);
   specialFx(res, depth);
@@ -4328,8 +4358,8 @@ var LOSEL = ['Chaque essai affine votre œil.', 'Le prochain sera le bon.', 'Res
 async function lose(){
   if (!G.def.daily && !G.duel) { S.cur = null; save(); }
   lastMoveFx(false); var run = G.run, alive = function(){ return G.open && G.run === run; }; S.ws = 0; G.retry = (G.retry || 0) + 1; G.busy = true; var more = Math.min(9, 3 * G.retry);
-  var missL = G.def.goals.filter(function(x){ return G.left[x.t] > 0; }).map(function(x){ return G.left[x.t] + ' ' + G.set.nm[x.t]; }), ol = obsLeft(), daily = G.def.daily; if (ol) missL.push(plural(ol, OBSN[G.def.obs.kind][0], OBSN[G.def.obs.kind][1])); var miss = missL.join(' et ');
-  var tot = 0, left = 0; G.def.goals.forEach(function(x){ tot += x.need; left += Math.max(0, G.left[x.t]); }); if (G.def.obs) { tot += G.def.obs.n || 0; left += ol; } var pct = tot ? Math.max(0, Math.min(99, Math.round(100 * (1 - left / tot)))) : 0, close = left > 0 && left <= Math.max(3, tot * 0.12);
+  var missL = G.def.goals.filter(function(x){ return G.left[x.t] > 0; }).map(function(x){ return fmt(G.left[x.t]) + ' ' + gnm(x.t); }), ol = obsLeft(), daily = G.def.daily; if (ol) missL.push(plural(ol, OBSN[G.def.obs.kind][0], OBSN[G.def.obs.kind][1])); var miss = missL.join(' et ');
+  var tot = 0, left = 0; G.def.goals.forEach(function(x){ tot += gwn(x); left += gwt(x, Math.max(0, G.left[x.t])); }); if (G.def.obs) { tot += G.def.obs.n || 0; left += ol; } var pct = tot ? Math.max(0, Math.min(99, Math.round(100 * (1 - left / tot)))) : 0, close = left > 0 && left <= Math.max(3, tot * 0.12);
   /* 1. le coup de grâce du sort : on fige, on grise, on annonce */
   var gm = $('game'), bw = $('boardWrap'); sndLose(); vib([80, 60, 160]);
   if (!calm()) {
@@ -5346,7 +5376,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797636866', dpShown = false;
+var BUILD = '1797639928', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
