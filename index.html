@@ -1672,7 +1672,7 @@ details.more[open] summary::after{content:" ▴"}
 /* écran de jeu : plateau de taille constante, zone d'info fixe */
 #game{gap:5px !important}
 #game .track{padding:4px 12px 5px !important;gap:2px !important}
-#infozone{display:flex;flex-direction:column;gap:5px;height:112px;flex:none;overflow:visible;width:100%;position:relative;z-index:6}
+#infozone{display:flex;flex-direction:column;gap:5px;height:var(--iz,112px);flex:none;overflow:visible;width:100%;position:relative;z-index:6}
 #infozone .teaser{flex:1 1 auto;min-height:0;overflow:hidden;justify-content:center}
 #infozone .evwarn{margin:0 auto;padding:3px 12px;font-size:11.5px;flex:none}
 #infozone .bossbar{flex:none;padding-top:3px;padding-bottom:3px}
@@ -1801,7 +1801,7 @@ details.more[open] summary::after{content:" ▴"}
 .foot{min-height:0;gap:8px}
 .foot .tip{font-size:12px;line-height:1.25;max-height:3.75em;overflow:hidden;flex:1 1 auto;min-width:0}
 @media (max-height:780px){
-  #infozone{height:94px}
+  #game{--iz:94px}
   .track .tl{display:none}
   #game{gap:4px;padding-top:8px;padding-bottom:8px}
   .hud .lvl small{font-size:11px}
@@ -1809,7 +1809,7 @@ details.more[open] summary::after{content:" ▴"}
   #gtools .tool.lab{height:44px}
 }
 @media (max-height:680px){
-  #infozone{height:84px}
+  #game{--iz:84px}
   #game{gap:3px;padding-top:6px;padding-bottom:6px}
   .foot .tip{max-height:3.2em}
 }
@@ -1881,6 +1881,14 @@ details.more[open] summary::after{content:" ▴"}
 #modal .sheet .gain{margin:0}
 .voyage .srow{padding:0 8px}
 .voyage .vtop{font-size:9px !important;letter-spacing:.02em !important;padding:8px 10px 0 !important}.gain.unlock{padding:8px 12px !important;gap:2px}.gain.unlock .pwbox{margin:0 auto}
+
+/* boutons de fin : vert pour jouer, rouge pour retour */
+#modal .btn.playnext,.btn.playnext{background:linear-gradient(#49b374,#2a8a52 60%,#1f6e41) !important;color:#fff !important;border:0 !important;box-shadow:0 4px 0 #14502e,0 8px 16px #0005 !important;text-shadow:0 1px 0 #0004}
+#modal .btn.back,#modal .btn.back.top{background:linear-gradient(#e0584a,#b8321f) !important;color:#fff !important;border:0 !important;box-shadow:0 3px 0 #7a1d10 !important}
+
+/* boss : la barre de PV est l'objectif, plus de pastille de but au-dessus */
+#game.bosslv #goals{display:none}
+#game.bosslv #infozone{height:calc(var(--iz,112px) + 51px)}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
@@ -3662,7 +3670,7 @@ function clozeCard(){
     if (ok) { var stf = h('div', {class:'clstar'}, ic('i-star', ''), h('b', {text:'+1'})); S.stars += 1; save(); try { $('wallet2').lastChild.textContent = S.stars; $('wallet3').lastChild.textContent = S.stars; } catch (e) {} var r = this.getBoundingClientRect(); typeIn(w, 'good', function(){ card.classList.add('okfx', 'ok'); card.appendChild(stf); setTimeout(function(){ stf.remove(); }, 1800); res.textContent = 'Bien lu ! +1 étoile'; tone(988, 0.15, 0.08, 'triangle'); tone(1319, 0.25, 0.07, 'triangle', 0.1); burst(r.left + r.width / 2, r.top, '#ffd66e', 14, 260, 3); }); }
     else { typeIn(w, 'bad', function(){ card.classList.add('kofx', 'ko'); tone(180, 0.3, 0.08, 'sawtooth'); vib([30, 30]); setTimeout(function(){ res.textContent = 'Oups… ce n’est pas le bon mot.'; eraseOut(function(){ typeIn(z.ans, 'good', function(){ card.classList.remove('ko'); card.classList.add('fixed'); res.textContent = 'C’était « ' + z.ans + ' ».'; tone(660, 0.2, 0.06, 'triangle'); }); }); }, qm ? 100 : 650); }); } }})); });
   card = h('div', {class:'cloze'}, h('small', {class:'clt', text:'✎ Complétez la phrase de votre livre'}), line, h('div', {class:'clopts'}, bs), res);
-  var nx = G.clozeNext, poll = setInterval(function(){ if (!card.isConnected) { clearInterval(poll); return; } if (z.done && hole.textContent === z.ans && /good/.test(hole.className)) { clearInterval(poll); setTimeout(function(){ if (!nx || !card.isConnected) return; var bt = h('button', {class:'btn clread', onclick:nx, text:'Continuer la lecture →'}); card.appendChild(bt); try { bt.scrollIntoView({block:'nearest', behavior:'smooth'}); } catch (e) {} }, 500); } }, 250);
+  var nx = G.clozeNext, t0 = Date.now(), poll = setInterval(function(){ if (Date.now() - t0 > 40000) { clearInterval(poll); return; } if (!card.isConnected) return; if (z.done && ((hole.textContent === z.ans && /good/.test(hole.className)) || Date.now() - t0 > 9000 && z.done)) { clearInterval(poll); setTimeout(function(){ if (!nx || !card.isConnected || card.querySelector('.clread')) return; var bt = h('button', {class:'btn clread', onclick:nx, text:'Continuer la lecture →'}); card.appendChild(bt); try { bt.scrollIntoView({block:'nearest', behavior:'smooth'}); } catch (e) {} }, 500); } }, 250);
   return card;
 }
 function loadTeaser(run){
@@ -3785,7 +3793,7 @@ function startLevel(daily, special, replay, snap){
   if (snap) { def = snap.def; insp = 0; } else if (!daily) { S.cur = null; }
   ROWS = 8; G.duel = null; if (daily && !G.replay) duelSetup(def);
   if (insp) { S.insp = 0; save(); }
-  G.evVar = evVarOf(def.n || 1); G.sand = []; G.evl = []; G.fogEv = {}; G.vineEv = {}; G.gift = 0; G.qShown = false; G.run++; G.def = def; G.special = special || null; G.rng = mulberry(def.seed + (special ? 7777 : 0) + (G.retry || 0)); G.set = setFor(daily); G.g = newBoard(G.rng, def.K, def.obs); G.ink = {}; G.webNS = {}; G.inkEls = {}; G.inkE = {}; G.fog = {}; G.fogS = {}; G.inkS = {}; G.fogEls = {}; G.post = []; G.fin = false; G.sawSp = false; G.sawItem = null; G.itemCd = 0; G.evDone = false; G.boss = (def.boss && !daily && !special) ? bossFor(def) : null; G.ev = eventFor(def); G.evAt = G.boss ? Math.floor((def.moves + gift) * 0.6) : Math.floor((def.moves + gift) / 2); G.bossMax = 0; G.left = {}; G.insp = insp; G.sel = null; G.down = null; G.pts = 0; G.bonus = 0; G.need = 0; G.used = 0; G.shown = S.stars; G.sq = 0; G.dry = 0;
+  G.evVar = evVarOf(def.n || 1); G.sand = []; G.evl = []; G.fogEv = {}; G.vineEv = {}; G.gift = 0; G.qShown = false; G.run++; G.def = def; try { $('game').classList.toggle('bosslv', !!(def && def.boss)); } catch (e) {} G.special = special || null; G.rng = mulberry(def.seed + (special ? 7777 : 0) + (G.retry || 0)); G.set = setFor(daily); G.g = newBoard(G.rng, def.K, def.obs); G.ink = {}; G.webNS = {}; G.inkEls = {}; G.inkE = {}; G.fog = {}; G.fogS = {}; G.inkS = {}; G.fogEls = {}; G.post = []; G.fin = false; G.sawSp = false; G.sawItem = null; G.itemCd = 0; G.evDone = false; G.boss = (def.boss && !daily && !special) ? bossFor(def) : null; G.ev = eventFor(def); G.evAt = G.boss ? Math.floor((def.moves + gift) * 0.6) : Math.floor((def.moves + gift) / 2); G.bossMax = 0; G.left = {}; G.insp = insp; G.sel = null; G.down = null; G.pts = 0; G.bonus = 0; G.need = 0; G.used = 0; G.shown = S.stars; G.sq = 0; G.dry = 0;
   G.moves = G.total = def.moves + gift; evPlan(); if (G.duel) G.moves = G.total = 3;
   for (i = 0; i < insp && tries < 100; tries++) { var cl = G.g[Math.floor(Math.random() * ROWS)][Math.floor(Math.random() * COLS)]; if (cl.sp) continue; cl.sp = ['h', 'v', 'b'][i % 3]; i++; }
   var pw = (!snap && !G.replay && S.pw && S.pw.length) ? S.pw.splice(0, 2) : []; if (pw.length) save();
@@ -3804,7 +3812,7 @@ function startLevel(daily, special, replay, snap){
   var gl = clear($('goals'));
   def.goals.forEach(function(x){ add(gl, h('div', {class:'goal'}, h('div', {class:'mini t' + x.t}, x.t === 'B' ? h('span', {class:'bem', text:(G.boss && G.boss.em) || '👹'}) : ic(gic(x.t), '')), h('span', {class:'n', text:x.need}), ic('i-check', 'ok'))); });
   if (def.obs) add(gl, h('div', {class:'goal'}, obsIcon(def.obs.kind), h('span', {class:'n', text:def.obs.n}), ic('i-check', 'ok')));
-  $('tip').textContent = G.pw ? plural(G.pw, 'cadeau tombe', 'cadeaux tombent') + ' du ciel : jouez sur leur case.' : insp ? 'Votre lecture vous offre ' + plural(insp, 'pièce spéciale', 'pièces spéciales') + '.' : gift ? 'Nouvel essai : ' + gift + ' coups offerts.' : 'Remplissez l’objectif avant d’être à court de coups.';
+  $('tip').textContent = G.boss && !G.pw ? 'Alignez des pièces pour réduire les PV du boss : à 0, vous gagnez.' : G.pw ? plural(G.pw, 'cadeau tombe', 'cadeaux tombent') + ' du ciel : jouez sur leur case.' : insp ? 'Votre lecture vous offre ' + plural(insp, 'pièce spéciale', 'pièces spéciales') + '.' : gift ? 'Nouvel essai : ' + gift + ' coups offerts.' : 'Remplissez l’objectif avant d’être à court de coups.';
   var run0s = G.run; $('game').hidden = false; G.open = true; G.undoLeft = snap ? snap.ul : 1; G.plumeUsed = false; UNDO = null; if (snap) { $('tip').textContent = 'Partie reprise là où vous l’aviez laissée.'; setTimeout(function(){ if (G.run === run0s) { sandBandDraw(); if (typeof evlDraw === 'function') evlDraw(); } }, 60); } $('game').classList.remove('tense'); toolsRender();
   layoutBoard(); syncBoard(true); drawInk(); drawFog(); duelHud(); if (!G.duel) loadTeaser(G.run); bossSetup(); renderHud();
   G.busy = true; var rid = G.run; (snap ? Promise.resolve() : arrivalAnim(def, special)).then(function(){ return snap ? 0 : G.duel ? duelIntro() : introAnim(def, special, insp); }).then(async function(){ if (!G.open || G.run !== rid) return; bossRebase(); var dq = G.dropQ || []; G.dropQ = []; if (G.boss && !snap) { await bossIntro(); if (!G.open || G.run !== rid) return; } if (dq.length) G.busy = true; else { G.busy = false; armHint(); saveRun(); }
@@ -3860,7 +3868,7 @@ function introAnim(def, special, insp){
     t2 = setTimeout(function(){ phase2(1); }, 1450 + items.length * 90);
   });
 }
-function cleanFx(){ G.sand = []; G.evl = []; G.fogEv = {}; G.vineEv = {}; try { evlWipe(); } catch (e) {} lastMoveFx(false); if (typeof boostReset === 'function') boostReset(); $('game').classList.remove('gameover'); $('game').classList.remove('slowmo'); musicAmb('home'); ROWS = 8;  G.finMul = 1; bossClear(); if (typeof COMBOEL !== 'undefined' && COMBOEL) COMBOEL.className = 'combochip'; clearTimeout(G.comboT); Array.prototype.forEach.call(document.querySelectorAll('.fmul,.finov,.combochip.on,.cheer,.qpop,.evb,.evclip'), function(e){ if (e.classList.contains('combochip')) e.className = 'combochip'; else e.remove(); }); $('moves').style.visibility = ''; G.holdTxt = null; G.cheerUntil = 0; var tb = $('teaserText') && $('teaserText').parentNode; if (tb) tb.classList.remove('spot', 'hit', 'pulse'); board.classList.remove('grand', 'hot'); }
+function cleanFx(){ try { $('game').classList.remove('bosslv'); } catch (e) {} G.sand = []; G.evl = []; G.fogEv = {}; G.vineEv = {}; try { evlWipe(); } catch (e) {} lastMoveFx(false); if (typeof boostReset === 'function') boostReset(); $('game').classList.remove('gameover'); $('game').classList.remove('slowmo'); musicAmb('home'); ROWS = 8;  G.finMul = 1; bossClear(); if (typeof COMBOEL !== 'undefined' && COMBOEL) COMBOEL.className = 'combochip'; clearTimeout(G.comboT); Array.prototype.forEach.call(document.querySelectorAll('.fmul,.finov,.combochip.on,.cheer,.qpop,.evb,.evclip'), function(e){ if (e.classList.contains('combochip')) e.className = 'combochip'; else e.remove(); }); $('moves').style.visibility = ''; G.holdTxt = null; G.cheerUntil = 0; var tb = $('teaserText') && $('teaserText').parentNode; if (tb) tb.classList.remove('spot', 'hit', 'pulse'); board.classList.remove('grand', 'hot'); }
 
 /* ---------- reprise de la partie en cours ---------- */
 function saveRun(){
@@ -4951,7 +4959,8 @@ async function win(run){
   if (daily && !G.duel) { var rq = QUOTES[todayQuote()]; await readMoment({text:rq[0], src:rq[1]}, null, null, true); if (!G.open || G.run !== run) return; } else if (z && z.text && !sp) { await readMoment(z, k, G.rdNow, daily); if (!G.open || G.run !== run) return; }
   var gain = h('div', {class:'gain'}, lines), extra = [];
   if (daily) { var q = QUOTES[todayQuote()]; extra.push(h('div', {class:'gain keep dq'}, h('span', {class:'dqt', text: dRep ? 'Votre citation du jour' : '★ Nouvelle citation · ajoutée à votre carnet'}), h('blockquote', {text:'« ' + q[0] + ' »'}), h('small', {text:q[1]}), dRep ? null : h('span', {class:'dqs'}, ic('i-star', ''), ' +' + [0, 2, 2, 3, 4][writerOfDay().tier] + ' étoiles gagnées'), h('button', {class:'btn ghost small', onclick:function(){ leave(); openCarnet(); }, text:'Ouvrir mon carnet · ' + S.quotes.length + ' citations'}))); }
-  if (stopNow) { var sIx = STOPS.indexOf(stopNow), prevS = sIx > 0 ? STOPS[sIx - 1] : null, thK = THEME[sIx], thX = thK && THEMEX[thK];
+  var voyStop = stopNow; if (!voyStop && replay && mapLvl && stopsDoneAt(lvN) > stopsDoneAt(lvN - 1)) { var st1r = stopsDoneAt(lvN); voyStop = STOPS[st1r % (STOPS.length - 1) === 0 ? STOPS.length - 1 : st1r % (STOPS.length - 1)]; }
+  if (voyStop) { var stopNow = voyStop, sIx = STOPS.indexOf(stopNow), prevS = sIx > 0 ? STOPS[sIx - 1] : null, thK = THEME[sIx], thX = thK && THEMEX[thK];
     extra.push(h('div', {class:'gain keep voyage'},
       h('div', {class:'vtop'}, h('span', {text:'✈ Carte de voyage'}), h('b', {text:'Escale n° ' + (sIx + 1)})),
       h('div', {class:'vcity'}, h('big', {text:stopNow.n}), h('small', {text:stopNow.c})),
@@ -4972,15 +4981,16 @@ async function win(run){
   var hint = rating === 3 ? h('div', {class:'ptag', text:'PARFAIT !'}) : h('p', {class:'meta'}, 'Encore ' + fmt(Math.max(1, nextAt - endPts)) + ' pts pour ', ic('i-star', ''));
   function again(){ closeModal(); G.retry = 0; startLevel(false, null, lvN); }
   var canAgain = mapLvl, keepEx = extra.filter(function(e){ return e.classList.contains('unlock') || e.classList.contains('keep'); }).sort(function(a, b){ return (b.classList.contains('chest') ? 1 : 0) - (a.classList.contains('chest') ? 1 : 0); }), moreEx = extra.filter(function(e){ return keepEx.indexOf(e) < 0; });
-  G.clozeNext = (k && !sp && !replay && !G.duel) ? function(){ leave(); openReader(k); } : null;
+  G.clozeNext = (k && !sp && !G.duel) ? function(){ leave(); openReader(k); } : null;
   openModal([h('button', {class:'btn back top', onclick:leave, text:'← Retour'}), G.duel ? avEl(G.duel.w, true) : null, rate, G.duel ? h('h2', {text:G.duel.w.nm + ' s’incline'}) : null, G.duel ? h('p', {class:'dquote', text:'« ' + G.duel.w.lose + ' »'}) : null, G.duel ? null : h('h2', {text: G.boss && mapLvl ? 'Boss vaincu !' : daily ? (G.duel ? 'Duel gagné !' : 'Défi relevé') : sp ? 'Livre débloqué' : replay ? 'Niveau ' + lvN + ' rejoué' : 'Niveau réussi'}), G.boss && mapLvl ? h('div', {class:'bossline', text:G.boss.em + ' ' + G.boss.nm + ' · ' + G.boss.die}) : null, scoreLn, hint,
     clozeCard(),
     keepEx,
     sp ? h('button', {class:'btn', onclick:function(){ leave(); openReader(sp); }, text:'Lire « ' + book(sp).t + ' »'}) : null,
     replay ? h('button', {class:'btn', onclick:again, text: rating === 3 ? 'Rejouer le niveau ' + lvN : 'Rejouer pour viser plus haut'}) : h('button', {class:'btn playnext' + (sp ? ' ghost' : ''), onclick:function(){ closeModal(); startLevel(false); }, text:'Jouer le niveau ' + S.level}),
     canAgain && !replay ? h('button', {class:'btn ghost', onclick:again, text: rating === 3 ? 'Rejouer ce niveau' : 'Rejouer pour viser le parfait'}) : null,
-    replay && lvN + 1 < S.level ? h('button', {class:'btn', onclick:function(){ closeModal(); G.retry = 0; startLevel(false, null, lvN + 1); }, text:'Niveau suivant · ' + (lvN + 1)}) : null,
+    replay && lvN + 1 < S.level ? h('button', {class:'btn playnext', onclick:function(){ closeModal(); G.retry = 0; startLevel(false, null, lvN + 1); }, text:'Niveau suivant · ' + (lvN + 1)}) : null,
     replay ? h('button', {class:'btn ghost', onclick:function(){ closeModal(); G.retry = 0; startLevel(false); }, text:'Reprendre au niveau en cours · ' + S.level}) : null,
+    replay && k && !sp ? h('button', {class:'btn ghost', onclick:function(){ leave(); openReader(k); }, text:'Continuer la lecture →'}) : null,
     sp || replay || (k && G.cloze) ? null : h('button', {class:'btn ghost', onclick:function(){ leave(); if (k) openReader(k); else goTab('lib'); }, text: k ? 'Lire la suite' : 'Choisir un livre'}),
     h('button', {class:'btn back', onclick:leave, text:'← Retour'}),
     h('button', {class:'link', style:'color:var(--muted)', onclick:function(){ leave(); goTab('map'); }, text: stopNow ? 'Voir l’escale et ses livres' : 'Voir la carte du voyage'}),
@@ -6187,7 +6197,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797649684', dpShown = false;
+var BUILD = '1797650007', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
