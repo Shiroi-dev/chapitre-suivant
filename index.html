@@ -1541,6 +1541,12 @@ details.more[open] summary::after{content:" ▴"}
 .p2card span{display:block;font-weight:700;font-size:15px}.p2card small{display:block;margin-top:6px;font-size:12px;opacity:.85}
 @keyframes p2in{from{opacity:0;transform:scale(.6) translateY(20px)}} @keyframes p2out{to{opacity:0;transform:scale(1.08)}}
 .bintro.fast .iskip{display:none}
+
+/* événement sauvage : deuxième barre d'avertissement */
+#evwarn2{margin-top:3px}
+.evwarn.wild{background:#35210f;color:#ffe3bd;border-color:#ffb066}
+.evwarn.wild.soon{background:#b8321a;color:#fff;border-color:#ff9a7a}
+.evwarn.wild.live{background:#25414d;color:#e6f6ff;border-color:#9fd8ff;box-shadow:inset 0 0 0 1.5px #9fd8ff}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chapitre suivant"><meta name="theme-color" content="#1a2a22"></head>
 <body>
@@ -2664,7 +2670,7 @@ function renderMap(){
       h('div', {class:'pic', style:'background:' + tr[1]}, ic('s-' + st.ic, ''), h('b', {text: i + 1}), (!last && len && Array.apply(null, Array(len)).every(function(z, q){ return (S.best[base + need + q + 1] || 0) >= 3; })) ? h('span', {class:'trophy', title:'Escale parfaite'}, ic('i-star', '')) : null),
       h('div', {class:'sbody'}, h('div', {class:'eyebrow', text:'Escale ' + (i + 1) + ' · ' + st.c}), h('h3', {text: st.n}), h('p', {text: st.d}),
         h('div', {class:'state' + (here ? ' here' : reached ? ' ok' : '')}, here ? ic('i-pin', '') : reached ? ic('i-check', '') : ic('i-lock', ''), here ? 'Vous êtes ici' : reached ? 'Escale visitée' : 'Dans ' + plural(need - local, 'niveau', 'niveaux') + (locked ? ' · ' + plural(locked, 'livre', 'livres') + ' à débloquer' : '')),
-        (function(){ var th = THEME[i], ev = EVSKIN[th], out = []; if (ev) out.push(h('div', {class:'sev'}, h('span', {text:EVN[ev][0]}), h('div', null, h('b', {text:EVN[ev][1] + ' à chaque niveau'}), h('small', {text:'Un événement frappe votre plateau pendant toute l’escale'})))); if (MECH[th]) out.push(h('div', {class:'sev'}, h('span', {text:'🌪'}), h('div', null, h('b', {text:'Tornade tous les 6 niveaux'}), h('small', {text:'Le vent emporte des objets, puis une colonne pivote à chaque coup'})))); if (here && len) { var dn = Math.max(0, Math.min(len, local - need)); out.push(h('div', {class:'sprog'}, h('i', {style:'width:' + (100 * dn / len) + '%'}), h('span', {text:dn + ' / ' + len + ' niveaux de l’escale'}))); } return out.length ? h('div', {class:'sextra'}, out) : null; })(),
+        (function(){ var th = THEME[i], ev = EVSKIN[th], out = []; if (ev) out.push(h('div', {class:'sev'}, h('span', {text:EVN[ev][0]}), h('div', null, h('b', {text:EVN[ev][1] + ' à chaque niveau'}), h('small', {text:'Un événement frappe votre plateau pendant toute l’escale'})))); out.push(h('div', {class:'sev'}, h('span', {text:'🌪'}), h('div', null, h('b', {text:'Événement sauvage : tornade tous les 6 niveaux'}), h('small', {text:'Elle s’ajoute à l’événement d’escale : le vent emporte des objets, puis une colonne pivote à chaque coup'})))); if (here && len) { var dn = Math.max(0, Math.min(len, local - need)); out.push(h('div', {class:'sprog'}, h('i', {style:'width:' + (100 * dn / len) + '%'}), h('span', {text:dn + ' / ' + len + ' niveaux de l’escale'}))); } return out.length ? h('div', {class:'sextra'}, out) : null; })(),
         pwChips(i),
         h('div', {class:'srow'}, st.books.map(function(k){ return bookBtn(book(k)); })),
         last ? h('p', {class:'meta', text:'Après cette escale, le voyage repart de Paris pour un nouveau tour.'}) : null)));
@@ -3945,9 +3951,9 @@ async function bossExplode(run){
 }
 async function bossPhase2(run){
   G.ph2 = true; evWarn(); bossSay('Assez joué !', 2600); tone(110, 0.8, 0.12, 'sawtooth'); tone(147, 0.8, 0.1, 'sawtooth', 0.15); vib([60, 40, 90]); if (!calm()) shake(7);
-  var p2 = h('div', {class:'p2card'}, h('i', {class:'p2ic', text:'🌪'}), h('b', {text:'PHASE 2'}), h('span', {text:G.boss.nm + ' déchaîne une tornade'}), h('small', {text:'Le vent emporte vos objets, les pièces tourbillonnent, puis une colonne pivote à chaque coup'}));
+  var p2 = h('div', {class:'p2card'}, h('i', {class:'p2ic', text:'🌪'}), h('b', {text:'PHASE 2'}), h('span', {text:G.boss.nm + ' déchaîne une tornade'}), h('small', {text:'Événement sauvage · le vent emporte vos objets, les pièces tourbillonnent, puis une colonne pivote à chaque coup'}));
   $('boardWrap').appendChild(p2); await sleep(calm() ? 1200 : 2300); p2.classList.add('out'); await sleep(260); p2.remove(); if (!G.open || G.run !== run) return false;
-  var keep = G.ev; G.ev = 'tornade'; var ok = await runEvent(run); G.ev = keep; board.classList.remove('evt'); return ok && G.open && G.run === run;
+  var ok = await runEvent(run, 'tornade'); board.classList.remove('evt'); evWarn(); return ok && G.open && G.run === run;
 }
 function bossIntro(){
   return new Promise(function(done){
@@ -3994,9 +4000,11 @@ function windSteal(evP){
   return n;
 }
 function evVarOf(n){ var r = mulberry(hashStr('evvar-' + n)); return {n: 4 + Math.floor(r() * 3) + (n >= 40 ? 1 : 0), sz: 0.75 + r() * 0.65}; }
-function eventFor(def){ if (S.ev === false || def.daily || S.diff === 'doux') return null; var th = themeOf(def.n); return th ? (def.n % 6 === 0 ? 'tornade' : (EVSKIN[THEME[stopIdx(def.n)]] || null)) : null; }
-async function runEvent(run){
-  G.evDone = true; evWarn(); var ev = G.ev, tries, spots = [], SWT = 1250;
+function eventFor(def){ if (S.ev === false || def.daily || S.diff === 'doux') return null; var th = themeOf(def.n); return th ? (EVSKIN[THEME[stopIdx(def.n)]] || null) : null; }
+/* événement sauvage : indépendant de l'escale, il s'ajoute à son événement */
+function wildFor(def){ if (!def || S.ev === false || def.daily || def.boss || S.diff === 'doux' || !(def.n >= 6)) return null; return def.n % 6 === 0 ? 'tornade' : null; }
+async function runEvent(run, force){
+  if (!force) G.evDone = true; evWarn(); var ev = force || G.ev, tries, spots = [], SWT = 1250;
   function when(r){ return Math.max(60, Math.min(SWT - 80, SWT * (((r + 0.5) / ROWS) + 0.6) / 2.2)); }
   board.classList.add('evt'); tone(392, 0.3, 0.07, 'triangle'); tone(523, 0.3, 0.06, 'triangle', 0.12); tone(659, 0.4, 0.06, 'triangle', 0.24);
   if (ev === 'neige') {
@@ -4035,7 +4043,7 @@ async function runEvent(run){
     G.vineEv = G.vineEv || {}; evlVine(lc0, true, lw); tone(262, 0.4, 0.06, 'sine'); evlAdd({k:'lianes', n:G.evVar.n, c:lc0, dir:ldir, w:lw}); await sleep(1500);
   }
   else if (ev === 'tornade') {
-    var evP = Math.min(5, Math.floor((G.def.n || 1) / 10)), nDeb = 5 + evP; G.tdir = Math.random() < 0.5 ? 1 : -1; evBanner('tornade', 'Tornade', 'Le vent brasse les pièces et les objets', null, G.tdir);
+    var evP = Math.min(5, Math.floor((G.def.n || 1) / 10)), nDeb = 5 + evP; G.tdir = Math.random() < 0.5 ? 1 : -1; evBanner('tornade', 'Tornade', 'Événement sauvage · le vent brasse tout', null, G.tdir);
     var cx0 = (COLS - 1) / 2, cy0 = (ROWS - 1) / 2, lst = [], rr0, cc0;
     for (rr0 = 0; rr0 < ROWS; rr0++) for (cc0 = 0; cc0 < COLS; cc0++) { var q0 = G.g[rr0][cc0]; if (q0 && !q0.x && !q0.lock && q0.t >= 0) { var dx0 = cc0 - cx0, dy0 = rr0 - cy0; lst.push({r: rr0, c: cc0, cell: q0, s: Math.sqrt(dx0 * dx0 + dy0 * dy0) * 1.6 + (Math.atan2(dy0, dx0) + Math.PI) / (2 * Math.PI)}); } }
     lst.sort(function(a, b){ return a.s - b.s; });
@@ -4161,7 +4169,7 @@ async function showClearOne(res, depth, quick, cont){
   (res.hits || []).forEach(function(u){ var cell = G.g[u.r][u.c], el = cell && G.els[cell.id], p = cellXY(u.r, u.c); if (el) { tileLook(el, cell); el.classList.add('born'); } burst(p[0], p[1], '#dff6ff', 7, 200); ringFx(p[0], p[1], '#bfefff', 180); tone(1760, 0.08, 0.06, 'square', 0.02); });
   res.effects.forEach(function(f){
     if (f.gift && calm()) giftOpenFx(f);
-    if (f.k === 'l' && !G.fin) { G.moves += 2; G.evAt += 2; renderHud(); bump($('moves')); sparkle($('moves'), 14, ['#ffd66e', '#ffffff']); cheer('Le libraire s’en mêle', '+2 coups', 2); tone(784, 0.2, 0.08, 'triangle'); tone(1175, 0.3, 0.07, 'triangle', 0.1); }
+    if (f.k === 'l' && !G.fin) { G.moves += 2; G.evAt += 2; G.wevAt += 2; renderHud(); bump($('moves')); sparkle($('moves'), 14, ['#ffd66e', '#ffffff']); cheer('Le libraire s’en mêle', '+2 coups', 2); tone(784, 0.2, 0.08, 'triangle'); tone(1175, 0.3, 0.07, 'triangle', 0.1); }
     else if (f.k === 'e' || f.k === 'u') G.post.push(f.k);
   });
   if (res.spawned.length) { res.spawned.forEach(function(sp){ if (ITEMS[sp.sp]) G.sawItem = G.sawItem || sp.sp; else G.sawSp = true; }); }
@@ -4346,7 +4354,9 @@ async function doSwap(a, b){
   if (G.depth >= 4 && !G.itemCd && !goalsMet() && openGifts().length) { var og = openGifts(), gk = og[Math.floor(Math.random() * og.length)]; G.itemCd = 6; await dropGift(gk, true); }
   if (G.boss && G.bossKill && !G.bossOut && !goalsMet()) { if (!(await bossExplode(run))) return; }
   if (G.boss && !G.bossOut && !goalsMet() && G.moves > 0) { if (!(await bossTurn(run))) return; if (!G.ph2 && G.bossRem - (G.bossThr || 0) <= 0.6 * (G.bossMax - (G.bossThr || 0)) && G.bossRem > (G.bossThr || 0) && !goalsMet() && G.moves > 0) { if (!(await bossPhase2(run))) return; } board.classList.remove('hot'); }
-  if (G.ev && !G.evDone && !goalsMet() && G.moves > 0 && G.moves <= G.evAt) { if (!(await runEvent(run))) return; evAfter(); evWarn(); board.classList.remove('hot'); }
+  var evRan = false;
+  if (G.ev && !G.evDone && !goalsMet() && G.moves > 0 && G.moves <= G.evAt) { if (!(await runEvent(run))) return; evAfter(); evWarn(); board.classList.remove('hot'); evRan = true; }
+  if (G.wev && !G.wevDone && !evRan && !goalsMet() && G.moves > 0 && G.moves <= G.wevAt) { G.wevDone = true; if (!(await runEvent(run, G.wev))) return; evWarn(); board.classList.remove('hot'); }
   if (G.duel) { if (!(await duelAfter(run))) return; G.busy = false; toolsRender(); armHint(); return; }
   if (goalsMet()) {
     revealTeaser(true); $('moves').classList.remove('warn', 'low');
@@ -4388,7 +4398,7 @@ async function comboReward(run){
   var txt = Object.keys(names).map(function(n){ return names[n] > 1 ? names[n] + ' ' + n + 's' : '1 ' + n; }); if (rw.mv) txt.push('+' + rw.mv + (rw.mv > 1 ? ' coups' : ' coup'));
   cheer('Combo ×' + d + ' !', txt.join(' · '), 2); bigDmg('COMBO ×' + d, d >= 6 ? 2 : 1); sndWin && d >= 6 && sndWin(); await sleep(420); if (!G.open || G.run !== run) return false;
   rw.sp.forEach(function(s, i){ var p = pool[i]; if (!p) return; setTimeout(function(){ if (!G.open || G.run !== run) return; var cell = p[2]; if (G.g[p[0]][p[1]] !== cell) return; cell.sp = s; if (s === 'c') cell.t = -1; var el = G.els[cell.id]; if (el) { tileLook(el, cell); el.classList.remove('born'); void el.offsetWidth; el.classList.add('born'); } var q = cellXY(p[0], p[1]); ringFx(q[0], q[1], '#ffd66e', 300); burst(q[0], q[1], '#ffe9a0', 12, 220, 3); tone(660 + i * 160, 0.2, 0.06, 'triangle'); vib([15]); }, i * 220); });
-  if (rw.mv) { G.moves += rw.mv; G.total += rw.mv; G.evAt += rw.mv; renderHud(); bump($('moves')); hudHit($('moves'), '+' + rw.mv + (rw.mv > 1 ? ' coups' : ' coup')); tone(988, 0.2, 0.06, 'triangle'); }
+  if (rw.mv) { G.moves += rw.mv; G.total += rw.mv; G.evAt += rw.mv; G.wevAt += rw.mv; renderHud(); bump($('moves')); hudHit($('moves'), '+' + rw.mv + (rw.mv > 1 ? ' coups' : ' coup')); tone(988, 0.2, 0.06, 'triangle'); }
   await sleep(rw.sp.length * 220 + 450); return G.open && G.run === run;
 }
 function comboNote(d){ comboFx(d); if (d < 2) return; tone(PENTA[Math.min(d - 2, PENTA.length - 1)], 0.2, 0.045, 'triangle'); if (d >= 4) tone(PENTA[Math.min(d - 2, PENTA.length - 1)] / 2, 0.25, 0.03, 'sine', 0.04); }
@@ -4517,7 +4527,7 @@ setInterval(function(){ var now = Date.now(); [].slice.call(document.querySelect
 var UNDO = null;
 function undoSnap(){
   if (G.boss || G.special || G.duel) { UNDO = null; return; }
-  UNDO = {run:G.run, g:JSON.stringify(G.g), ink:JSON.stringify([G.ink, G.inkE]), fog:JSON.stringify(G.fog), left:JSON.stringify(G.left), moves:G.moves, used:G.used, pts:G.pts, bonus:G.bonus, shown:G.shown, dry:G.dry, evDone:G.evDone, evAt:G.evAt, total:G.total};
+  UNDO = {run:G.run, g:JSON.stringify(G.g), ink:JSON.stringify([G.ink, G.inkE]), fog:JSON.stringify(G.fog), left:JSON.stringify(G.left), moves:G.moves, used:G.used, pts:G.pts, bonus:G.bonus, shown:G.shown, dry:G.dry, evDone:G.evDone, evAt:G.evAt, total:G.total, wevAt:G.wevAt, wevDone:G.wevDone};
 }
 function toolsRender(){
   var box = $('gtools'); if (!box) { box = h('div', {id:'gtools', class:'gtools'}); $('tip').parentNode.insertBefore(box, $('btnInfo')); }
@@ -4532,14 +4542,14 @@ function doUndo(){
   if (!UNDO || UNDO.run !== G.run || !(G.undoLeft > 0) || G.busy || !G.open) return;
   var u = UNDO; UNDO = null; G.undoLeft--; G.busy = true; clearTimeout(G.hintT); clearHint(); select(null);
   G.g = JSON.parse(u.g); var ie = JSON.parse(u.ink); G.ink = ie[0]; G.inkE = ie[1]; G.fog = JSON.parse(u.fog); G.left = JSON.parse(u.left);
-  G.moves = u.moves; G.used = u.used; G.pts = u.pts; G.bonus = u.bonus; G.shown = u.shown; G.dry = u.dry; G.evDone = u.evDone; G.evAt = u.evAt; G.total = u.total;
+  G.moves = u.moves; G.used = u.used; G.pts = u.pts; G.bonus = u.bonus; G.shown = u.shown; G.dry = u.dry; G.evDone = u.evDone; G.evAt = u.evAt; G.total = u.total; G.wevAt = u.wevAt; G.wevDone = u.wevDone;
   Object.keys(G.els).forEach(function(k){ G.els[k].remove(); }); G.els = {};
   syncBoard(false); drawInk(); drawFog(); G.g.forEach(function(row){ row.forEach(function(cell){ if (cell && G.els[cell.id]) tileLook(G.els[cell.id], cell); }); });
   renderHud(); tone(392, 0.12, 0.06, 'triangle'); tone(294, 0.16, 0.05, 'triangle', 0.08); cheer('Coup annulé', '');
   setTimeout(function(){ G.busy = false; toolsRender(); armHint(); }, 260);
 }
 function doFreeMove(){
-  if (G.busy || S.freeDay === dayKey()) return; S.freeDay = dayKey(); save(); G.moves += 1; G.total += 1; G.evAt += 1; renderHud(); bump($('moves')); sparkle($('moves'), 14, ['#ffd66e', '#ffffff']); tone(784, 0.2, 0.08, 'triangle'); cheer('Un coup offert', 'cadeau du jour'); toolsRender();
+  if (G.busy || S.freeDay === dayKey()) return; S.freeDay = dayKey(); save(); G.moves += 1; G.total += 1; G.evAt += 1; G.wevAt += 1; renderHud(); bump($('moves')); sparkle($('moves'), 14, ['#ffd66e', '#ffffff']); tone(784, 0.2, 0.08, 'triangle'); cheer('Un coup offert', 'cadeau du jour'); toolsRender();
 }
 /* tension : l'objectif est presque là */
 function lastMoveFx(on){
@@ -4669,20 +4679,25 @@ function openCarnet(){
 var EVN = {neige:['❄','Chute de neige'], brume:['🌫','Brume'], toile:['🕸','Toiles'], tornade:['🌪','Tornade'], sable:['🏜','Tempête de sable'], maree:['🌊','Marée de sel'], lianes:['🌿','Lianes']};
 var EVSKIN = {ice:'neige', fog:'brume', web:'toile', sand:'sable', tide:'maree', vine:'lianes'};
 function evPlan(){
-  G.ev2 = false; G.evTwice = false; if (!G.ev) return;
+  G.ev2 = false; G.evTwice = false; G.wev = wildFor(G.def); G.wevDone = false; G.wevAt = G.wev ? Math.floor(G.total * 0.45) : 0; if (!G.ev) return;
   G.evAt = Math.floor(G.total * 0.62); G.evTwice = G.total >= 14;
 }
 function evAfter(){ if (G.evTwice && !G.ev2) { G.ev2 = true; G.evDone = false; G.evAt = Math.floor(G.total * 0.28); } }
 function evWarn(){
-  var el = $('evwarn'); if (!el) { el = h('div', {id:'evwarn', class:'evwarn', hidden:true}); $('goals').parentNode.insertBefore(el, $('goals').nextSibling); }
-  if (!G.open) { el.hidden = true; return; }
-  if (G.boss && !G.ph2 && G.bossMax && !G.bossOut) { var thr = G.bossThr || 0, pf = (G.bossRem - thr) / Math.max(1, G.bossMax - thr);
-    if (pf <= 0.8) { el.hidden = false; el.className = 'evwarn soon'; el.textContent = '🌪 Phase 2 imminente · tornade à 60 % de vie'; return; }
-    if (!G.ev) { el.hidden = false; el.className = 'evwarn'; el.textContent = '🌪 Phase 2 : tornade à 60 % de vie du boss'; return; } }
-  if (!G.ev) { el.hidden = true; return; }
-  var n = G.moves - G.evAt, e = EVN[G.ev] || ['!', 'Événement'], pre = G.ev === 'tornade' ? 'Vent · ' : 'Événement d’escale · '; if (n < 1) n = 1;
-  if (G.evDone) { el.hidden = false; el.className = 'evwarn live'; el.textContent = e[0] + ' ' + e[1] + ' · en cours'; return; }
-  el.hidden = false; el.className = 'evwarn' + (n <= 2 ? ' soon' : ''); el.textContent = pre + e[0] + ' ' + e[1] + (n === 1 ? ' au prochain coup' : ' dans ' + n + ' coups');
+  var el = $('evwarn'), el2 = $('evwarn2');
+  if (!el) { el = h('div', {id:'evwarn', class:'evwarn', hidden:true}); $('goals').parentNode.insertBefore(el, $('goals').nextSibling); }
+  if (!el2) { el2 = h('div', {id:'evwarn2', class:'evwarn', hidden:true}); el.parentNode.insertBefore(el2, el.nextSibling); }
+  var bars = [], n, e;
+  if (G.open) {
+    if (G.ev) { n = Math.max(1, G.moves - G.evAt); e = EVN[G.ev] || ['!', 'Événement'];
+      if (G.evDone) bars.push(['live', e[0] + ' ' + e[1] + ' · en cours']); else bars.push([n <= 2 ? 'soon' : '', 'Événement d’escale · ' + e[0] + ' ' + e[1] + (n === 1 ? ' au prochain coup' : ' dans ' + n + ' coups')]); }
+    var wl = (G.evl || []).some(function(o){ return o.k === 'tornade' && o.n >= 0; });
+    if (G.wev && !G.wevDone) { n = Math.max(1, G.moves - G.wevAt); bars.push([n <= 2 ? 'wild soon' : 'wild', 'Événement sauvage · 🌪 Tornade ' + (n === 1 ? 'au prochain coup' : 'dans ' + n + ' coups')]); }
+    else if (G.boss && !G.ph2 && G.bossMax && !G.bossOut) { var thr = G.bossThr || 0, pf = (G.bossRem - thr) / Math.max(1, G.bossMax - thr);
+      bars.push([pf <= 0.8 ? 'wild soon' : 'wild', pf <= 0.8 ? 'Événement sauvage · 🌪 Tornade imminente !' : 'Événement sauvage · 🌪 Tornade sous 60 % de vie']); }
+    else if (wl) bars.push(['wild live', '🌪 Tornade · en cours']);
+  }
+  [el, el2].forEach(function(b, i){ var o = bars[i]; if (!o) { b.hidden = true; return; } b.hidden = false; b.className = 'evwarn' + (o[0] ? ' ' + o[0] : ''); b.textContent = o[1]; });
 }
 
 /* ---------- projecteur : met en évidence ce dont parle un tuto ---------- */
@@ -4947,7 +4962,7 @@ function boostUse(k){
   if (G.busy || !G.open || G.duel) return; var B = bo(); if (!(B[k] > 0)) return; clearTimeout(G.hintT); clearHint(); select(null);
   if (k === 'plus' && G.plumeUsed) { cheer('Une plume par niveau', 'déjà utilisée', 2); tone(262, 0.15, 0.05, 'triangle'); return; }
   if (k !== 'plus' && !(G.moves > 0)) return;
-  if (k === 'plus') { G.plumeUsed = true; B[k]--; save(); G.moves += 3; G.total += 3; G.evAt += 3; renderHud(); bump($('moves')); sparkle($('moves'), 16, ['#9be37a', '#ffffff']); tone(784, 0.2, 0.08, 'triangle'); tone(1047, 0.25, 0.06, 'triangle', 0.1); vib([20, 30, 20]); cheer('+3 coups', 'une plume de plus', 2); if (typeof tensionCheck === 'function') tensionCheck(); toolsRender(); armHint(); saveRun(); return; }
+  if (k === 'plus') { G.plumeUsed = true; B[k]--; save(); G.moves += 3; G.total += 3; G.evAt += 3; G.wevAt += 3; renderHud(); bump($('moves')); sparkle($('moves'), 16, ['#9be37a', '#ffffff']); tone(784, 0.2, 0.08, 'triangle'); tone(1047, 0.25, 0.06, 'triangle', 0.1); vib([20, 30, 20]); cheer('+3 coups', 'une plume de plus', 2); if (typeof tensionCheck === 'function') tensionCheck(); toolsRender(); armHint(); saveRun(); return; }
   G.busy = true; G.bpl = {k:k, cell:null}; $('tip').textContent = 'Touchez la case où poser : ' + BOOST[k].nm + ' (coûte 1 coup). Touchez-la encore pour confirmer.'; toolsRender(); tone(523, 0.1, 0.05, 'triangle');
 }
 function boostBar(box){
@@ -5641,7 +5656,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797644301', dpShown = false;
+var BUILD = '1797644477', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
