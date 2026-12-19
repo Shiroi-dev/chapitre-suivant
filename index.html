@@ -4646,7 +4646,7 @@ var DREV = ['Votre plateau est trop facile.', 'Cette fois, je ne vous ferai pas 
 function pickOf(a){ return a[Math.floor(Math.random() * a.length)]; }
 var TIER4 = ['Hugo', 'Molière', 'Voltaire', 'Dumas', 'Verne', 'Balzac', 'Zola', 'Flaubert', 'Proust', 'Baudelaire', 'Shakespeare', 'La Fontaine', 'Racine', 'Corneille', 'Rabelais', 'Montaigne', 'Descartes', 'Rousseau', 'Maupassant', 'Stendhal'],
   TIER3 = ['Pascal', 'Musset', 'Lamartine', 'Diderot', 'Montesquieu', 'Beaumarchais', 'Boileau', 'Camus', 'Saint-Exupéry', 'Rimbaud', 'Verlaine', 'Apollinaire', 'Sand', 'Dickens', 'Austen', 'Wilde', 'Tolstoï', 'Dostoïevski', 'Daudet', 'Gautier', 'Nerval', 'Vigny', 'La Bruyère', 'Sévigné', 'Leroux', 'Leblanc'],
-  TIERN = ['', 'Plume novice', 'Plume aguerrie', 'Maître des lettres', 'Légende immortelle'];
+  TIERN = ['', 'Une plume novice', 'Une plume aguerrie', 'Un maître des lettres', 'Une légende immortelle'];
 function writerTier(au){ var i; for (i = 0; i < TIER4.length; i++) if (au.indexOf(TIER4[i]) >= 0) return 4; for (i = 0; i < TIER3.length; i++) if (au.indexOf(TIER3[i]) >= 0) return 3; return /Destouches|Florian|Chamfort|Vauvenargues|Houdar|Boileau/.test(au) ? 1 : 2; }
 function writerOfDay(){
   var au = QUOTES[todayQuote()][1], b = AUTH[au] || {}, ws = au.split(/\s+/).filter(function(x){ return /^[A-ZÀ-ÖÉ]/.test(x); }), ab = ws.length > 1 ? ws[0].charAt(0) + ws[ws.length - 1].charAt(0) : au.slice(0, 2);
@@ -5154,7 +5154,7 @@ async function duelEnd(run, won){
 function duelIntro(){
   return new Promise(function(res){
     var d = G.duel, line = (G.retry || 0) > 0 ? pickOf(DREV) : d.w.taunt;
-    var ov = h('div', {class:'duint'}, h('small', {text:'Un auteur vous défie · ' + d.w.tn}), h('div', {class:'dboom'}, h('b', {text:d.w.nm.toUpperCase()})), h('div', {class:'dvs3'}, h('div', {class:'dside l'}, avEl(null, true), h('span', {text:S.name || 'Vous'})), h('div', {class:'vsbig'}, h('b', {text:'VS'})), h('div', {class:'dside r'}, avEl(d.w, true), h('span', {text:d.w.nm}))), h('p', {class:'dtaunt', text:'« ' + line + ' »'}), h('p', {class:'rules', text:'3 coups chacun · 6 manches · gagnez des objets pour piéger son plateau'}), h('span', {class:'iskip', text:'Touchez pour passer'}));
+    var ov = h('div', {class:'duint'}, h('small', {text:d.w.tn + ' vous défie'}), h('div', {class:'dboom'}, h('b', {text:d.w.nm.toUpperCase()})), h('div', {class:'dvs3'}, h('div', {class:'dside l'}, avEl(null, true), h('span', {text:S.name || 'Vous'})), h('div', {class:'vsbig'}, h('b', {text:'VS'})), h('div', {class:'dside r'}, avEl(d.w, true), h('span', {text:d.w.nm}))), h('p', {class:'dtaunt', text:'« ' + line + ' »'}), h('p', {class:'rules', text:'3 coups chacun · 6 manches · gagnez des objets pour piéger son plateau'}), h('span', {class:'iskip', text:'Touchez pour passer'}));
     document.body.appendChild(ov); setTimeout(function(){ if (!ov.parentNode) return; var f = h('div', {class:'dclash'}); ov.appendChild(f); shake(8); tone(98, 0.3, 0.14, 'square'); tone(196, 0.2, 0.1, 'sawtooth', 0.02); vib([30, 30, 70]); setTimeout(function(){ f.remove(); }, 520); }, 1300); tone(110, 0.5, 0.12, 'sawtooth'); tone(196, 0.3, 0.08, 'square', 0.05); shake(6); vib([40, 30, 80]);
     var done = false; function end(){ if (done) return; done = true; ov.classList.add('out'); setTimeout(function(){ ov.remove(); res(); }, 350); } ov.addEventListener('pointerdown', function(e){ e.preventDefault(); e.stopPropagation(); end(); }); setTimeout(end, 4800);
   });
@@ -5389,7 +5389,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797640494', dpShown = false;
+var BUILD = '1797640615', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
