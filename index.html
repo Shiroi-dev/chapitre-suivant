@@ -4282,6 +4282,7 @@ async function doSwap(a, b){
   if (G.evl && G.evl.length && (G.duel || (!goalsMet() && G.moves > 0))) { if (!(await evlTick(run))) return; }
   G.dry = G.depth >= 2 ? 0 : G.dry + 1;
   board.classList.remove('hot');
+  if (!(await comboReward(run))) return;
   G.itemCd = Math.max(0, (G.itemCd || 0) - 1);
   if (G.depth >= 4 && !G.itemCd && !goalsMet() && openGifts().length) { var og = openGifts(), gk = og[Math.floor(Math.random() * og.length)]; G.itemCd = 6; await dropGift(gk, true); }
   if (G.boss && G.bossKill && !G.bossOut && !goalsMet()) { if (!(await bossExplode(run))) return; }
@@ -4308,7 +4309,29 @@ async function doSwap(a, b){
 function cellAt(e){ var rc = board.getBoundingClientRect(), c = Math.floor((e.clientX - rc.left) / G.cell), r = Math.floor((e.clientY - rc.top) / G.cell); return (r >= 0 && r < ROWS && c >= 0 && c < COLS) ? [r, c] : null; }
 board.addEventListener('pointerdown', function(e){ if (G.busy) return; var p = cellAt(e); if (!p) return; e.preventDefault(); try { board.setPointerCapture(e.pointerId); } catch(x){} G.down = {p:p, x:e.clientX, y:e.clientY, moved:false}; clearHint(); var pc = G.g[p[0]][p[1]]; if (pc && G.els[pc.id]) { G.els[pc.id].classList.add('press'); G.press = G.els[pc.id]; } tone(760, 0.04, 0.03, 'sine'); });
 var HV = {h:[15, 10, 15], v:[15, 10, 15], b:[45], c:[20, 20, 70], k:[30, 20, 30]}, PENTA = [523, 587, 659, 784, 880, 1047, 1175, 1319];
-function comboNote(d){ if (d < 2) return; tone(PENTA[Math.min(d - 2, PENTA.length - 1)], 0.2, 0.045, 'triangle'); if (d >= 4) tone(PENTA[Math.min(d - 2, PENTA.length - 1)] / 2, 0.25, 0.03, 'sine', 0.04); }
+/* récompenses de combo : plus la chaîne est longue, plus le plateau offre */
+function comboFx(d){
+  if (d < 3 || calm()) return; var x = board.offsetLeft + board.offsetWidth / 2, y = board.offsetTop + board.offsetHeight / 2, hot = d >= 5;
+  ringFx(x, y, hot ? '#ffd66e' : '#ffffff', 260 + d * 35); burst(x, y, hot ? '#ffd66e' : '#fff2b8', 6 + d * 3, 140 + d * 22, 3); shake(Math.min(7, 2 + d)); vib([10 + d * 4]);
+  board.classList.add('hot'); if (d >= 6) { confetti(); tone(PENTA[Math.min(d - 2, PENTA.length - 1)] * 2, 0.3, 0.05, 'triangle', 0.06); }
+}
+function comboRewardFor(d){
+  var st = Math.random() < 0.5 ? 'h' : 'v', sp = [], mv = 0;
+  if (d >= 3) sp.push(st); if (d >= 4) sp.push('b'); if (d >= 5) mv += 1; if (d >= 6) sp.push('c'); if (d >= 8) { mv += 1; sp.push('c'); }
+  return {sp: sp, mv: mv};
+}
+async function comboReward(run){
+  var d = G.depth || 0; if (d < 3 || G.duel || goalsMet() || G.moves <= 0) return true; var rw = comboRewardFor(d); if (!rw.sp.length && !rw.mv) return true;
+  var pool = [], r, c, cl, k; for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) { cl = G.g[r][c]; k = r * COLS + c; if (cl && !cl.sp && !cl.x && !cl.lock && !cl.gift && !cl.ink && cl.t >= 0 && !G.ink[k] && !G.fog[k]) pool.push([r, c, cl]); }
+  pool.sort(function(){ return Math.random() - 0.5; });
+  var NM = {h:'rayure', v:'rayure', b:'bombe', c:'étoile'}, names = {}; rw.sp.forEach(function(s){ names[NM[s]] = (names[NM[s]] || 0) + 1; });
+  var txt = Object.keys(names).map(function(n){ return names[n] > 1 ? names[n] + ' ' + n + 's' : '1 ' + n; }); if (rw.mv) txt.push('+' + rw.mv + (rw.mv > 1 ? ' coups' : ' coup'));
+  cheer('Combo ×' + d + ' !', txt.join(' · '), 2); bigDmg('COMBO ×' + d, d >= 6 ? 2 : 1); sndWin && d >= 6 && sndWin(); await sleep(420); if (!G.open || G.run !== run) return false;
+  rw.sp.forEach(function(s, i){ var p = pool[i]; if (!p) return; setTimeout(function(){ if (!G.open || G.run !== run) return; var cell = p[2]; if (G.g[p[0]][p[1]] !== cell) return; cell.sp = s; if (s === 'c') cell.t = -1; var el = G.els[cell.id]; if (el) { tileLook(el, cell); el.classList.remove('born'); void el.offsetWidth; el.classList.add('born'); } var q = cellXY(p[0], p[1]); ringFx(q[0], q[1], '#ffd66e', 300); burst(q[0], q[1], '#ffe9a0', 12, 220, 3); tone(660 + i * 160, 0.2, 0.06, 'triangle'); vib([15]); }, i * 220); });
+  if (rw.mv) { G.moves += rw.mv; G.total += rw.mv; renderHud(); bump($('moves')); hudHit($('moves'), '+' + rw.mv + (rw.mv > 1 ? ' coups' : ' coup')); tone(988, 0.2, 0.06, 'triangle'); }
+  await sleep(rw.sp.length * 220 + 450); return G.open && G.run === run;
+}
+function comboNote(d){ comboFx(d); if (d < 2) return; tone(PENTA[Math.min(d - 2, PENTA.length - 1)], 0.2, 0.045, 'triangle'); if (d >= 4) tone(PENTA[Math.min(d - 2, PENTA.length - 1)] / 2, 0.25, 0.03, 'sine', 0.04); }
 var TIPS = {h:['Rayure horizontale', 'Efface toute sa ligne.'], v:['Rayure verticale', 'Efface toute sa colonne.'], b:['Bombe', 'Explose autour d’elle.'], c:['Étoile', 'Efface toute une couleur.']};
 function hideTip(){ clearTimeout(G.lp); var t = document.querySelector('.ptip'); if (t) t.remove(); }
 function showTip(p){
@@ -5545,7 +5568,7 @@ window.addEventListener('resize', function(){ if (G.open) layoutBoard(); });
 if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function(){ clearTimeout(roT); roT = setTimeout(function(){ if (G.open) layoutBoard(); }, 30); }).observe($('boardWrap')); }
 document.addEventListener('visibilitychange', function(){ musicSync(); if (!document.hidden && !G.open && $('reader').hidden && $('modal').hidden) renderHome(); });
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-var BUILD = '1797642269', dpShown = false;
+var BUILD = '1797642656', dpShown = false;
 function dailyPrompt(){
   if (dpShown || dailyDone() || G.open || !$('modal').hidden || !$('reader').hidden) return; dpShown = true; var wr = writerOfDay();
   openModal([avEl(wr, true), h('h2', {text:'⚔ ' + wr.nm + ' vous défie'}), h('p', {class:'dquote', text:'« ' + wr.taunt + ' »'}), h('p', {class:'meta', text:'Défi du jour : 3 coups chacun, +2 étoiles et une citation pour votre carnet.'}),
